@@ -8,5 +8,9 @@
       "themes": []
     }
   ],
-  "reviewBot": {}
+  "reviewBot": {
+    "limits": {
+      "runCostUsd": 40
+    }
+  }
 }

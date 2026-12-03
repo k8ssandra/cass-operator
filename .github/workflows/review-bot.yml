@@ -63,7 +63,7 @@ jobs:
     steps:
       - name: Authorize
         id: gate
-        uses: burmanm/bobbie-bot/action@798cf1be07d5378f9454546b893917056408c45e # review-bot 798cf1b
+        uses: burmanm/bobbie-bot/action@bedb3eb450856a8b8da2ae9a15a45cec408118bd # review-bot bedb3eb
         with:
           command: gate
           token: ${{ github.token }}
@@ -72,7 +72,7 @@ jobs:
           knowledge-guidelines: shared/go-operator-guidelines.md
           ci-require: "off"
           pr: ${{ inputs.pr }}
-          image: ghcr.io/burmanm/review-bot-action@sha256:1fe2264f651fd3102e376ffe81f1fa27e13689f7c12e8c995450a6a3da281d28
+          image: ghcr.io/burmanm/review-bot-action@sha256:6844d2acd78eeb25cab758d4a08d9987322a522ece856b153da317496890b902
       - name: Hand the agent directory to the setup job
         if: steps.gate.outputs.review == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -93,10 +93,10 @@ jobs:
           retention-days: 90
       - name: Complete the check if the gate failed
         if: failure() && github.event.pull_request.head.sha != ''
-        uses: burmanm/bobbie-bot/action@798cf1be07d5378f9454546b893917056408c45e # review-bot 798cf1b
+        uses: burmanm/bobbie-bot/action@bedb3eb450856a8b8da2ae9a15a45cec408118bd # review-bot bedb3eb
         with:
           command: complete-check
-          image: ghcr.io/burmanm/review-bot-action@sha256:1fe2264f651fd3102e376ffe81f1fa27e13689f7c12e8c995450a6a3da281d28
+          image: ghcr.io/burmanm/review-bot-action@sha256:6844d2acd78eeb25cab758d4a08d9987322a522ece856b153da317496890b902
           token: ${{ github.token }}
           head-sha: ${{ github.event.pull_request.head.sha }}
           outcome: failure
@@ -110,10 +110,10 @@ jobs:
       pull-requests: write # remove the authorization label
     steps:
       - name: Remove the authorization label
-        uses: burmanm/bobbie-bot/action@798cf1be07d5378f9454546b893917056408c45e # review-bot 798cf1b
+        uses: burmanm/bobbie-bot/action@bedb3eb450856a8b8da2ae9a15a45cec408118bd # review-bot bedb3eb
         with:
           command: remove-label
-          image: ghcr.io/burmanm/review-bot-action@sha256:1fe2264f651fd3102e376ffe81f1fa27e13689f7c12e8c995450a6a3da281d28
+          image: ghcr.io/burmanm/review-bot-action@sha256:6844d2acd78eeb25cab758d4a08d9987322a522ece856b153da317496890b902
           token: ${{ github.token }}
           pr: ${{ needs.gate.outputs.pr }}
           auth-label: ${{ needs.gate.outputs.label }}
@@ -127,10 +127,10 @@ jobs:
       contents: read # tarballs of the base and head commits
     steps:
       - name: Fetch trees and prepare the Go module cache
-        uses: burmanm/bobbie-bot/action@798cf1be07d5378f9454546b893917056408c45e # review-bot 798cf1b
+        uses: burmanm/bobbie-bot/action@bedb3eb450856a8b8da2ae9a15a45cec408118bd # review-bot bedb3eb
         with:
           command: prepare
-          image: ghcr.io/burmanm/review-bot-action@sha256:1fe2264f651fd3102e376ffe81f1fa27e13689f7c12e8c995450a6a3da281d28
+          image: ghcr.io/burmanm/review-bot-action@sha256:6844d2acd78eeb25cab758d4a08d9987322a522ece856b153da317496890b902
           token: ${{ github.token }}
           pr: ${{ needs.gate.outputs.pr }}
           base-sha: ${{ needs.gate.outputs.base-sha }}
@@ -160,10 +160,10 @@ jobs:
           name: review-bot-agent-dir
           path: ${{ runner.temp }}/review-bot/agent/dir
       - name: Install bob
-        uses: burmanm/bobbie-bot/action@798cf1be07d5378f9454546b893917056408c45e # review-bot 798cf1b
+        uses: burmanm/bobbie-bot/action@bedb3eb450856a8b8da2ae9a15a45cec408118bd # review-bot bedb3eb
         with:
           command: setup
-          image: ghcr.io/burmanm/review-bot-action@sha256:1fe2264f651fd3102e376ffe81f1fa27e13689f7c12e8c995450a6a3da281d28
+          image: ghcr.io/burmanm/review-bot-action@sha256:6844d2acd78eeb25cab758d4a08d9987322a522ece856b153da317496890b902
           agent-dir: .github/review-bot
       - name: Hand the installed agent directory to the review job
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -198,7 +198,7 @@ jobs:
       - name: Review
         id: review
         timeout-minutes: 15
-        uses: burmanm/bobbie-bot/action@798cf1be07d5378f9454546b893917056408c45e # review-bot 798cf1b
+        uses: burmanm/bobbie-bot/action@bedb3eb450856a8b8da2ae9a15a45cec408118bd # review-bot bedb3eb
         env:
           BOB_API_KEY: ${{ secrets.BOB_API_KEY }}
         with:
@@ -214,13 +214,13 @@ jobs:
           provider-env: BOB_API_KEY
           timeout-minutes: "15"
           waiting: ${{ needs.gate.outputs.waiting }}
-          image: ghcr.io/burmanm/review-bot-action@sha256:1fe2264f651fd3102e376ffe81f1fa27e13689f7c12e8c995450a6a3da281d28
+          image: ghcr.io/burmanm/review-bot-action@sha256:6844d2acd78eeb25cab758d4a08d9987322a522ece856b153da317496890b902
       - name: Complete the check if the review did not
         if: always()
-        uses: burmanm/bobbie-bot/action@798cf1be07d5378f9454546b893917056408c45e # review-bot 798cf1b
+        uses: burmanm/bobbie-bot/action@bedb3eb450856a8b8da2ae9a15a45cec408118bd # review-bot bedb3eb
         with:
           command: complete-check
-          image: ghcr.io/burmanm/review-bot-action@sha256:1fe2264f651fd3102e376ffe81f1fa27e13689f7c12e8c995450a6a3da281d28
+          image: ghcr.io/burmanm/review-bot-action@sha256:6844d2acd78eeb25cab758d4a08d9987322a522ece856b153da317496890b902
           token: ${{ github.token }}
           head-sha: ${{ needs.gate.outputs.head-sha }}
           outcome: ${{ steps.review.outcome }}

@@ -36,12 +36,12 @@ var _ = Describe(testName, func() {
 			Expect(err).ToNot(HaveOccurred())
 
 			step := "waiting for the operator to become ready"
-			json := "jsonpath={.items[0].status.containerStatuses[0].ready}"
+			json := ginkgo_util.OperatorPodReadyJSONPath
 			k := kubectl.Get("pods").
 				WithLabel("name=cass-operator").
 				WithFlag("field-selector", "status.phase=Running").
 				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true", 360)
+			ns.WaitForOutputAndLog(step, k, "True", 360)
 
 			step = "creating a datacenter resource with 1 rack/1 node"
 

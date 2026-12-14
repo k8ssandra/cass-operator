@@ -58,7 +58,7 @@ var _ = Describe(testName, func() {
 			ns.DisableGossip(podName)
 
 			step = "verifying that the pod lost readiness"
-			json = "jsonpath={.status.containerStatuses[0].ready}"
+			json = ginkgo_util.CassandraPodReadyJSONPath
 			k = kubectl.GetByTypeAndName("pod", podName).
 				FormatOutput(json)
 			ns.WaitForOutputAndLog(step, k, "false", 60)

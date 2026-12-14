@@ -90,7 +90,7 @@ var _ = Describe(testName, func() {
 			ns.WaitForOutputContainsAndLog(step, k, "-", 700)
 
 			step = "waiting for the terminated pod to come back"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
+			json = ginkgo_util.CassandraPodListReadyJSONPath
 			k = kubectl.Get("pods").
 				WithLabel(dcLabel).
 				WithFlag("field-selector", "status.phase=Running").

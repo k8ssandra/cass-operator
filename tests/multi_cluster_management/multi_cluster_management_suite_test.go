@@ -43,12 +43,12 @@ var _ = Describe(testName, func() {
 			Expect(err).ToNot(HaveOccurred())
 
 			step := "waiting for the operator to become ready"
-			json := "jsonpath={.items[0].status.containerStatuses[0].ready}"
+			json := ginkgo_util.OperatorPodReadyJSONPath
 			k := kubectl.Get("pods").
 				WithLabel("name=cass-operator").
 				WithFlag("field-selector", "status.phase=Running").
 				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true", 120)
+			ns.WaitForOutputAndLog(step, k, "True", 120)
 
 			step = "creating a datacenter resource with 3 racks/3 nodes"
 			testFile1, err := ginkgo_util.CreateTestFile(dcYamls[0])
@@ -65,7 +65,7 @@ var _ = Describe(testName, func() {
 			ns.ExecAndLog(step, k)
 
 			step = "waiting for the node to become ready"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
+			json = ginkgo_util.CassandraPodListReadyJSONPath
 			k = kubectl.Get("pods").
 				WithLabel(dcLabelForName(dcNames[0])).
 				WithFlag("field-selector", "status.phase=Running").
@@ -79,7 +79,7 @@ var _ = Describe(testName, func() {
 			ns.WaitForOutputAndLog(step, k, "Ready", 30)
 
 			step = "waiting for the nodes to become ready"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
+			json = ginkgo_util.CassandraPodListReadyJSONPath
 			k = kubectl.Get("Pods").
 				WithLabel(dcLabelForName(dcNames[1])).
 				WithFlag("field-selector", "status.phase=Running").

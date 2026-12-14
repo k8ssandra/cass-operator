@@ -9,6 +9,10 @@ Changelog for Cass Operator, new PRs should update the `main / unreleased` secti
 * [BUGFIX]
 ```
 
+## main / unreleased
+
+* [BUGFIX] [#1058](https://github.com/k8ssandra/cass-operator/issues/1058) Check Cassandra readiness by container name in end-to-end tests so a ready sidecar cannot mask a slow Cassandra startup.
+
 ## v1.33.2
 
 * [CHANGE] [#1017](https://github.com/k8ssandra/cass-operator/issues/1017) Run the unit test, build and kind integration test workflows also for PRs targeting `1.*.x` release branches

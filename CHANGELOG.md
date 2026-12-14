@@ -9,6 +9,10 @@ Changelog for Cass Operator, new PRs should update the `main / unreleased` secti
 * [BUGFIX]
 ```
 
+## main / unreleased
+
+* [BUGFIX] [#1066](https://github.com/k8ssandra/cass-operator/issues/1066) Log a rejected node replacement only when the requested pod does not exist in the datacenter.
+
 ## v1.33.2
 
 * [CHANGE] [#1017](https://github.com/k8ssandra/cass-operator/issues/1017) Run the unit test, build and kind integration test workflows also for PRs targeting `1.*.x` release branches

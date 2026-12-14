@@ -16,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-logr/logr/funcr"
 	"github.com/pkg/errors"
 
 	"k8s.io/utils/ptr"
@@ -1996,11 +1997,20 @@ func TestNodereplacements(t *testing.T) {
 	assert.Equal(0, len(rc.Datacenter.Status.NodeReplacements))
 	assert.Equal(0, len(rc.Datacenter.Spec.DeprecatedReplaceNodes))
 
-	rc.Datacenter.Spec.DeprecatedReplaceNodes = []string{"dc1-default-sts-0"}
+	var rejected []string
+	rc.ReqLogger = funcr.NewJSON(func(log string) {
+		if strings.Contains(log, "Rejected ReplaceNode entry") {
+			rejected = append(rejected, log)
+		}
+	}, funcr.Options{})
+	rc.Datacenter.Spec.DeprecatedReplaceNodes = []string{"dc1-default-sts-3", pod2.Name}
 	err = rc.startReplacePodsIfReplacePodsSpecified()
 	assert.NoError(err)
-	assert.Equal(1, len(rc.Datacenter.Status.NodeReplacements))
-	assert.Equal(0, len(rc.Datacenter.Spec.DeprecatedReplaceNodes))
+	assert.Equal([]string{pod2.Name}, rc.Datacenter.Status.NodeReplacements)
+	assert.Equal(corev1.ConditionTrue, rc.Datacenter.GetConditionStatus(api.DatacenterReplacingNodes))
+	assert.Empty(rc.Datacenter.Spec.DeprecatedReplaceNodes)
+	require.Len(t, rejected, 1)
+	assert.Contains(rejected[0], `"PodName":"dc1-default-sts-3"`)
 }
 
 // TestFailedStart verifies the pod is deleted and recorded in FailedStarts if nodeMgmtClient start fails,

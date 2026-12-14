@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -1321,15 +1322,11 @@ func (rc *ReconciliationContext) startReplacePodsIfReplacePodsSpecified() error 
 		rc.ReqLogger.Info("Requested replacing pods", "pods", dc.Spec.DeprecatedReplaceNodes)
 
 		for _, podName := range dc.Spec.DeprecatedReplaceNodes {
-			// Each podName has to be in the dcPods
-			for _, dcPod := range rc.dcPods {
-				if podName == dcPod.Name {
-					dc.Status.NodeReplacements = utils.AppendValuesToStringArrayIfNotPresent(
-						dc.Status.NodeReplacements, podName)
-					break
-				}
+			if !slices.ContainsFunc(rc.dcPods, func(pod *corev1.Pod) bool { return pod.Name == podName }) {
+				rc.ReqLogger.Error(fmt.Errorf("invalid pod name in ReplaceNodes"), "Rejected ReplaceNode entry, pod does not exist in the Datacenter", "PodName", podName)
+				continue
 			}
-			rc.ReqLogger.Error(fmt.Errorf("invalid pod name in ReplaceNodes"), "Rejected ReplaceNode entry, pod does not exist in the Datacenter", "PodName", podName)
+			dc.Status.NodeReplacements = utils.AppendValuesToStringArrayIfNotPresent(dc.Status.NodeReplacements, podName)
 		}
 
 		if len(dc.Status.NodeReplacements) > 0 {

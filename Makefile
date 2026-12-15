@@ -190,7 +190,7 @@ docker-push: ## Build and push docker image with the manager.
 
 .PHONY: docker-logger-build
 docker-logger-build: ## Build system-logger image.
-	docker buildx build -t ${LOG_IMG} --build-arg VERSION=${VERSION} -f logger.Dockerfile . --load
+	docker buildx build -t ${LOG_IMG} --build-arg VERSION=${VERSION} $(LOG_BUILD_ARGS) -f logger.Dockerfile . --load
 
 .PHONY: docker-logger-push
 docker-logger-push: ## Push system-logger-image

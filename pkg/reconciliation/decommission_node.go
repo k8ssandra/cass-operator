@@ -18,6 +18,14 @@ import (
 	"github.com/k8ssandra/cass-operator/pkg/monitoring"
 	"github.com/pkg/errors"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/client-go/util/retry"
+)
+
+const (
+	decommissionJobAnnotation = "cassandra.datastax.com/decommission-job-id"
+
+	jobStatusCompleted = "COMPLETED"
+	jobStatusError     = "ERROR"
 )
 
 func (rc *ReconciliationContext) CalculateRackInfoForDecomm(currentSize int) ([]*RackInformation, error) {
@@ -128,13 +136,17 @@ func (rc *ReconciliationContext) DecommissionNodeOnRack(rackName string, epData 
 				return err
 			}
 
-			if err := rc.callDecommission(pod); err != nil {
+			jobId, err := rc.callDecommission(pod)
+			if err != nil {
 				return err
 			}
 
 			rc.ReqLogger.V(1).Info("Marking node as decommissioning")
 			patch := client.MergeFrom(pod.DeepCopy())
 			metav1.SetMetaDataLabel(&pod.ObjectMeta, api.CassNodeState, stateDecommissioning)
+			if jobId != "" {
+				metav1.SetMetaDataAnnotation(&pod.ObjectMeta, decommissionJobAnnotation, jobId)
+			}
 			if err := rc.Client.Patch(rc.Ctx, pod, patch); err != nil {
 				return err
 			}
@@ -151,22 +163,24 @@ func (rc *ReconciliationContext) DecommissionNodeOnRack(rackName string, epData 
 	return fmt.Errorf("could not find pod to decommission on rack %s", rackName)
 }
 
-func (rc *ReconciliationContext) callDecommission(pod *corev1.Pod) error {
+// callDecommission returns the job ID of the decommission, or an empty string if the Management API does not run it as a job
+func (rc *ReconciliationContext) callDecommission(pod *corev1.Pod) (string, error) {
 	if !isPodUp(pod) {
 		// The pod must be started before it can be decommissioned
 		rc.ReqLogger.V(1).Info("Error while trying to decommission, pod isn't running.", "Pod", pod)
-		return nil
+		return "", nil
 	}
 
 	features, err := rc.NodeMgmtClient.FeatureSet(pod)
 	if err != nil {
-		return err
+		return "", err
 	} else if features.Supports(httphelper.AsyncSSTableTasks) {
-		if jobId, err := rc.NodeMgmtClient.CallDecommissionNode(pod, true); err != nil {
-			return err
-		} else {
-			rc.ReqLogger.V(1).Info(fmt.Sprintf("Decommission requested, returned jobId: %s", jobId))
+		jobId, err := rc.NodeMgmtClient.CallDecommissionNode(pod, true)
+		if err != nil {
+			return "", err
 		}
+		rc.ReqLogger.V(1).Info(fmt.Sprintf("Decommission requested, returned jobId: %s", jobId))
+		return jobId, nil
 	} else {
 		// Fallback to older code
 		pod := pod
@@ -177,7 +191,22 @@ func (rc *ReconciliationContext) callDecommission(pod *corev1.Pod) error {
 		}(pod)
 	}
 
-	return nil
+	return "", nil
+}
+
+// isDecommissionJobFinished reports whether the decommission job of the pod has returned. Cassandra marks the
+// node LEFT before it announces that to its peers for RING_DELAY, and the job returns only after the announcement.
+func (rc *ReconciliationContext) isDecommissionJobFinished(pod *corev1.Pod) (bool, error) {
+	jobId := pod.Annotations[decommissionJobAnnotation]
+	if jobId == "" {
+		return true, nil
+	}
+	details, err := rc.NodeMgmtClient.JobDetails(pod, jobId)
+	if err != nil {
+		return false, fmt.Errorf("cannot check decommission job %s on pod %s: %w", jobId, pod.Name, err)
+	}
+	// A job that is not found was lost in a Management API restart, which also ended the announcement
+	return details.Id == "" || details.Status == jobStatusCompleted || details.Status == jobStatusError, nil
 }
 
 // Wait for decommissioning nodes to finish before continuing to reconcile
@@ -199,6 +228,7 @@ func (rc *ReconciliationContext) CheckDecommissioningNodes(epData httphelper.Cas
 		}
 		if state == stateDecommissioning {
 			peerData := epData
+			ownMetadataAsPeer := false
 			if len(peerData.Entity) == 0 {
 				peersAvailable := slices.ContainsFunc(rc.clusterPods, func(p *corev1.Pod) bool {
 					state := p.Labels[api.CassNodeState]
@@ -214,18 +244,42 @@ func (rc *ReconciliationContext) CheckDecommissioningNodes(epData httphelper.Cas
 						return result.Error(fmt.Errorf("cannot check decommissioning node %s without Cassandra metadata: %w", pod.Name, err))
 					}
 					peerData = localMetadata
+					ownMetadataAsPeer = true
 				}
 			}
 			done, err := rc.IsDoneDecommissioning(pod, peerData, nodeStatuses)
 			if err != nil {
 				return result.Error(err)
 			}
+			if done && ownMetadataAsPeer {
+				// No peer confirms the LEFT state, so wait until the node has finished announcing it
+				done, err = rc.isDecommissionJobFinished(pod)
+				if err != nil {
+					return result.Error(err)
+				}
+				if !done {
+					rc.ReqLogger.V(1).Info("Waiting for the decommission job to finish", "Pod", pod.Name)
+					rc.Recorder.Event(rc.Datacenter, corev1.EventTypeNormal, events.DecommissioningNode, fmt.Sprintf("Decommissioning node %s", pod.Name))
+					return result.RequeueSoon(5)
+				}
+			}
 			if !done {
 				if !HasStartedDecommissioning(pod, peerData, nodeStatuses) {
 					rc.ReqLogger.V(1).Info("Decommission has not started trying again", "Pod", pod.Name)
-					err := rc.callDecommission(pod)
+					jobId, err := rc.callDecommission(pod)
 					if err != nil {
 						return result.Error(err)
+					}
+					if jobId != "" {
+						patch := client.MergeFrom(pod.DeepCopy())
+						metav1.SetMetaDataAnnotation(&pod.ObjectMeta, decommissionJobAnnotation, jobId)
+						// The node is LEAVING after this call, so a later pass cannot replace a stale job ID
+						err := retry.OnError(retry.DefaultRetry, func(error) bool { return true }, func() error {
+							return rc.Client.Patch(rc.Ctx, pod, patch)
+						})
+						if err != nil {
+							return result.Error(err)
+						}
 					}
 				}
 			} else {
@@ -566,11 +620,12 @@ func (rc *ReconciliationContext) getServerDataPvc(pod *corev1.Pod) (*corev1.Pers
 	return pvc, nil
 }
 
+// getClusterDatacenters returns the datacenters that have nodes in the ring, whether or not those nodes are
+// currently alive. It returns nil if none of the pods could be queried.
 func (rc *ReconciliationContext) getClusterDatacenters(pods []*corev1.Pod) ([]string, error) {
-	// We need the result from at least one pod
-	clusterDcs := make(map[string]bool)
+	var lastErr error
 	for _, pod := range pods {
-		if val, found := pod.GetAnnotations()[api.CassNodeState]; found && val == stateDecommissioning {
+		if state := pod.Labels[api.CassNodeState]; state == stateDecommissioning || state == stateDecommissioned {
 			// Do not poll a node that is decommissioning
 			continue
 		}
@@ -581,21 +636,28 @@ func (rc *ReconciliationContext) getClusterDatacenters(pods []*corev1.Pod) ([]st
 
 		metadata, err := rc.NodeMgmtClient.CallMetadataEndpointsEndpoint(pod)
 		if err != nil {
-			return nil, err
+			lastErr = err
+			continue
+		}
+		if len(metadata.Entity) == 0 {
+			continue
 		}
 
+		clusterDcs := make(map[string]bool)
 		for _, ep := range metadata.Entity {
-			if ep.IsAlive == "true" && ep.HasStatus(httphelper.StatusNormal) {
-				clusterDcs[ep.Datacenter] = true
+			// Down or unreachable nodes are still part of the ring, only nodes that have left are not.
+			if ep.HasStatus(httphelper.StatusLeft) || ep.HasStatus(httphelper.StatusRemoved) {
+				continue
 			}
+			clusterDcs[ep.Datacenter] = true
 		}
-		break
+
+		clusterDcList := make([]string, 0, len(clusterDcs))
+		for k := range clusterDcs {
+			clusterDcList = append(clusterDcList, k)
+		}
+		return clusterDcList, nil
 	}
 
-	clusterDcList := make([]string, 0, len(clusterDcs))
-	for k := range clusterDcs {
-		clusterDcList = append(clusterDcList, k)
-	}
-
-	return clusterDcList, nil
+	return nil, lastErr
 }

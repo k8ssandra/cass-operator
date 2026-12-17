@@ -8,6 +8,11 @@ on:
     branches:
       - master
       - '1.*.x'
+concurrency:
+  # Pull request runs share a group per PR, so a new push cancels the previous run.
+  # Other events get a group of their own (run_id) and are never cancelled.
+  group: kind-integ-test-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 jobs:
   build_docker_images:
     name: Build Docker Images
@@ -397,6 +402,9 @@ jobs:
           repository: topolvm/topolvm
           path: topolvm
           ref: topolvm-chart-v16.0.0
+      - name: Raise inotify limits
+        # Ubuntu 26.04 runners don't apply the image's sysctl.conf: https://github.com/actions/runner-images/issues/15108
+        run: sudo sysctl -w fs.inotify.max_user_instances=1280 fs.inotify.max_user_watches=655360
       - name: Create LVM from TopoLVM's example setup
         run: |
           cd topolvm/example

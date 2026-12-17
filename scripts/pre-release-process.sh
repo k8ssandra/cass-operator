@@ -38,6 +38,12 @@ sed -i '' -e "s/## unreleased/## $TAG/" CHANGELOG.md
 # Modify README to include proper installation refs
 sed -i '' -e "s/$PREVTAG/$TAG/g" README.md
 
+# Commit the CHANGELOG and README changes separately, so they can be cherry-picked to master
+# without the release image configs
+git add CHANGELOG.md
+git add README.md
+git commit -m "Update CHANGELOG and README for $TAG"
+
 # Modify config/manager/kustomization.yaml to have proper newTag for cass-operator
 cd config/manager && $KUSTOMIZE edit set image controller=$IMG && cd -
 
@@ -47,9 +53,7 @@ yq eval -i '.images.system-logger.tag = "'$TAG'"' config/imageconfig/image_confi
 yq eval -i "del(.images.system-logger.registry)" config/imageconfig/image_config.yaml
 yq eval -i 'del(.types.cassandra.registry)' config/imageconfig/image_config.yaml
 
-# Now add everything and create a commit + tag
-git add CHANGELOG.md
-git add README.md
+# Now add the release configs and create a commit + tag
 git add config/manager/kustomization.yaml
 # git add config/manager/image_config.yaml
 git add config/imageconfig/image_config.yaml

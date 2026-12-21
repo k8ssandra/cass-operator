@@ -183,7 +183,7 @@ var _ = Describe(testName, func() {
 			Expect(ns.GetDatacenterReadyPodNames(dcName)).To(HaveLen(6))
 
 			step = "wait for the pod to return to life"
-			json = "jsonpath={.status.containerStatuses[?(.name=='cassandra')].ready}"
+			json = ginkgo_util.CassandraPodReadyJSONPath
 			k = kubectl.Get("pod", podNameToReplace).
 				FormatOutput(json)
 			ns.WaitForOutputAndLog(step, k, "true", 1200)
@@ -221,7 +221,7 @@ var _ = Describe(testName, func() {
 			Expect(ns.GetDatacenterReadyPodNames(dcName)).To(HaveLen(6))
 
 			step = "wait for the pod to return to life"
-			json = "jsonpath={.status.containerStatuses[?(.name=='cassandra')].ready}"
+			json = ginkgo_util.CassandraPodReadyJSONPath
 			k = kubectl.Get("pod", podNameToReplace).
 				FormatOutput(json)
 			ns.WaitForOutputAndLog(step, k, "true", 1200)

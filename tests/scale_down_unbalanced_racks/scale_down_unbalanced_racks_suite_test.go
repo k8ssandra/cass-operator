@@ -82,7 +82,7 @@ var _ = Describe(testName, func() {
 			ns.ExecAndLog(step, k)
 
 			step = "wait for cluster1-dc1-r1-sts-0 to be ready again"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
+			json = ginkgo_util.CassandraPodListReadyJSONPath
 			k = kubectl.Get("pod").
 				WithFlag("field-selector", fmt.Sprintf("metadata.name=%s", "cluster1-dc1-r1-sts-0")).
 				FormatOutput(json)

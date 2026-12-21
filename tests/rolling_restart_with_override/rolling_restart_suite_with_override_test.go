@@ -66,7 +66,7 @@ var _ = Describe(testName, func() {
 			// Once the RollingRestart condition becomes true, all the pods in the cluster
 			// _should_ be ready
 			step = "get ready pods"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
+			json = ginkgo_util.CassandraPodListReadyJSONPath
 			k = kubectl.Get("pods").
 				WithLabel(fmt.Sprintf("cassandra.datastax.com/datacenter=%s", api.CleanLabelValue(dcName))).
 				WithFlag("field-selector", "status.phase=Running").

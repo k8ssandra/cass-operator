@@ -53,7 +53,7 @@ var _ = Describe(testName, func() {
 			ns.ExecAndLog(step, k)
 
 			step = "waiting for the 4th node to become ready"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
+			json = ginkgo_util.CassandraPodListReadyJSONPath
 			k = kubectl.Get("pods").
 				WithLabel(dcLabel).
 				WithFlag("field-selector", "status.phase=Running").
@@ -68,7 +68,7 @@ var _ = Describe(testName, func() {
 			ns.ExecAndLog(step, k)
 
 			step = "waiting for the 5th node to become ready"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
+			json = ginkgo_util.CassandraPodListReadyJSONPath
 			k = kubectl.Get("pods").
 				WithLabel(dcLabel).
 				WithFlag("field-selector", "status.phase=Running").
@@ -96,7 +96,7 @@ var _ = Describe(testName, func() {
 			ns.ExecAndLog(step, k)
 
 			step = "waiting for the nodes to become ready"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
+			json = ginkgo_util.CassandraPodListReadyJSONPath
 			k = kubectl.Get("pods").
 				WithLabel(dcLabel).
 				WithFlag("field-selector", "status.phase=Running").

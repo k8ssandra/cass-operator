@@ -274,12 +274,12 @@ SUPPORT_BUNDLE ?= $(LOCALBIN)/kubectl-support_bundle
 ## Tool Versions
 CERT_MANAGER_VERSION ?= v1.21.3
 KUSTOMIZE_VERSION ?= v5.8.3
-CONTROLLER_TOOLS_VERSION ?= v0.21.0
+CONTROLLER_TOOLS_VERSION ?= v0.22.0
 OPERATOR_SDK_VERSION ?= 1.42.3
 HELM_VERSION ?= 4.3.2
 OPM_VERSION ?= 1.74.0
 TROUBLESHOOT_VERSION ?= v0.134.4
-GOLANGCI_LINT_VERSION ?= v2.15.0
+GOLANGCI_LINT_VERSION ?= v2.16.0
 ENVTEST_VERSION ?= $(shell go list -m -f "{{ .Version }}" sigs.k8s.io/controller-runtime | awk -F'[v.]' '{printf "release-%d.%d", $$2, $$3}')
 ENVTEST_K8S_VERSION ?= $(shell go list -m -f "{{ .Version }}" k8s.io/api | awk -F'[v.]' '{printf "1.%d", $$3}')
 

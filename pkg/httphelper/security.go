@@ -156,6 +156,17 @@ func (provider *ManualManagementApiSecurityProvider) GetProtocol() string {
 	return "https"
 }
 
+func (provider *ManualManagementApiSecurityProvider) tls13Only() bool {
+	return provider.Config.TLSMinVersion == api.ManagementApiTLSVersion13
+}
+
+func (provider *ManualManagementApiSecurityProvider) minTLSVersion() uint16 {
+	if provider.tls13Only() {
+		return tls.VersionTLS13
+	}
+	return tls.VersionTLS12
+}
+
 func GetMgmtApiPostAction(dc *api.CassandraDatacenter, endpoint string, timeout int, port int) (*corev1.ExecAction, error) {
 	provider, err := BuildManagementApiSecurityProvider(dc)
 	if err != nil {
@@ -182,7 +193,7 @@ func (provider *InsecureManagementApiSecurityProvider) BuildMgmtApiGetAction(end
 }
 
 func (provider *ManualManagementApiSecurityProvider) BuildMgmtApiGetAction(endpoint string, timeout int, port int) *corev1.ExecAction {
-	return &corev1.ExecAction{
+	action := &corev1.ExecAction{
 		Command: []string{
 			"curl",
 			"-X",
@@ -197,9 +208,13 @@ func (provider *ManualManagementApiSecurityProvider) BuildMgmtApiGetAction(endpo
 			"/dev/null",
 			"--show-error",
 			"--fail",
-			fmt.Sprintf("https://%s%s", mgmtApiTargetHostAndPort(port), endpoint),
 		},
 	}
+	if provider.tls13Only() {
+		action.Command = append(action.Command, "--tlsv1.3")
+	}
+	action.Command = append(action.Command, fmt.Sprintf("https://%s%s", mgmtApiTargetHostAndPort(port), endpoint))
+	return action
 }
 
 func (provider *InsecureManagementApiSecurityProvider) BuildMgmtApiPostAction(endpoint string, timeout int, port int) *corev1.ExecAction {
@@ -220,7 +235,7 @@ func (provider *InsecureManagementApiSecurityProvider) BuildMgmtApiPostAction(en
 }
 
 func (provider *ManualManagementApiSecurityProvider) BuildMgmtApiPostAction(endpoint string, timeout int, port int) *corev1.ExecAction {
-	return &corev1.ExecAction{
+	action := &corev1.ExecAction{
 		Command: []string{
 			"curl",
 			"-X",
@@ -235,9 +250,13 @@ func (provider *ManualManagementApiSecurityProvider) BuildMgmtApiPostAction(endp
 			"/dev/null",
 			"--show-error",
 			"--fail",
-			fmt.Sprintf("https://%s%s", mgmtApiTargetHostAndPort(port), endpoint),
 		},
 	}
+	if provider.tls13Only() {
+		action.Command = append(action.Command, "--tlsv1.3")
+	}
+	action.Command = append(action.Command, fmt.Sprintf("https://%s%s", mgmtApiTargetHostAndPort(port), endpoint))
+	return action
 }
 
 func (provider *ManualManagementApiSecurityProvider) AddServerSecurity(pod *corev1.PodTemplateSpec) error {
@@ -296,6 +315,13 @@ func (provider *ManualManagementApiSecurityProvider) AddServerSecurity(pod *core
 			Name:  "MGMT_API_TLS_KEY_FILE",
 			Value: tlsKey,
 		},
+	}
+
+	if provider.Config.TLSMinVersion != "" {
+		envVars = append(envVars, corev1.EnvVar{
+			Name:  "MGMT_API_TLS_MIN_VERSION",
+			Value: provider.Config.TLSMinVersion,
+		})
 	}
 
 	if cassContainer.Env == nil {
@@ -749,6 +775,7 @@ func (provider *ManualManagementApiSecurityProvider) BuildHttpClient(ctx context
 	tlsConfig := &tls.Config{
 		Certificates: []tls.Certificate{cert},
 		RootCAs:      caCertPool,
+		MinVersion:   provider.minTLSVersion(),
 		// TODO: ...we should probably verify something here...
 		InsecureSkipVerify:    true,
 		VerifyPeerCertificate: buildVerifyPeerCertificateNoHostCheck(caCertPool),

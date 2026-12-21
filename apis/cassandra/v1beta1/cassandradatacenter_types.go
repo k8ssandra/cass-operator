@@ -544,7 +544,18 @@ type ManagementApiAuthManualConfig struct {
 	ServerSecretName string `json:"serverSecretName"`
 	// +optional
 	SkipSecretValidation bool `json:"skipSecretValidation,omitempty"`
+	// TLSMinVersion is the minimum TLS version for connections to the Management API. "1.3" makes the operator's
+	// client and the probe and preStop commands refuse TLS 1.2, and sets MGMT_API_TLS_MIN_VERSION on the cassandra
+	// container for Management API images that support it. Defaults to TLS 1.2.
+	// +kubebuilder:validation:Enum="1.2";"1.3"
+	// +optional
+	TLSMinVersion string `json:"tlsMinVersion,omitempty"`
 }
+
+const (
+	ManagementApiTLSVersion12 = "1.2"
+	ManagementApiTLSVersion13 = "1.3"
+)
 
 type ManagementApiAuthInsecureConfig struct{}
 

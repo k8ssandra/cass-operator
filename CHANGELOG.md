@@ -12,6 +12,7 @@ Changelog for Cass Operator, new PRs should update the `main / unreleased` secti
 ## unreleased
 
 * [CHANGE] [#1073](https://github.com/k8ssandra/cass-operator/pull/1073) Update to Go 1.27, controller-runtime v0.25.3 and the Kubernetes 1.37 libraries (`k8s.io/*` v0.37.4). The CRDs include the new Kubernetes 1.37 pod template fields.
+* [FEATURE] [#1070](https://github.com/k8ssandra/cass-operator/issues/1070) Add `--tls-min-version` (`VersionTLS12` or `VersionTLS13`, default `VersionTLS12`) to set the minimum TLS version of the webhook and metrics servers, and `spec.managementApiAuth.manual.tlsMinVersion` (`"1.2"` or `"1.3"`) to restrict the operator's connections to the Management API, the probes and the preStop hook to TLS 1.3 and to set `MGMT_API_TLS_MIN_VERSION` on the `cassandra` container. The validating webhook warns when `tlsMinVersion` is `"1.3"` but Cassandra's encryption options still allow TLS 1.2. See [docs/user/tls_1_3_only.md](docs/user/tls_1_3_only.md).
 
 ## v1.33.2
 

@@ -316,13 +316,7 @@ func (provider *ManualManagementApiSecurityProvider) AddServerSecurity(pod *core
 			Value: tlsKey,
 		},
 	}
-
-	if provider.Config.TLSMinVersion != "" {
-		envVars = append(envVars, corev1.EnvVar{
-			Name:  "MGMT_API_TLS_MIN_VERSION",
-			Value: provider.Config.TLSMinVersion,
-		})
-	}
+	envVars = append(envVars, mgmtApiServerTLSMinVersionEnv(provider.Config.TLSMinVersion)...)
 
 	if cassContainer.Env == nil {
 		cassContainer.Env = []corev1.EnvVar{}
@@ -365,6 +359,14 @@ func (provider *ManualManagementApiSecurityProvider) AddServerSecurity(pod *core
 	cassContainer.ReadinessProbe.Exec = provider.BuildMgmtApiGetAction(ReadinessEndpoint, readinessTimeout, mgmtApiPort)
 
 	return nil
+}
+
+// mgmtApiServerTLSMinVersionEnv is provisional: it follows management-api#848, whose design is not final.
+func mgmtApiServerTLSMinVersionEnv(tlsMinVersion string) []corev1.EnvVar {
+	if tlsMinVersion == "" {
+		return nil
+	}
+	return []corev1.EnvVar{{Name: "MGMT_API_TLS_MIN_VERSION", Value: tlsMinVersion}}
 }
 
 func validatePrivateKey(data []byte) []error {

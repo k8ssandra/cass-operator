@@ -69,23 +69,7 @@ func TestManualBuildHttpClientTLSMinVersion(t *testing.T) {
 }
 
 func TestManualBuildHttpClientTLS13RefusesTLS12Server(t *testing.T) {
-	serverCert, err := tls.X509KeyPair(helperLoadBytes(t, "server.crt"), helperLoadBytes(t, "server.key"))
-	require.NoError(t, err)
-	caPool := x509.NewCertPool()
-	require.True(t, caPool.AppendCertsFromPEM(helperLoadBytes(t, "ca.crt")))
-
-	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	}))
-	server.TLS = &tls.Config{
-		Certificates: []tls.Certificate{serverCert},
-		ClientAuth:   tls.RequireAndVerifyClientCert,
-		ClientCAs:    caPool,
-		MaxVersion:   tls.VersionTLS12,
-	}
-	server.StartTLS()
-	defer server.Close()
-
+	server := startMTLSServer(t, 0, tls.VersionTLS12)
 	kube := clientSecretFake(t)
 
 	defaultClient, err := manualProviderWithTLSMinVersion("").BuildHttpClient(t.Context(), kube, kube, nil)
@@ -160,6 +144,73 @@ func TestManualAddServerSecurityTLSMinVersion(t *testing.T) {
 				require.Equal(t, tt.wantTLS13Flag, slices.Contains(cmd, "--tlsv1.3"), "command: %v", cmd)
 				require.Contains(t, cmd[len(cmd)-1], "https://localhost:")
 			}
+		})
+	}
+}
+
+// An operator upgrade must not change the pod template of a datacenter that does not set tlsMinVersion.
+func TestManualAddServerSecurityUnchangedWithoutTLSMinVersion(t *testing.T) {
+	pod := cassandraPodTemplate()
+	require.NoError(t, manualProviderWithTLSMinVersion("").AddServerSecurity(pod))
+	cass := pod.Spec.Containers[0]
+
+	require.Equal(t, []string{"MGMT_API_TLS_CA_CERT_FILE", "MGMT_API_TLS_CERT_FILE", "MGMT_API_TLS_KEY_FILE"},
+		[]string{cass.Env[0].Name, cass.Env[1].Name, cass.Env[2].Name})
+	require.Len(t, cass.Env, 3)
+	require.Equal(t, []string{
+		"curl", "-X", "GET", "-s", "-k",
+		"--cert", tlsCrt, "--key", tlsKey, "--cacert", caCertPath,
+		"-m", "10", "-o", "/dev/null", "--show-error", "--fail",
+		"https://localhost:8080" + LivenessEndpoint,
+	}, cass.LivenessProbe.Exec.Command)
+}
+
+func startMTLSServer(t *testing.T, minVersion, maxVersion uint16) *httptest.Server {
+	t.Helper()
+	serverCert, err := tls.X509KeyPair(helperLoadBytes(t, "server.crt"), helperLoadBytes(t, "server.key"))
+	require.NoError(t, err)
+	caPool := x509.NewCertPool()
+	require.True(t, caPool.AppendCertsFromPEM(helperLoadBytes(t, "ca.crt")))
+
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	server.TLS = &tls.Config{
+		Certificates: []tls.Certificate{serverCert},
+		ClientAuth:   tls.RequireAndVerifyClientCert,
+		ClientCAs:    caPool,
+		MinVersion:   minVersion,
+		MaxVersion:   maxVersion,
+	}
+	server.StartTLS()
+	t.Cleanup(server.Close)
+	return server
+}
+
+// Covers a rolling restart in either direction: the operator client switches at once, while pods still run the
+// previous template (Management API accepting TLS 1.2 and 1.3, or already TLS 1.3 only).
+func TestManualBuildHttpClientDuringTLSMinVersionRoll(t *testing.T) {
+	tests := []struct {
+		name          string
+		clientVersion string
+		serverMin     uint16
+	}{
+		{name: "enabling 1.3, pod not yet restarted", clientVersion: api.ManagementApiTLSVersion13, serverMin: tls.VersionTLS12},
+		{name: "enabling 1.3, pod restarted", clientVersion: api.ManagementApiTLSVersion13, serverMin: tls.VersionTLS13},
+		{name: "disabling 1.3, pod not yet restarted", clientVersion: "", serverMin: tls.VersionTLS13},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := startMTLSServer(t, tt.serverMin, 0)
+			kube := clientSecretFake(t)
+			httpClient, err := manualProviderWithTLSMinVersion(tt.clientVersion).BuildHttpClient(t.Context(), kube, kube, nil)
+			require.NoError(t, err)
+			resp, err := httpClient.Do(newGet(t, server.URL))
+			require.NoError(t, err)
+			require.NoError(t, resp.Body.Close())
+			require.Equal(t, http.StatusOK, resp.StatusCode)
+			require.Equal(t, uint16(tls.VersionTLS13), resp.TLS.Version)
 		})
 	}
 }

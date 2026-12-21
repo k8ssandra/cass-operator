@@ -35,9 +35,15 @@ With `"1.3"`:
 
 - the operator's client to the Management API refuses TLS 1.2;
 - the liveness, readiness and preStop `curl` commands pass `--tlsv1.3`;
-- the `cassandra` container gets `MGMT_API_TLS_MIN_VERSION=1.3`, which makes the Management API server refuse TLS 1.2 from every client.
+- the `cassandra` container gets `MGMT_API_TLS_MIN_VERSION=1.3`, which makes the Management API server refuse TLS 1.2 from every client. This variable follows [management-api#848](https://github.com/k8ssandra/management-api-for-apache-cassandra/issues/848), which is not released yet, and may change to match its final design.
 
-`tlsMinVersion` cannot be used with `managementApiAuth.insecure`. Changing it restarts the Cassandra pods, as the pod template changes.
+`tlsMinVersion` cannot be used with `managementApiAuth.insecure`.
+
+### Turning it on or off for an existing datacenter
+
+Upgrading the operator does not change the pods of a datacenter that does not set `tlsMinVersion`. Setting, changing or removing `tlsMinVersion` changes the pod template, so the operator restarts the pods of the datacenter one at a time, as for any other configuration change.
+
+During that rolling restart, the operator's client already uses the new setting while some pods still run the previous one. This works in both directions because the Management API server accepts TLS 1.3 (it runs on Java 11 or newer in the Cassandra 4.0, 4.1 and 5.0 images): with `"1.3"` the client connects with TLS 1.3 to pods that still accept TLS 1.2 as well, and after removing it the client still negotiates TLS 1.3 with pods that accept only TLS 1.3.
 
 ### Management API images without `MGMT_API_TLS_MIN_VERSION`
 

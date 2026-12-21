@@ -1,0 +1,37 @@
+apiVersion: cassandra.datastax.com/v1beta1
+kind: CassandraDatacenter
+metadata:
+  name: dc1
+spec:
+  clusterName: cluster1
+  serverType: cassandra
+  serverVersion: "5.0.6"
+  managementApiAuth:
+    manual:
+      clientSecretName: mgmt-api-client-credentials
+      serverSecretName: mgmt-api-server-credentials
+      tlsMinVersion: "1.3"
+  size: 1
+  storageConfig:
+    cassandraDataVolumeClaimSpec:
+      storageClassName: standard
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 1Gi
+  podTemplateSpec:
+    spec:
+      containers:
+        - name: cassandra
+          env:
+            # TODO: remove once the tested Management API image supports MGMT_API_TLS_MIN_VERSION
+            # (k8ssandra/management-api-for-apache-cassandra#848), so this test covers that variable instead.
+            - name: MGMT_API_JAVA_OPTS
+              value: "-Djdk.tls.client.protocols=TLSv1.3"
+  racks:
+    - name: r1
+  config:
+    jvm-server-options:
+      initial_heap_size: "512m"
+      max_heap_size: "512m"

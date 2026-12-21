@@ -211,6 +211,7 @@ jobs:
           - superuser-secret-provided
           - test_bad_config_and_fix
           - test_mtls_mgmt_api
+          - test_mtls_mgmt_api_tls13
           # - upgrade_operator
           # More than 3 workers tests:
           - add_racks

@@ -4,8 +4,8 @@ ARG TARGETPLATFORM
 # A custom build sets these to a release of a Vector fork, for example
 # VECTOR_VERSION=0.65.0.custom.7980f5c and
 # VECTOR_RPM_BASE_URL=https://github.com/burmanm/vector/releases/download/v0.65.0.custom.7980f5c
-ARG VECTOR_VERSION=0.60.0
-ARG VECTOR_RPM_BASE_URL=https://packages.timber.io/vector/${VECTOR_VERSION}
+ARG VECTOR_VERSION=0.64.0
+ARG VECTOR_RPM_BASE_URL=https://github.com/vectordotdev/vector/releases/download/v${VECTOR_VERSION}
 
 # Install Vector
 RUN case ${TARGETPLATFORM} in \
@@ -29,6 +29,7 @@ LABEL description="Sidecar to output Cassandra system logs to stdout"
 
 # Copy our configuration
 COPY ./config/logger/vector_config.toml /etc/vector/vector.toml
+COPY ./config/logger/openssl-tls13.cnf /etc/system-logger/openssl-tls13.cnf
 COPY --from=builder /usr/lib64/libstdc++.so.6 /usr/lib64/libstdc++.so.6
 COPY --from=builder /usr/lib64/libz.so.1 /usr/lib64/libz.so.1
 COPY --from=builder /usr/bin/vector /usr/bin/vector

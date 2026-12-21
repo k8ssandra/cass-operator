@@ -484,6 +484,37 @@ The operator automates the creation of key stores and trust stores
    configuration is not currently supported, the entire cluster must be stopped
    and started to update these features.
 
+### Restricting the system logger to TLS 1.3
+
+The `server-system-logger` container runs [Vector](https://vector.dev). Its TLS connections accept TLS 1.2 and 1.3 by default,
+and Vector has no setting for a minimum TLS version yet. The `system-logger` image ships an OpenSSL configuration file,
+`/etc/system-logger/openssl-tls13.cnf`, that sets the minimum to TLS 1.3. Enable it by setting `OPENSSL_CONF` on the
+`server-system-logger` container through `podTemplateSpec`. The operator keeps environment variables set there and only
+adds its own defaults:
+
+```yaml
+apiVersion: cassandra.datastax.com/v1beta1
+kind: CassandraDatacenter
+metadata:
+  name: dc1
+spec:
+  podTemplateSpec:
+    spec:
+      containers:
+        - name: server-system-logger
+          env:
+            - name: OPENSSL_CONF
+              value: /etc/system-logger/openssl-tls13.cnf
+```
+
+- It applies to every TLS connection the Vector process makes: connections to its TLS sources (for example `http_server`)
+  and connections it opens itself (for example `http` sinks, or `prometheus_scrape` with a client certificate). One source
+  or sink cannot be held at TLS 1.3 while another still uses TLS 1.2.
+- Vector bundles its own OpenSSL, so the file is not combined with any system OpenSSL configuration or crypto policy.
+- If the path is wrong, Vector starts as usual and still accepts TLS 1.2.
+- It needs Vector 0.64.0 or newer, the version installed in the `system-logger` image. Older Vector versions do not accept
+  TLS 1.3 on their TLS sources. A custom logger image needs its own copy of the file.
+
 # Using Your Cluster
 
 ## Connecting from inside the Kubernetes cluster

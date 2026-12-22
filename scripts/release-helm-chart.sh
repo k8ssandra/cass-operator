@@ -9,11 +9,12 @@ fi
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
     echo "Usage: scripts/release-helm-chart.sh version [chartDir]"
     echo ""
-    echo "Updates the generated parts of the Helm chart in chartDir from config/ and sets its version"
-    echo "and appVersion. The version is without the v prefix, for example 1.34.0"
+    echo "Updates the generated parts of the Helm chart in chartDir from config/. The version is the"
+    echo "cass-operator version without the v prefix, for example 1.34.0, and is set as the appVersion."
+    echo "The chart version is from charts/cass-operator/Chart.yaml, with the pre-release part of the"
+    echo "cass-operator version, if it has one."
     echo ""
-    echo "Without chartDir, the tag of the version is checked out and the chart in ../k8ssandra is"
-    echo "updated, with the chart version set to its next minor version."
+    echo "Without chartDir, the tag of the version is checked out and the chart in ../k8ssandra is updated"
     exit 1
 fi
 
@@ -29,10 +30,17 @@ if [ ! -f "$CHART_HOME/Chart.yaml" ]; then
     exit 1
 fi
 
-if [ "$#" -eq 2 ]; then
-    CHART_VERSION=$VERSION
-else
+if [ "$#" -eq 1 ]; then
     git checkout "v$VERSION"
+fi
+
+if [ -f charts/cass-operator/Chart.yaml ]; then
+    CHART_VERSION=$(yq '.version' charts/cass-operator/Chart.yaml)
+    if [[ $VERSION == *-* ]]; then
+        CHART_VERSION=$CHART_VERSION-${VERSION#*-}
+    fi
+else
+    # Tags from before the chart was moved to this repository
     CURRENT_VERSION=$(yq '.version' "$CHART_HOME/Chart.yaml")
     next_minor_version
     CHART_VERSION=$NEXT_VERSION

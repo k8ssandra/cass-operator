@@ -3,9 +3,8 @@ name: cass-operator
 description: |
   Kubernetes operator which handles the provisioning and management of Apache Cassandra clusters.
 type: application
-# version and appVersion are set by scripts/release-helm-chart.sh
-version: 0.0.0
-appVersion: 0.0.0
+version: 0.69.0
+appVersion: 1.34.0
 dependencies:
   - name: k8ssandra-common
     version: 0.29.4

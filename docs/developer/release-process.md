@@ -50,7 +50,7 @@ To release from a release branch, name the branch `release/1.33.x`. The older `1
 * Return config/manager/kustomization.yaml to :latest
 * Return config/manager/image_config.yaml to :latest
 * Add unreleased part to the CHANGELOG.md
-* Update Makefile to next version
+* Update Makefile and `charts/cass-operator/Chart.yaml` to next version
 * Git add all the modified files
 * Git commit
 

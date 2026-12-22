@@ -88,7 +88,7 @@ else
 GOBIN=$(shell go env GOBIN)
 endif
 
-# Helm appends the chart name to the repository, the chart is pushed to $(HELM_REPOSITORY)/cass-operator:$(VERSION)
+# Helm appends the chart name to the repository, the chart is pushed to $(HELM_REPOSITORY)/cass-operator
 HELM_REPOSITORY ?= oci://$(ORG)/charts
 HELM_BUILD_DIR ?= build/helm
 HELM_CHART_DIR = $(HELM_BUILD_DIR)/cass-operator
@@ -231,11 +231,12 @@ helm-unittest: helm-chart ## Run the Helm chart unit tests. Requires the helm-un
 
 .PHONY: helm-package
 helm-package: helm-chart ## Package the generated Helm chart.
+	rm -f $(HELM_BUILD_DIR)/cass-operator-*.tgz
 	$(HELM) package $(HELM_CHART_DIR) --destination $(HELM_BUILD_DIR)
 
 .PHONY: helm-push
 helm-push: helm-package ## Push the packaged Helm chart to the OCI registry.
-	$(HELM) push $(HELM_BUILD_DIR)/cass-operator-$(VERSION).tgz $(HELM_REPOSITORY)
+	$(HELM) push $(HELM_BUILD_DIR)/cass-operator-*.tgz $(HELM_REPOSITORY)
 
 ##@ Deployment
 

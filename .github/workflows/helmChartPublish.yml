@@ -3,7 +3,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: "Version of the chart and the images it installs, without the v prefix"
+        description: "cass-operator version the chart installs, without the v prefix"
         required: true
         type: string
 jobs:
@@ -30,6 +30,6 @@ jobs:
       - name: Push chart
         if: ${{ !env.ACT }}
         env:
-          CHART_VERSION: ${{ inputs.version }}
+          OPERATOR_VERSION: ${{ inputs.version }}
         run: |
-          make helm-push VERSION="$CHART_VERSION"
+          make helm-push VERSION="$OPERATOR_VERSION"

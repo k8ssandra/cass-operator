@@ -24,7 +24,7 @@ Then to install the cass-operator using the default settings to namespace ``cass
 helm install cass-operator k8ssandra/cass-operator -n cass-operator --create-namespace
 ```
 
-Starting from the next release after v1.33, the chart is also available as an OCI artifact, with the same version number as cass-operator:
+Starting from the next release after v1.33, the chart is also available as an OCI artifact:
 
 ```console
 helm install cass-operator oci://ghcr.io/k8ssandra/charts/cass-operator --version <version> -n cass-operator --create-namespace

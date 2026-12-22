@@ -55,19 +55,15 @@ func TestScheduler(t *testing.T) {
 	fClock := &FakeClock{}
 
 	dc := cassdcapi.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "dc1",
-			Namespace: "test-ns",
-		},
-		Spec: cassdcapi.CassandraDatacenterSpec{},
+		Name:      "dc1",
+		Namespace: "test-ns",
+		Spec:      cassdcapi.CassandraDatacenterSpec{},
 	}
 
 	// To manipulate time and requeue, we use fakeclient here instead of envtest
 	scheduledTask := &taskapi.ScheduledTask{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test-scheduled-task",
-			Namespace: "test-ns",
-		},
+		Name:      "test-scheduled-task",
+		Namespace: "test-ns",
 		Spec: taskapi.ScheduledTaskSpec{
 			Schedule: "* * * * *",
 			TaskDetails: taskapi.TaskDetails{
@@ -201,10 +197,8 @@ func TestSchedulerParseError(t *testing.T) {
 
 	// To manipulate time and requeue, we use fakeclient here instead of envtest
 	scheduledTask := &taskapi.ScheduledTask{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test-schedule",
-			Namespace: "test-ns",
-		},
+		Name:      "test-schedule",
+		Namespace: "test-ns",
 		Spec: taskapi.ScheduledTaskSpec{
 			Schedule: "***",
 			TaskDetails: taskapi.TaskDetails{
@@ -259,10 +253,8 @@ func TestSchedulerLabels(t *testing.T) {
 	fClock := &FakeClock{}
 
 	dc := cassdcapi.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "dc1",
-			Namespace: "test-ns",
-		},
+		Name:      "dc1",
+		Namespace: "test-ns",
 		Spec: cassdcapi.CassandraDatacenterSpec{
 			AdditionalLabels: map[string]string{
 				"test-label": "test-value",
@@ -275,10 +267,8 @@ func TestSchedulerLabels(t *testing.T) {
 
 	// To manipulate time and requeue, we use fakeclient here instead of envtest
 	scheduledTask := &taskapi.ScheduledTask{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test-scheduled-task",
-			Namespace: "test-ns",
-		},
+		Name:      "test-scheduled-task",
+		Namespace: "test-ns",
 		Spec: taskapi.ScheduledTaskSpec{
 			Schedule: "* * * * *",
 			TaskDetails: taskapi.TaskDetails{
@@ -368,11 +358,9 @@ func TestSchedulerWithJsonForm(t *testing.T) {
 
 	// Create a datacenter for the task to reference
 	dc := cassdcapi.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "dc1",
-			Namespace: "test-ns",
-		},
-		Spec: cassdcapi.CassandraDatacenterSpec{},
+		Name:      "dc1",
+		Namespace: "test-ns",
+		Spec:      cassdcapi.CassandraDatacenterSpec{},
 	}
 
 	// Parse JSON into an unstructured object

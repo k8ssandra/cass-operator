@@ -422,7 +422,7 @@ func setupWebhookServer(webhookCertPath, webhookCertName, webhookCertKey string,
 // operator reads it.
 func stripHeavyMetadata() toolscache.TransformFunc {
 	stripManagedFields := cache.TransformStripManagedFields()
-	return func(obj interface{}) (interface{}, error) {
+	return func(obj any) (any, error) {
 		obj, err := stripManagedFields(obj)
 		if err != nil {
 			return obj, err

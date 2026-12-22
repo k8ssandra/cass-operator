@@ -2,6 +2,7 @@ package reconciliation
 
 import (
 	"encoding/json"
+	"maps"
 	"net/http"
 	"testing"
 	"time"
@@ -39,17 +40,13 @@ var (
 
 func fqlTestPod(name, namespace string, labels map[string]string) *corev1.Pod {
 	podLabels := map[string]string{}
-	for k, v := range labels {
-		podLabels[k] = v
-	}
+	maps.Copy(podLabels, labels)
 	podLabels[api.CassNodeState] = stateStarted
 
 	return &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-			Labels:    podLabels,
-		},
+		Name:      name,
+		Namespace: namespace,
+		Labels:    podLabels,
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{{
 				Name: "cassandra",

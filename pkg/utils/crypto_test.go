@@ -11,7 +11,6 @@ import (
 	keystore "github.com/pavlo-v-chernykh/keystore-go/v4"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func Test_newCA(t *testing.T) {
@@ -60,14 +59,10 @@ func Test_GetJKS(t *testing.T) {
 		t.Errorf("Got an error:: %e", err)
 	}
 	jks, err := GenerateJKS(&corev1.Secret{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Secret",
-			APIVersion: "v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      fmt.Sprintf("%s-keystore", "somedcname"),
-			Namespace: "somedcnamespace",
-		},
+		Kind:       "Secret",
+		APIVersion: "v1",
+		Name:       fmt.Sprintf("%s-keystore", "somedcname"),
+		Namespace:  "somedcnamespace",
 		Data: map[string][]byte{
 			"cert": []byte(cert),
 			"key":  []byte(pem_key),

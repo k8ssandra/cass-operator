@@ -6,7 +6,6 @@ import (
 
 	api "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
 	"github.com/stretchr/testify/assert"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -18,10 +17,8 @@ func TestPodDisruptionBudget(t *testing.T) {
 	assert := assert.New(t)
 
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "dc1",
-			Namespace: "test",
-		},
+		Name:      "dc1",
+		Namespace: "test",
 		Spec: api.CassandraDatacenterSpec{
 			DatacenterName: "dc1-override",
 			Size:           3,
@@ -40,10 +37,8 @@ func TestPodDisruptionBudgetIntMaxUnavailable(t *testing.T) {
 	assert := assert.New(t)
 
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "dc1",
-			Namespace: "test",
-		},
+		Name:      "dc1",
+		Namespace: "test",
 		Spec: api.CassandraDatacenterSpec{
 			Size:           6,
 			MaxUnavailable: new(intstr.FromInt(2)),
@@ -58,10 +53,8 @@ func TestPodDisruptionBudgetPercentageMaxUnavailable(t *testing.T) {
 	assert := assert.New(t)
 
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "dc1",
-			Namespace: "test",
-		},
+		Name:      "dc1",
+		Namespace: "test",
 		Spec: api.CassandraDatacenterSpec{
 			Size: 6,
 			Racks: []api.Rack{

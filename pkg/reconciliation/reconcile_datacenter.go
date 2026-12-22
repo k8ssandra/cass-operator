@@ -250,10 +250,8 @@ func (rc *ReconciliationContext) listPVCs(selector map[string]string) ([]corev1.
 	}
 
 	persistentVolumeClaimList := &corev1.PersistentVolumeClaimList{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "PersistentVolumeClaim",
-			APIVersion: "v1",
-		},
+		Kind:       "PersistentVolumeClaim",
+		APIVersion: "v1",
 	}
 
 	pvcList, err := persistentVolumeClaimList, rc.Client.List(rc.Ctx, persistentVolumeClaimList, listOptions)

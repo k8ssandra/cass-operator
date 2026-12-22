@@ -41,11 +41,9 @@ func TestRemoveDecommissionedPodFromZeroReplicaSts(t *testing.T) {
 
 	replicas := int32(0)
 	rc.statefulSets = []*appsv1.StatefulSet{{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "test-dc2-default-sts",
-			Labels: map[string]string{
-				api.RackLabel: "default",
-			},
+		Name: "test-dc2-default-sts",
+		Labels: map[string]string{
+			api.RackLabel: "default",
 		},
 		Spec: appsv1.StatefulSetSpec{
 			Replicas: &replicas,
@@ -53,14 +51,12 @@ func TestRemoveDecommissionedPodFromZeroReplicaSts(t *testing.T) {
 	}}
 	require.NoError(rc.Client.Create(rc.Ctx, rc.statefulSets[0]))
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test-dc2-default-sts-0",
-			Namespace: "remove-dc",
-			Labels: map[string]string{
-				api.ClusterLabel:    "test",
-				api.DatacenterLabel: "dc2",
-				api.RackLabel:       "default",
-			},
+		Name:      "test-dc2-default-sts-0",
+		Namespace: "remove-dc",
+		Labels: map[string]string{
+			api.ClusterLabel:    "test",
+			api.DatacenterLabel: "dc2",
+			api.RackLabel:       "default",
 		},
 	}
 	defer monitoring.RemovePodStatusMetric(pod)
@@ -142,10 +138,8 @@ func TestRetryDecommissionNode(t *testing.T) {
 	labels[api.CassNodeState] = stateDecommissioning
 
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:   "pod-1",
-			Labels: labels,
-		},
+		Name:   "pod-1",
+		Labels: labels,
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{
 				{
@@ -196,15 +190,12 @@ func setupDecommissioningPodTest(t *testing.T, handler http.HandlerFunc) (*Recon
 	sts, err := newStatefulSetForCassandraDatacenter(nil, "default", rc.Datacenter, 2, imageRegistry)
 	require.NoError(t, err)
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: getStatefulSetPodNameForIdx(sts, 1), Namespace: rc.Datacenter.Namespace, UID: "target-pod",
-			Labels: map[string]string{api.CassNodeState: stateDecommissioning, api.RackLabel: "default"},
-		},
+		Name: getStatefulSetPodNameForIdx(sts, 1), Namespace: rc.Datacenter.Namespace, UID: "target-pod",
+		Labels: map[string]string{api.CassNodeState: stateDecommissioning, api.RackLabel: "default"},
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{{Name: "cassandra"}},
-			Volumes: []corev1.Volume{{Name: "server-data", VolumeSource: corev1.VolumeSource{
-				PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{ClaimName: "target-pvc"},
-			}}},
+			Volumes: []corev1.Volume{{Name: "server-data",
+				PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{ClaimName: "target-pvc"}}},
 		},
 	}
 	server.attachToPod(t, pod)
@@ -219,8 +210,8 @@ func setupDecommissioningPodTest(t *testing.T, handler http.HandlerFunc) (*Recon
 	rc.Client = fake.NewClientBuilder().WithScheme(setupScheme()).
 		WithStatusSubresource(rc.Datacenter, sts).
 		WithRuntimeObjects(rc.Datacenter, sts, pod, remainingPod,
-			&corev1.PersistentVolumeClaim{ObjectMeta: metav1.ObjectMeta{Name: "target-pvc", Namespace: pod.Namespace, UID: "target-pvc"}},
-			&corev1.PersistentVolumeClaim{ObjectMeta: metav1.ObjectMeta{Name: "remaining-pvc", Namespace: pod.Namespace, UID: "remaining-pvc"}}).
+			&corev1.PersistentVolumeClaim{Name: "target-pvc", Namespace: pod.Namespace, UID: "target-pvc"},
+			&corev1.PersistentVolumeClaim{Name: "remaining-pvc", Namespace: pod.Namespace, UID: "remaining-pvc"}).
 		Build()
 	rc.APIReader = rc.Client
 	require.NoError(t, rc.Client.Get(rc.Ctx, client.ObjectKeyFromObject(pod), pod))
@@ -683,23 +674,19 @@ func TestReconcileAllRacksDoesNotCleanUpDecommissioningNodeWhenMetadataRequestFa
 	podName := getStatefulSetPodNameForIdx(statefulSet, 1)
 	pvcName := fmt.Sprintf("%s-%s", PvcName, podName)
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      podName,
-			Namespace: rc.Datacenter.Namespace,
-			Labels: map[string]string{
-				api.ClusterLabel:    rc.Datacenter.Spec.ClusterName,
-				api.DatacenterLabel: rc.Datacenter.Name,
-				api.CassNodeState:   stateDecommissioning,
-				api.RackLabel:       "default",
-			},
+		Name:      podName,
+		Namespace: rc.Datacenter.Namespace,
+		Labels: map[string]string{
+			api.ClusterLabel:    rc.Datacenter.Spec.ClusterName,
+			api.DatacenterLabel: rc.Datacenter.Name,
+			api.CassNodeState:   stateDecommissioning,
+			api.RackLabel:       "default",
 		},
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{{Name: "cassandra"}},
 			Volumes: []corev1.Volume{{
-				Name: "server-data",
-				VolumeSource: corev1.VolumeSource{
-					PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{ClaimName: pvcName},
-				},
+				Name:                  "server-data",
+				PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{ClaimName: pvcName},
 			}},
 		},
 		Status: corev1.PodStatus{
@@ -709,7 +696,7 @@ func TestReconcileAllRacksDoesNotCleanUpDecommissioningNodeWhenMetadataRequestFa
 	server.attachToPod(t, pod)
 
 	pvc := &corev1.PersistentVolumeClaim{
-		ObjectMeta: metav1.ObjectMeta{Name: pvcName, Namespace: rc.Datacenter.Namespace},
+		Name: pvcName, Namespace: rc.Datacenter.Namespace,
 	}
 	remainingPod := pod.DeepCopy()
 	remainingPod.Name = getStatefulSetPodNameForIdx(statefulSet, 0)
@@ -775,23 +762,19 @@ const (
 func podWithServerDataPvc(rc *ReconciliationContext, podName, podIP, hostID, capacity string) (*corev1.Pod, *corev1.PersistentVolumeClaim) {
 	pvcName := fmt.Sprintf("%s-%s", PvcName, podName)
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      podName,
-			Namespace: rc.Datacenter.Namespace,
-			Labels: map[string]string{
-				api.ClusterLabel:    rc.Datacenter.Spec.ClusterName,
-				api.DatacenterLabel: rc.Datacenter.Name,
-				api.CassNodeState:   stateStarted,
-				api.RackLabel:       "default",
-			},
+		Name:      podName,
+		Namespace: rc.Datacenter.Namespace,
+		Labels: map[string]string{
+			api.ClusterLabel:    rc.Datacenter.Spec.ClusterName,
+			api.DatacenterLabel: rc.Datacenter.Name,
+			api.CassNodeState:   stateStarted,
+			api.RackLabel:       "default",
 		},
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{{Name: "cassandra"}},
 			Volumes: []corev1.Volume{{
-				Name: "server-data",
-				VolumeSource: corev1.VolumeSource{
-					PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{ClaimName: pvcName},
-				},
+				Name:                  "server-data",
+				PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{ClaimName: pvcName},
 			}},
 		},
 		Status: corev1.PodStatus{
@@ -800,7 +783,7 @@ func podWithServerDataPvc(rc *ReconciliationContext, podName, podIP, hostID, cap
 		},
 	}
 	pvc := &corev1.PersistentVolumeClaim{
-		ObjectMeta: metav1.ObjectMeta{Name: pvcName, Namespace: rc.Datacenter.Namespace},
+		Name: pvcName, Namespace: rc.Datacenter.Namespace,
 		Status: corev1.PersistentVolumeClaimStatus{
 			Capacity: corev1.ResourceList{"storage": resource.MustParse(capacity)},
 		},
@@ -1017,8 +1000,8 @@ func TestEnsurePodsCanAbsorbDecommDataChecksCapacityForATargetThatIsNotUp(t *tes
 
 func TestDecommissionPeerMetadataPrefersHostID(t *testing.T) {
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{Name: "pod-1"},
-		Status:     corev1.PodStatus{PodIP: "192.168.101.11"},
+		Name:   "pod-1",
+		Status: corev1.PodStatus{PodIP: "192.168.101.11"},
 	}
 	nodeStatuses := api.CassandraStatusMap{pod.Name: {HostID: "target-host"}}
 

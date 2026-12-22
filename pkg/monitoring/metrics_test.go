@@ -15,15 +15,13 @@ func TestMetricAdder(t *testing.T) {
 	pods := make([]*corev1.Pod, 6)
 	for i := range pods {
 		pod := &corev1.Pod{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      fmt.Sprintf("pod%d", i),
-				Namespace: "ns",
-				Labels: map[string]string{
-					api.ClusterLabel:    "cluster1",
-					api.DatacenterLabel: "datacenter1",
-					api.RackLabel:       "rack1",
-					api.CassNodeState:   "Started",
-				},
+			Name:      fmt.Sprintf("pod%d", i),
+			Namespace: "ns",
+			Labels: map[string]string{
+				api.ClusterLabel:    "cluster1",
+				api.DatacenterLabel: "datacenter1",
+				api.RackLabel:       "rack1",
+				api.CassNodeState:   "Started",
 			},
 			Status: corev1.PodStatus{
 				ContainerStatuses: []corev1.ContainerStatus{
@@ -99,15 +97,13 @@ func TestNamespaceSeparation(t *testing.T) {
 	pods := make([]*corev1.Pod, 2)
 	for i := range pods {
 		pod := &corev1.Pod{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      fmt.Sprintf("pod%d", i),
-				Namespace: fmt.Sprintf("ns%d", i),
-				Labels: map[string]string{
-					api.ClusterLabel:    "cluster1",
-					api.DatacenterLabel: "datacenter1",
-					api.RackLabel:       "rack1",
-					api.CassNodeState:   "Started",
-				},
+			Name:      fmt.Sprintf("pod%d", i),
+			Namespace: fmt.Sprintf("ns%d", i),
+			Labels: map[string]string{
+				api.ClusterLabel:    "cluster1",
+				api.DatacenterLabel: "datacenter1",
+				api.RackLabel:       "rack1",
+				api.CassNodeState:   "Started",
 			},
 			Status: corev1.PodStatus{
 				ContainerStatuses: []corev1.ContainerStatus{
@@ -171,10 +167,8 @@ func TestOperatorStateMetrics(t *testing.T) {
 	require := require.New(t)
 
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "dc1",
-			Namespace: "ns",
-		},
+		Name:      "dc1",
+		Namespace: "ns",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName: "cluster1",
 		},
@@ -228,10 +222,8 @@ func TestDatacenterConditionMetrics(t *testing.T) {
 	require := require.New(t)
 
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "dc1",
-			Namespace: "ns",
-		},
+		Name:      "dc1",
+		Namespace: "ns",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName: "cluster1",
 		},

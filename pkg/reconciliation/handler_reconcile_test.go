@@ -13,9 +13,7 @@ import (
 	controllers "github.com/k8ssandra/cass-operator/internal/controllers/cassandra"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/kubernetes/scheme"
 	record "k8s.io/client-go/tools/events"
 	ctrl "sigs.k8s.io/controller-runtime"
@@ -46,10 +44,8 @@ func TestReconcile(t *testing.T) {
 
 	// Instance a CassandraDatacenter
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 		Spec: api.CassandraDatacenterSpec{
 			ManagementApiAuth: api.ManagementApiAuthConfig{
 				Insecure: &api.ManagementApiAuthInsecureConfig{},
@@ -76,12 +72,10 @@ func TestReconcile(t *testing.T) {
 	stsName := api.CleanupForKubernetes(dc.Spec.ClusterName) + "-" + dc.LabelResourceName() + "-" + api.CleanupSubdomain(dc.Spec.Racks[0].Name) + "-sts"
 	for i := 0; i < int(size); i++ {
 		pod := &corev1.Pod{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      fmt.Sprintf("%s-%d", stsName, i),
-				Namespace: namespace,
-				Labels:    dc.GetRackLabels(dc.Spec.Racks[0].Name),
-			},
-			Spec: corev1.PodSpec{},
+			Name:      fmt.Sprintf("%s-%d", stsName, i),
+			Namespace: namespace,
+			Labels:    dc.GetRackLabels(dc.Spec.Racks[0].Name),
+			Spec:      corev1.PodSpec{},
 			Status: corev1.PodStatus{
 				Phase: corev1.PodRunning,
 			},
@@ -109,10 +103,8 @@ func TestReconcile(t *testing.T) {
 	}
 
 	request := reconcile.Request{
-		NamespacedName: types.NamespacedName{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 	}
 
 	result, err := r.Reconcile(t.Context(), request)
@@ -146,10 +138,8 @@ func TestReconcile_NotFound(t *testing.T) {
 
 	// Instance a CassandraDatacenter
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 		Spec: api.CassandraDatacenterSpec{
 			ManagementApiAuth: api.ManagementApiAuthConfig{
 				Insecure: &api.ManagementApiAuthInsecureConfig{},
@@ -176,10 +166,8 @@ func TestReconcile_NotFound(t *testing.T) {
 	r.Recorder = events.NewLoggingEventRecorder(fakeRecorder, r.Log.WithName("reconcile_tests"))
 
 	request := reconcile.Request{
-		NamespacedName: types.NamespacedName{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 	}
 
 	result, err := r.Reconcile(t.Context(), request)
@@ -208,10 +196,8 @@ func TestReconcile_Error(t *testing.T) {
 
 	// Instance a CassandraDatacenter
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 		Spec: api.CassandraDatacenterSpec{
 			ManagementApiAuth: api.ManagementApiAuthConfig{
 				Insecure: &api.ManagementApiAuthInsecureConfig{},
@@ -244,10 +230,8 @@ func TestReconcile_Error(t *testing.T) {
 	r.Recorder = events.NewLoggingEventRecorder(fakeRecorder, r.Log.WithName("reconcile_tests"))
 
 	request := reconcile.Request{
-		NamespacedName: types.NamespacedName{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 	}
 
 	_, err := r.Reconcile(t.Context(), request)

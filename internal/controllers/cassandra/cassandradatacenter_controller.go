@@ -32,7 +32,6 @@ import (
 	policyv1 "k8s.io/api/policy/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/events"
 
 	ctrl "sigs.k8s.io/controller-runtime"
@@ -205,10 +204,8 @@ func (r *CassandraDatacenterReconciler) SetupWithManager(mgr ctrl.Manager) error
 		requests := make([]reconcile.Request, 0)
 		if v, ok := mapObj.GetAnnotations()[api.DatacenterAnnotation]; ok {
 			requests = append(requests, reconcile.Request{
-				NamespacedName: types.NamespacedName{
-					Namespace: mapObj.GetNamespace(),
-					Name:      v,
-				},
+				Namespace: mapObj.GetNamespace(),
+				Name:      v,
 			})
 		}
 

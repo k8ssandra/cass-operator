@@ -9,7 +9,6 @@ import (
 	api "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
 	"github.com/k8ssandra/cass-operator/pkg/httphelper"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestMapContains(t *testing.T) {
@@ -47,14 +46,14 @@ func TestMapContainsDoesntContain(t *testing.T) {
 }
 
 func TestPodPrtsFromPodList(t *testing.T) {
-	pod1 := corev1.Pod{}
-	pod1.Name = "pod1"
+	pod1 := corev1.Pod{
+		Name: "pod1"}
 
-	pod2 := corev1.Pod{}
-	pod2.Name = "pod2"
+	pod2 := corev1.Pod{
+		Name: "pod2"}
 
-	pod3 := corev1.Pod{}
-	pod3.Name = "pod3"
+	pod3 := corev1.Pod{
+		Name: "pod3"}
 	podList := corev1.PodList{
 		Items: []corev1.Pod{pod1, pod2, pod3},
 	}
@@ -228,8 +227,8 @@ func TestFindHostIdForIpFromEndpointsDataLegacy(t *testing.T) {
 func TestMapPodsToEndpointDataByName(t *testing.T) {
 	pod := func(name, ip string) *corev1.Pod {
 		return &corev1.Pod{
-			ObjectMeta: metav1.ObjectMeta{Name: name},
-			Status:     corev1.PodStatus{PodIP: ip},
+			Name:   name,
+			Status: corev1.PodStatus{PodIP: ip},
 		}
 	}
 

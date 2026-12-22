@@ -55,9 +55,7 @@ func deleteDatacenter(ctx context.Context, dcName string) {
 
 func createStorageClass(ctx context.Context, storageClassName string) {
 	sc := &storagev1.StorageClass{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: storageClassName,
-		},
+		Name:                 storageClassName,
 		AllowVolumeExpansion: new(true),
 		Provisioner:          "kubernetes.io/no-provisioner",
 	}
@@ -101,9 +99,7 @@ var _ = Describe("CassandraDatacenter tests", func() {
 		BeforeEach(func() {
 			testNamespaceName = fmt.Sprintf("test-cassdc-%d", rand.Int31())
 			testNamespace := &corev1.Namespace{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: testNamespaceName,
-				},
+				Name: testNamespaceName,
 			}
 			Expect(k8sClient.Create(ctx, testNamespace)).Should(Succeed())
 			DeferCleanup(func() {
@@ -267,12 +263,10 @@ func verifyMetricsSet(g Gomega, dcName string, condition cassdcapi.DatacenterCon
 
 func createStubCassDc(dcName string, nodeCount int32) cassdcapi.CassandraDatacenter {
 	return cassdcapi.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      dcName,
-			Namespace: testNamespaceName,
-			Annotations: map[string]string{
-				cassdcapi.UpdateAllowedAnnotation: "true",
-			},
+		Name:      dcName,
+		Namespace: testNamespaceName,
+		Annotations: map[string]string{
+			cassdcapi.UpdateAllowedAnnotation: "true",
 		},
 		Spec: cassdcapi.CassandraDatacenterSpec{
 			ManagementApiAuth: cassdcapi.ManagementApiAuthConfig{

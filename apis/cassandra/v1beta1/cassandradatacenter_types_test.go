@@ -5,7 +5,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestIsMcacEnabled(t *testing.T) {
@@ -172,10 +171,8 @@ func TestUseClientImageEnforce(t *testing.T) {
 
 	for _, tt := range tests {
 		dc := CassandraDatacenter{
-			ObjectMeta: metav1.ObjectMeta{
-				Annotations: map[string]string{
-					UseClientBuilderAnnotation: "true",
-				},
+			Annotations: map[string]string{
+				UseClientBuilderAnnotation: "true",
 			},
 			Spec: CassandraDatacenterSpec{
 				ServerVersion:          tt.version,

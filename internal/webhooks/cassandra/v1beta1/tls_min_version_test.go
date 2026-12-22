@@ -8,12 +8,11 @@ import (
 
 	api "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func tlsMinVersionDc(serverType, version, config string) *api.CassandraDatacenter {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{Name: "dc1"},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "cluster1",
 			ServerType:    serverType,

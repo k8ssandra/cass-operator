@@ -64,9 +64,7 @@ func Test_validateLabelsForCluster(t *testing.T) {
 				resourceLabels: make(map[string]string),
 				rc: &ReconciliationContext{
 					Datacenter: &api.CassandraDatacenter{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: "exampleDC",
-						},
+						Name: "exampleDC",
 						Spec: api.CassandraDatacenterSpec{
 							ClusterName:   "exampleCluster",
 							ServerVersion: "4.0.1",
@@ -90,9 +88,7 @@ func Test_validateLabelsForCluster(t *testing.T) {
 				resourceLabels: make(map[string]string),
 				rc: &ReconciliationContext{
 					Datacenter: &api.CassandraDatacenter{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: "exampleDC",
-						},
+						Name: "exampleDC",
 						Spec: api.CassandraDatacenterSpec{
 							ClusterName:   "Example Cluster",
 							ServerVersion: "4.0.1",
@@ -116,9 +112,7 @@ func Test_validateLabelsForCluster(t *testing.T) {
 				resourceLabels: nil,
 				rc: &ReconciliationContext{
 					Datacenter: &api.CassandraDatacenter{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: "exampleDC",
-						},
+						Name: "exampleDC",
 						Spec: api.CassandraDatacenterSpec{
 							ClusterName:   "exampleCluster",
 							ServerVersion: "4.0.1",
@@ -149,9 +143,7 @@ func Test_validateLabelsForCluster(t *testing.T) {
 				},
 				rc: &ReconciliationContext{
 					Datacenter: &api.CassandraDatacenter{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: "exampleDC",
-						},
+						Name: "exampleDC",
 						Spec: api.CassandraDatacenterSpec{
 							ClusterName:   "exampleCluster",
 							ServerVersion: "4.0.1",
@@ -177,9 +169,7 @@ func Test_validateLabelsForCluster(t *testing.T) {
 				},
 				rc: &ReconciliationContext{
 					Datacenter: &api.CassandraDatacenter{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: "exampleDC",
-						},
+						Name: "exampleDC",
 						Spec: api.CassandraDatacenterSpec{
 							ClusterName:   "exampleCluster",
 							ServerVersion: "6.8.13",
@@ -452,10 +442,8 @@ func TestCheckRackPodTemplate_TemplateLabels(t *testing.T) {
 	defer cleanupMockScr()
 
 	rc.Datacenter.Spec.PodTemplateSpec = &corev1.PodTemplateSpec{
-		ObjectMeta: metav1.ObjectMeta{
-			Labels: map[string]string{
-				"foo": "bar",
-			},
+		Labels: map[string]string{
+			"foo": "bar",
 		},
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{
@@ -532,11 +520,9 @@ func TestReconcilePods(t *testing.T) {
 	statefulSet.Status.Replicas = int32(1)
 
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      getStatefulSetPodNameForIdx(statefulSet, 0),
-			Namespace: rc.Datacenter.Namespace,
-			Labels:    map[string]string{},
-		},
+		Name:      getStatefulSetPodNameForIdx(statefulSet, 0),
+		Namespace: rc.Datacenter.Namespace,
+		Labels:    map[string]string{},
 	}
 	require.NoError(t, rc.Client.Create(rc.Ctx, pod))
 
@@ -564,35 +550,25 @@ func TestReconcilePods_WithVolumes(t *testing.T) {
 	statefulSet.Status.Replicas = int32(1)
 
 	pod := &corev1.Pod{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Pod",
-			APIVersion: "v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "cassandradatacenter-example-cluster-cassandradatacenter-example-default-sts-0",
-			Namespace: statefulSet.Namespace,
-		},
+		Kind:       "Pod",
+		APIVersion: "v1",
+		Name:       "cassandradatacenter-example-cluster-cassandradatacenter-example-default-sts-0",
+		Namespace:  statefulSet.Namespace,
 		Spec: corev1.PodSpec{
 			Volumes: []corev1.Volume{{
 				Name: "server-data",
-				VolumeSource: corev1.VolumeSource{
-					PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
-						ClaimName: "cassandra-data-example-cluster1-example-cassandradatacenter1-rack0-sts-0",
-					},
+				PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
+					ClaimName: "cassandra-data-example-cluster1-example-cassandradatacenter1-rack0-sts-0",
 				},
 			}},
 		},
 	}
 
 	pvc := &corev1.PersistentVolumeClaim{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "PersistentVolumeClaim",
-			APIVersion: "v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      pod.Spec.Volumes[0].PersistentVolumeClaim.ClaimName,
-			Namespace: statefulSet.Namespace,
-		},
+		Kind:       "PersistentVolumeClaim",
+		APIVersion: "v1",
+		Name:       pod.Spec.Volumes[0].PersistentVolumeClaim.ClaimName,
+		Namespace:  statefulSet.Namespace,
 	}
 
 	trackObjects := []runtime.Object{
@@ -1420,10 +1396,8 @@ func Test_shouldUpdateLabelsForRackResource(t *testing.T) {
 	dcName := "cassandradatacenter-example"
 	rackName := "rack1"
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      dcName,
-			Namespace: "default",
-		},
+		Name:      dcName,
+		Namespace: "default",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   clusterName,
 			ServerVersion: "4.0.1",
@@ -1591,10 +1565,8 @@ func Test_shouldUpdateLabelsForRackSubResource(t *testing.T) {
 	}
 
 	sts := &appsv1.StatefulSet{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "cassandradatacenter-example-rack1",
-			Namespace: "default",
-		},
+		Name:      "cassandradatacenter-example-rack1",
+		Namespace: "default",
 		Spec: appsv1.StatefulSetSpec{
 			Selector: &metav1.LabelSelector{
 				MatchLabels: goodRackLabels,
@@ -1737,13 +1709,11 @@ func Test_shouldUpdateLabelsForRackSubResource(t *testing.T) {
 
 func makeReloadTestPod() *corev1.Pod {
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "mypod",
-			Namespace: "default",
-			Labels: map[string]string{
-				api.ClusterLabel:    "mycluster",
-				api.DatacenterLabel: "mydc",
-			},
+		Name:      "mypod",
+		Namespace: "default",
+		Labels: map[string]string{
+			api.ClusterLabel:    "mycluster",
+			api.DatacenterLabel: "mydc",
 		},
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{
@@ -1957,23 +1927,15 @@ func TestNodereplacements(t *testing.T) {
 	defer cleanupMockScr()
 
 	pod := &corev1.Pod{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Pod",
-			APIVersion: "v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1-default-sts-0",
-		},
+		Kind:       "Pod",
+		APIVersion: "v1",
+		Name:       "dc1-default-sts-0",
 	}
 
 	pod2 := &corev1.Pod{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Pod",
-			APIVersion: "v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1-default-sts-1",
-		},
+		Kind:       "Pod",
+		APIVersion: "v1",
+		Name:       "dc1-default-sts-1",
 	}
 
 	rc.dcPods = []*corev1.Pod{
@@ -2271,7 +2233,7 @@ func TestStartBootstrappedNodes(t *testing.T) {
 			for rackName, podStatuses := range tt.nodeStatus {
 				for i, ready := range podStatuses {
 					if ready {
-						nodeStatuses[getStatefulSetPodNameForIdx(&appsv1.StatefulSet{ObjectMeta: metav1.ObjectMeta{Name: rackName}}, int32(i))] = api.CassandraNodeStatus{
+						nodeStatuses[getStatefulSetPodNameForIdx(&appsv1.StatefulSet{Name: rackName}, int32(i))] = api.CassandraNodeStatus{
 							HostID: strconv.Itoa(i),
 							IP:     "127.0.0.1",
 							Rack:   rackName,
@@ -2283,8 +2245,8 @@ func TestStartBootstrappedNodes(t *testing.T) {
 			for _, rackName := range []string{"rack1", "rack2", "rack3"} {
 				rackPods := tt.racks[rackName]
 				sts := &appsv1.StatefulSet{
-					ObjectMeta: metav1.ObjectMeta{Name: rackName},
-					Spec:       appsv1.StatefulSetSpec{Replicas: new(int32(len(rackPods)))},
+					Name: rackName,
+					Spec: appsv1.StatefulSetSpec{Replicas: new(int32(len(rackPods)))},
 				}
 				rc.statefulSets = append(rc.statefulSets, sts)
 				for i, started := range rackPods {
@@ -2511,8 +2473,8 @@ func TestStartingSequenceBuilder(t *testing.T) {
 			for _, rackName := range []string{"rack1", "rack2", "rack3"} {
 				rackPods := tt.racks[rackName]
 				sts := &appsv1.StatefulSet{
-					ObjectMeta: metav1.ObjectMeta{Name: rackName},
-					Spec:       appsv1.StatefulSetSpec{Replicas: new(int32(len(rackPods)))},
+					Name: rackName,
+					Spec: appsv1.StatefulSetSpec{Replicas: new(int32(len(rackPods)))},
 				}
 				rc.statefulSets = append(rc.statefulSets, sts)
 				podCount := len(rackPods)
@@ -2642,12 +2604,12 @@ func TestRackStartsWaitForLaggingRack(t *testing.T) {
 			objects = append(objects, rc.Datacenter)
 			for rackIndex, states := range tt.racks {
 				rackName := fmt.Sprintf("rack%d", rackIndex+1)
-				sts := &appsv1.StatefulSet{ObjectMeta: metav1.ObjectMeta{Name: rackName}}
+				sts := &appsv1.StatefulSet{Name: rackName}
 				rc.statefulSets = append(rc.statefulSets, sts)
 				rc.desiredRackInformation = append(rc.desiredRackInformation, &RackInformation{RackName: rackName, NodeCount: len(states)})
 				objects = append(objects, sts)
 				for ordinal, state := range states {
-					pod := &corev1.Pod{ObjectMeta: metav1.ObjectMeta{Name: fmt.Sprintf("%s-%d", rackName, ordinal), Namespace: rc.Datacenter.Namespace, Labels: map[string]string{api.RackLabel: rackName, api.CassNodeState: stateReadyToStart}}, Spec: corev1.PodSpec{Containers: []corev1.Container{{Name: "cassandra"}}}}
+					pod := &corev1.Pod{Name: fmt.Sprintf("%s-%d", rackName, ordinal), Namespace: rc.Datacenter.Namespace, Labels: map[string]string{api.RackLabel: rackName, api.CassNodeState: stateReadyToStart}, Spec: corev1.PodSpec{Containers: []corev1.Container{{Name: "cassandra"}}}}
 					pod.Status.Phase = corev1.PodPending
 					if state.ready || state.startable {
 						pod.Status.Phase = corev1.PodRunning
@@ -2661,8 +2623,8 @@ func TestRackStartsWaitForLaggingRack(t *testing.T) {
 				}
 				if rackName == tt.extraReadyRack {
 					pod := &corev1.Pod{
-						ObjectMeta: metav1.ObjectMeta{Name: fmt.Sprintf("%s-%d", rackName, len(states)), Namespace: rc.Datacenter.Namespace, Labels: map[string]string{api.RackLabel: rackName, api.CassNodeState: stateStarted}},
-						Status:     corev1.PodStatus{ContainerStatuses: []corev1.ContainerStatus{{Name: "cassandra", Ready: true}}},
+						Name: fmt.Sprintf("%s-%d", rackName, len(states)), Namespace: rc.Datacenter.Namespace, Labels: map[string]string{api.RackLabel: rackName, api.CassNodeState: stateStarted},
+						Status: corev1.PodStatus{ContainerStatuses: []corev1.ContainerStatus{{Name: "cassandra", Ready: true}}},
 					}
 					rc.dcPods = append(rc.dcPods, pod)
 					objects = append(objects, pod)
@@ -2768,8 +2730,8 @@ func TestReconciliationContext_startAllNodes(t *testing.T) {
 			for _, rackName := range []string{"rack1", "rack2", "rack3"} {
 				rackPods := tt.racks[rackName]
 				sts := &appsv1.StatefulSet{
-					ObjectMeta: metav1.ObjectMeta{Name: rackName},
-					Spec:       appsv1.StatefulSetSpec{Replicas: new(int32(len(rackPods)))},
+					Name: rackName,
+					Spec: appsv1.StatefulSetSpec{Replicas: new(int32(len(rackPods)))},
 				}
 				rc.statefulSets = append(rc.statefulSets, sts)
 				rc.desiredRackInformation = append(rc.desiredRackInformation, &RackInformation{
@@ -2910,8 +2872,8 @@ func TestReconciliationContext_startAllNodes_onlyRackInformation(t *testing.T) {
 			for _, rackName := range []string{"rack1", "rack2", "rack3"} {
 				rackPods := tt.racks[rackName]
 				sts := &appsv1.StatefulSet{
-					ObjectMeta: metav1.ObjectMeta{Name: rackName},
-					Spec:       appsv1.StatefulSetSpec{Replicas: new(int32(len(rackPods)))},
+					Name: rackName,
+					Spec: appsv1.StatefulSetSpec{Replicas: new(int32(len(rackPods)))},
 				}
 				rc.statefulSets = append(rc.statefulSets, sts)
 				podCount := len(rackPods)
@@ -3077,8 +3039,8 @@ func TestStartOneNodePerRack(t *testing.T) {
 			rc, _, _ := setupTest()
 			for rackName, rackPods := range tt.racks {
 				sts := &appsv1.StatefulSet{
-					ObjectMeta: metav1.ObjectMeta{Name: rackName},
-					Spec:       appsv1.StatefulSetSpec{Replicas: new(int32(len(rackPods)))},
+					Name: rackName,
+					Spec: appsv1.StatefulSetSpec{Replicas: new(int32(len(rackPods)))},
 				}
 				rc.statefulSets = append(rc.statefulSets, sts)
 				rc.desiredRackInformation = append(rc.desiredRackInformation, &RackInformation{
@@ -3207,8 +3169,8 @@ func TestStartOneNodePerRackFailed(t *testing.T) {
 			rc, _, _ := setupTest()
 			for rackName, rackPods := range tt.racks {
 				sts := &appsv1.StatefulSet{
-					ObjectMeta: metav1.ObjectMeta{Name: rackName},
-					Spec:       appsv1.StatefulSetSpec{Replicas: new(int32(len(rackPods)))},
+					Name: rackName,
+					Spec: appsv1.StatefulSetSpec{Replicas: new(int32(len(rackPods)))},
 				}
 				rc.statefulSets = append(rc.statefulSets, sts)
 				rc.desiredRackInformation = append(rc.desiredRackInformation, &RackInformation{
@@ -3381,9 +3343,7 @@ func TestCheckVolumeClaimSizesValidation(t *testing.T) {
 			Name:      "metrics-config",
 			VolumeSource: &corev1.VolumeSource{
 				ConfigMap: &corev1.ConfigMapVolumeSource{
-					LocalObjectReference: corev1.LocalObjectReference{
-						Name: "metrics-config-map",
-					},
+					Name: "metrics-config-map",
 				},
 			},
 		})
@@ -3408,10 +3368,8 @@ func TestVolumeClaimSizesExpansion(t *testing.T) {
 	// Create the PVCs for the StatefulSet
 	for i := 0; i < int(*originalStatefulSet.Spec.Replicas); i++ {
 		pvc := &corev1.PersistentVolumeClaim{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      fmt.Sprintf("server-data-%s-%d", originalStatefulSet.Name, i),
-				Namespace: "default",
-			},
+			Name:      fmt.Sprintf("server-data-%s-%d", originalStatefulSet.Name, i),
+			Namespace: "default",
 		}
 		pvc.Spec = originalStatefulSet.Spec.VolumeClaimTemplates[0].Spec
 		pvc.Labels = originalStatefulSet.Spec.VolumeClaimTemplates[0].Labels
@@ -3455,11 +3413,9 @@ func TestCheckPVCResizing(t *testing.T) {
 
 	// Create a PVC for the StatefulSet
 	pvc := &corev1.PersistentVolumeClaim{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "server-data-cassandra-dc1-default-sts-0",
-			Namespace: "default",
-			Labels:    rc.Datacenter.GetRackLabels("rack1"),
-		},
+		Name:      "server-data-cassandra-dc1-default-sts-0",
+		Namespace: "default",
+		Labels:    rc.Datacenter.GetRackLabels("rack1"),
 		Spec: corev1.PersistentVolumeClaimSpec{
 			StorageClassName: new("standard"),
 			AccessModes:      []corev1.PersistentVolumeAccessMode{corev1.ReadWriteOnce},
@@ -3505,11 +3461,9 @@ func TestCheckPVCResizing(t *testing.T) {
 
 	// Create another PVC, not related to our Datacenter and check it is ignored
 	pvc2 := &corev1.PersistentVolumeClaim{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "server-data-cassandra-dc2-default-sts-0",
-			Namespace: "default",
-			Labels:    rc.Datacenter.GetRackLabels("rack1"),
-		},
+		Name:      "server-data-cassandra-dc2-default-sts-0",
+		Namespace: "default",
+		Labels:    rc.Datacenter.GetRackLabels("rack1"),
 		Spec: corev1.PersistentVolumeClaimSpec{
 			StorageClassName: new("standard"),
 			AccessModes:      []corev1.PersistentVolumeAccessMode{corev1.ReadWriteOnce},
@@ -3562,10 +3516,8 @@ func TestCheckRackPodTemplateWithVolumeExpansion(t *testing.T) {
 	// Create the PVCs for the StatefulSet
 	for i := 0; i < int(*sts.Spec.Replicas); i++ {
 		pvc := &corev1.PersistentVolumeClaim{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      fmt.Sprintf("server-data-%s-%d", sts.Name, i),
-				Namespace: "default",
-			},
+			Name:      fmt.Sprintf("server-data-%s-%d", sts.Name, i),
+			Namespace: "default",
 		}
 		pvc.Spec = sts.Spec.VolumeClaimTemplates[0].Spec
 		pvc.Labels = sts.Spec.VolumeClaimTemplates[0].Labels
@@ -3882,15 +3834,13 @@ func TestShouldUseFastPath(t *testing.T) {
 func TestUpdateCassandraNodeStatus_HostIDExtraction(t *testing.T) {
 	podName := "cassandradatacenter-example-default-sts-0"
 	testPod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      podName,
-			Namespace: "default", // Match the namespace from setupTest()
-			Labels: map[string]string{
-				api.ClusterLabel:    "cassandradatacenter-example-cluster", // Match the clusterName from setupTest()
-				api.DatacenterLabel: "cassandradatacenter-example",         // Match the datacenter name from setupTest()
-				api.RackLabel:       "default",
-				api.CassNodeState:   stateStarted, // Need this to pass the isMgmtApiRunning check
-			},
+		Name:      podName,
+		Namespace: "default", // Match the namespace from setupTest()
+		Labels: map[string]string{
+			api.ClusterLabel:    "cassandradatacenter-example-cluster", // Match the clusterName from setupTest()
+			api.DatacenterLabel: "cassandradatacenter-example",         // Match the datacenter name from setupTest()
+			api.RackLabel:       "default",
+			api.CassNodeState:   stateStarted, // Need this to pass the isMgmtApiRunning check
 		},
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{
@@ -4017,14 +3967,12 @@ func TestFailureDetection(t *testing.T) {
 		{
 			name: "PendingPod",
 			pod: &corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "cluster1-dc1-rack1-0",
-					Namespace: "default",
-					Labels: map[string]string{
-						api.ClusterLabel:    "cluster1",
-						api.DatacenterLabel: "dc1",
-						api.RackLabel:       "rack1",
-					},
+				Name:      "cluster1-dc1-rack1-0",
+				Namespace: "default",
+				Labels: map[string]string{
+					api.ClusterLabel:    "cluster1",
+					api.DatacenterLabel: "dc1",
+					api.RackLabel:       "rack1",
 				},
 				Status: corev1.PodStatus{
 					Phase:     corev1.PodPending,
@@ -4033,10 +3981,8 @@ func TestFailureDetection(t *testing.T) {
 			},
 			events: []*corev1.Event{
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      "failedSchedulingEvent",
-						Namespace: "default",
-					},
+					Name:      "failedSchedulingEvent",
+					Namespace: "default",
 					InvolvedObject: corev1.ObjectReference{
 						Kind:      "Pod",
 						Name:      "cluster1-dc1-rack1-0",
@@ -4053,14 +3999,12 @@ func TestFailureDetection(t *testing.T) {
 		{
 			name: "CrashLoopBackOff",
 			pod: &corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "cluster1-dc1-rack1-0",
-					Namespace: "default",
-					Labels: map[string]string{
-						api.ClusterLabel:    "cluster1",
-						api.DatacenterLabel: "dc1",
-						api.RackLabel:       "rack1",
-					},
+				Name:      "cluster1-dc1-rack1-0",
+				Namespace: "default",
+				Labels: map[string]string{
+					api.ClusterLabel:    "cluster1",
+					api.DatacenterLabel: "dc1",
+					api.RackLabel:       "rack1",
 				},
 				Status: corev1.PodStatus{
 					Phase: corev1.PodRunning,
@@ -4085,14 +4029,12 @@ func TestFailureDetection(t *testing.T) {
 		{
 			name: "ImagePullBackOff",
 			pod: &corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "cluster1-dc1-rack1-0",
-					Namespace: "default",
-					Labels: map[string]string{
-						api.ClusterLabel:    "cluster1",
-						api.DatacenterLabel: "dc1",
-						api.RackLabel:       "rack1",
-					},
+				Name:      "cluster1-dc1-rack1-0",
+				Namespace: "default",
+				Labels: map[string]string{
+					api.ClusterLabel:    "cluster1",
+					api.DatacenterLabel: "dc1",
+					api.RackLabel:       "rack1",
 				},
 				Status: corev1.PodStatus{
 					Phase: corev1.PodPending,
@@ -4116,14 +4058,12 @@ func TestFailureDetection(t *testing.T) {
 		{
 			name: "FailedInitContainer",
 			pod: &corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "cluster1-dc1-rack1-0",
-					Namespace: "default",
-					Labels: map[string]string{
-						api.ClusterLabel:    "cluster1",
-						api.DatacenterLabel: "dc1",
-						api.RackLabel:       "rack1",
-					},
+				Name:      "cluster1-dc1-rack1-0",
+				Namespace: "default",
+				Labels: map[string]string{
+					api.ClusterLabel:    "cluster1",
+					api.DatacenterLabel: "dc1",
+					api.RackLabel:       "rack1",
 				},
 				Status: corev1.PodStatus{
 					Phase: corev1.PodPending,
@@ -4149,14 +4089,12 @@ func TestFailureDetection(t *testing.T) {
 		{
 			name: "NoFailures",
 			pod: &corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "cluster1-dc1-rack1-0",
-					Namespace: "default",
-					Labels: map[string]string{
-						api.ClusterLabel:    "cluster1",
-						api.DatacenterLabel: "dc1",
-						api.RackLabel:       "rack1",
-					},
+				Name:      "cluster1-dc1-rack1-0",
+				Namespace: "default",
+				Labels: map[string]string{
+					api.ClusterLabel:    "cluster1",
+					api.DatacenterLabel: "dc1",
+					api.RackLabel:       "rack1",
 				},
 				Status: corev1.PodStatus{
 					Phase: corev1.PodRunning,
@@ -4214,9 +4152,7 @@ func TestFailureDetection(t *testing.T) {
 			}
 			rc.statefulSets = []*appsv1.StatefulSet{
 				{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "rack1",
-					},
+					Name: "rack1",
 				},
 			}
 
@@ -4244,13 +4180,12 @@ func TestFailedStartAllowsCorrectiveStatefulSetUpdateAndIsReset(t *testing.T) {
 
 	// The replacement Pod has clean container state, but its persisted failed start
 	// must still allow a corrective update.
-	rc.dcPods = []*corev1.Pod{{ObjectMeta: metav1.ObjectMeta{
+	rc.dcPods = []*corev1.Pod{{
 		Name:      failedPodName,
 		Namespace: statefulSet.Namespace,
 		Labels: utils.MergeMap(rc.Datacenter.GetRackLabels("default"), map[string]string{
 			appsv1.ControllerRevisionHashLabelKey: "revision-1",
-		}),
-	}}}
+		})}}
 	failed, rackName := rc.failureModeDetection()
 	require.True(failed)
 	require.Equal("default", rackName)
@@ -4274,14 +4209,12 @@ func TestFailedStartAllowsCorrectiveStatefulSetUpdateAndIsReset(t *testing.T) {
 	updatedStatefulSet.Status.UpdateRevision = "revision-2"
 	rc.statefulSets[0] = updatedStatefulSet
 	replacementPod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      failedPodName,
-			Namespace: statefulSet.Namespace,
-			Labels: utils.MergeMap(rc.Datacenter.GetRackLabels("default"), map[string]string{
-				api.CassNodeState:                     stateStarting,
-				appsv1.ControllerRevisionHashLabelKey: "revision-2",
-			}),
-		},
+		Name:      failedPodName,
+		Namespace: statefulSet.Namespace,
+		Labels: utils.MergeMap(rc.Datacenter.GetRackLabels("default"), map[string]string{
+			api.CassNodeState:                     stateStarting,
+			appsv1.ControllerRevisionHashLabelKey: "revision-2",
+		}),
 	}
 	require.NoError(rc.Client.Create(rc.Ctx, replacementPod))
 	rc.dcPods = []*corev1.Pod{replacementPod}
@@ -4307,13 +4240,11 @@ func TestFailedStartAllowsCorrectiveStatefulSetUpdateAndIsReset(t *testing.T) {
 	// Live crash state from a superseded Pod must not force another update after
 	// the successful replacement cleared FailedStarts.
 	rc.dcPods = []*corev1.Pod{{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      failedPodName,
-			Namespace: statefulSet.Namespace,
-			Labels: utils.MergeMap(rc.Datacenter.GetRackLabels("default"), map[string]string{
-				appsv1.ControllerRevisionHashLabelKey: "revision-1",
-			}),
-		},
+		Name:      failedPodName,
+		Namespace: statefulSet.Namespace,
+		Labels: utils.MergeMap(rc.Datacenter.GetRackLabels("default"), map[string]string{
+			appsv1.ControllerRevisionHashLabelKey: "revision-1",
+		}),
 		Status: corev1.PodStatus{
 			ContainerStatuses: []corev1.ContainerStatus{{
 				Name:         "cassandra",
@@ -4442,13 +4373,11 @@ func TestCheckRackForceUpgrade(t *testing.T) {
 				}
 				statefulSet.Status.UpdateRevision = "revision-1"
 				pod := &corev1.Pod{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      getStatefulSetPodNameForIdx(statefulSet, 0),
-						Namespace: statefulSet.Namespace,
-						Labels: utils.MergeMap(rc.Datacenter.GetRackLabels(rc.desiredRackInformation[idx].RackName), map[string]string{
-							appsv1.ControllerRevisionHashLabelKey: "revision-1",
-						}),
-					},
+					Name:      getStatefulSetPodNameForIdx(statefulSet, 0),
+					Namespace: statefulSet.Namespace,
+					Labels: utils.MergeMap(rc.Datacenter.GetRackLabels(rc.desiredRackInformation[idx].RackName), map[string]string{
+						appsv1.ControllerRevisionHashLabelKey: "revision-1",
+					}),
 				}
 				if idx == 0 || !tt.rack2NeverStarted {
 					rc.Datacenter.Status.NodeStatuses[pod.Name] = api.CassandraNodeStatus{HostID: fmt.Sprintf("host-%d", idx)}
@@ -4739,13 +4668,11 @@ func TestFindStartedNotReadyNodesDoesNotLabelRecreatedPod(t *testing.T) {
 
 	podName := "cluster1-dc1-r1-sts-0"
 	oldPod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      podName,
-			Namespace: rc.Datacenter.Namespace,
-			Labels: utils.MergeMap(rc.Datacenter.GetRackLabels("r1"), map[string]string{
-				api.CassNodeState: stateStarted,
-			}),
-		},
+		Name:      podName,
+		Namespace: rc.Datacenter.Namespace,
+		Labels: utils.MergeMap(rc.Datacenter.GetRackLabels("r1"), map[string]string{
+			api.CassNodeState: stateStarted,
+		}),
 		Status: corev1.PodStatus{ContainerStatuses: []corev1.ContainerStatus{{
 			Name:  "cassandra",
 			Ready: false,
@@ -4756,13 +4683,11 @@ func TestFindStartedNotReadyNodesDoesNotLabelRecreatedPod(t *testing.T) {
 
 	require.NoError(rc.Client.Delete(rc.Ctx, oldPod))
 	newPod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      podName,
-			Namespace: rc.Datacenter.Namespace,
-			Labels: utils.MergeMap(rc.Datacenter.GetRackLabels("r1"), map[string]string{
-				api.CassNodeState: stateReadyToStart,
-			}),
-		},
+		Name:      podName,
+		Namespace: rc.Datacenter.Namespace,
+		Labels: utils.MergeMap(rc.Datacenter.GetRackLabels("r1"), map[string]string{
+			api.CassNodeState: stateReadyToStart,
+		}),
 	}
 	require.NoError(rc.Client.Create(rc.Ctx, newPod))
 	metav1.SetMetaDataAnnotation(&newPod.ObjectMeta, "test", "bump-resource-version")

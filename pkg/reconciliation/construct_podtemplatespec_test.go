@@ -402,11 +402,9 @@ func TestServerConfigInitContainerEnvVars(t *testing.T) {
 	for _, tt := range tests {
 		templateSpec := &corev1.PodTemplateSpec{}
 		dc := &api.CassandraDatacenter{
-			ObjectMeta: metav1.ObjectMeta{
-				Namespace:   "test",
-				Name:        "test",
-				Annotations: tt.annotations,
-			},
+			Namespace:   "test",
+			Name:        "test",
+			Annotations: tt.annotations,
 			Spec: api.CassandraDatacenterSpec{
 				ClusterName:   "test",
 				ServerType:    "cassandra",
@@ -445,10 +443,8 @@ func TestCassandraContainerEnvVars(t *testing.T) {
 
 	templateSpec := &corev1.PodTemplateSpec{}
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Namespace: "test",
-			Name:      "test",
-		},
+		Namespace: "test",
+		Name:      "test",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "test",
 			ServerType:    "cassandra",
@@ -475,7 +471,7 @@ func TestCassandraContainerEnvVars(t *testing.T) {
 func TestCustomMgmtApiPortConfiguration(t *testing.T) {
 	const mgmtApiPort int32 = 8081
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{Namespace: "test", Name: "test"},
+		Namespace: "test", Name: "test",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "test",
 			ServerType:    "cassandra",
@@ -531,10 +527,8 @@ func TestHCDContainerEnvVars(t *testing.T) {
 
 	templateSpec := &corev1.PodTemplateSpec{}
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Namespace: "test",
-			Name:      "test",
-		},
+		Namespace: "test",
+		Name:      "test",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "test",
 			ServerType:    "hcd",
@@ -570,10 +564,8 @@ func TestDSEContainerEnvVars(t *testing.T) {
 
 	templateSpec := &corev1.PodTemplateSpec{}
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Namespace: "test",
-			Name:      "test",
-		},
+		Namespace: "test",
+		Name:      "test",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "test",
 			ServerType:    "dse",
@@ -608,10 +600,8 @@ func TestLoggerContainerEnvVars(t *testing.T) {
 
 	templateSpec := &corev1.PodTemplateSpec{}
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Namespace: "test",
-			Name:      "test",
-		},
+		Namespace: "test",
+		Name:      "test",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "test",
 			ServerType:    "cassandra",
@@ -841,10 +831,8 @@ func TestCassandraDatacenter_buildPodTemplateSpec_add_initContainer_with_volumes
 					},
 					Volumes: []corev1.Volume{
 						{
-							Name: "test-data",
-							VolumeSource: corev1.VolumeSource{
-								EmptyDir: &corev1.EmptyDirVolumeSource{},
-							},
+							Name:     "test-data",
+							EmptyDir: &corev1.EmptyDirVolumeSource{},
 						},
 					},
 				},
@@ -953,10 +941,8 @@ func TestCassandraDatacenter_buildPodTemplateSpec_add_container_with_volumes(t *
 					},
 					Volumes: []corev1.Volume{
 						{
-							Name: "test-data",
-							VolumeSource: corev1.VolumeSource{
-								EmptyDir: &corev1.EmptyDirVolumeSource{},
-							},
+							Name:     "test-data",
+							EmptyDir: &corev1.EmptyDirVolumeSource{},
 						},
 					},
 				},
@@ -1238,10 +1224,8 @@ func TestCassandraDatacenter_buildPodTemplateSpec_do_not_propagate_volumes(t *te
 					},
 					Volumes: []corev1.Volume{
 						{
-							Name: "extra",
-							VolumeSource: corev1.VolumeSource{
-								EmptyDir: &corev1.EmptyDirVolumeSource{},
-							},
+							Name:     "extra",
+							EmptyDir: &corev1.EmptyDirVolumeSource{},
 						},
 					},
 				},
@@ -1684,10 +1668,8 @@ func TestTolerations(t *testing.T) {
 	}
 
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Namespace: "test",
-			Name:      "test",
-		},
+		Namespace: "test",
+		Name:      "test",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "test",
 			ServerType:    "cassandra",
@@ -1709,10 +1691,8 @@ func TestTolerations(t *testing.T) {
 
 	// Now verify that we cannot override the tolerations with the PodTemplateSpec property
 	dc = &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Namespace: "test",
-			Name:      "test",
-		},
+		Namespace: "test",
+		Name:      "test",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "test",
 			ServerType:    "cassandra",
@@ -2355,10 +2335,8 @@ func TestReadOnlyRootFilesystemVolumeChangesDSE(t *testing.T) {
 func TestReadOnlyRootFilesystemVolumeChangesDSEWithClient(t *testing.T) {
 	assert := assert.New(t)
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Annotations: map[string]string{
-				api.UseClientBuilderAnnotation: "true",
-			},
+		Annotations: map[string]string{
+			api.UseClientBuilderAnnotation: "true",
 		},
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:            "bob",
@@ -2451,10 +2429,8 @@ func TestReadOnlyRootFilesystemVolumeChangesDSEWithClient(t *testing.T) {
 func TestReadOnlyRootFilesystemWithSecurityContext(t *testing.T) {
 	assert := assert.New(t)
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Annotations: map[string]string{
-				api.UseClientBuilderAnnotation: "true",
-			},
+		Annotations: map[string]string{
+			api.UseClientBuilderAnnotation: "true",
 		},
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "bob",
@@ -2545,9 +2521,7 @@ func TestReadOnlyRootFilesystemWithSecurityContext(t *testing.T) {
 func TestPodTemplateSpecAdditionalVolumeMount(t *testing.T) {
 	assert := assert.New(t)
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "pleasenobob",
 			ServerType:    "cassandra",

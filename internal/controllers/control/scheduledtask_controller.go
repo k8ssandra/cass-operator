@@ -135,12 +135,10 @@ func (r *ScheduledTaskReconciler) Reconcile(ctx context.Context, req ctrl.Reques
 		generatedName := fmt.Sprintf("%s-%d", scheduledtask.Name, now.Unix())
 		r.Log.V(1).Info("Scheduled time has been reached, creating a cassandraTask", "CassandraTask name", generatedName)
 		cassandraTask := &controlapi.CassandraTask{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      generatedName,
-				Namespace: scheduledtask.Namespace,
-				Labels:    dc.GetDatacenterLabels(),
-			},
-			Spec: scheduledtask.Spec.TaskDetails.CassandraTaskSpec,
+			Name:      generatedName,
+			Namespace: scheduledtask.Namespace,
+			Labels:    dc.GetDatacenterLabels(),
+			Spec:      scheduledtask.Spec.TaskDetails.CassandraTaskSpec,
 		}
 
 		oplabels.AddOperatorMetadata(&cassandraTask.ObjectMeta, dc)

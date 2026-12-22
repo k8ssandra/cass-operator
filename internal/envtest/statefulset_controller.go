@@ -46,10 +46,8 @@ func (r *StatefulSetReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 		// Delete the pods
 		for i := range intendedReplicas {
 			pod := &corev1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      fmt.Sprintf("%s-%d", sts.Name, i),
-					Namespace: sts.Namespace,
-				},
+				Name:      fmt.Sprintf("%s-%d", sts.Name, i),
+				Namespace: sts.Namespace,
 			}
 
 			if err := r.Delete(ctx, pod); err != nil {
@@ -119,21 +117,17 @@ func (r *StatefulSetReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 
 		pod := &corev1.Pod{
 			// Technically this comes from a combination of Template.ObjectMeta, but we're just adding some fields
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      podKey.Name,
-				Namespace: podKey.Namespace,
-				Labels:    sts.Spec.Template.Labels,
-			},
-			Spec: sts.Spec.Template.Spec,
+			Name:      podKey.Name,
+			Namespace: podKey.Namespace,
+			Labels:    sts.Spec.Template.Labels,
+			Spec:      sts.Spec.Template.Spec,
 		}
 
 		pod.Spec.Volumes = append(pod.Spec.Volumes,
 			corev1.Volume{
 				Name: "server-data",
-				VolumeSource: corev1.VolumeSource{
-					PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
-						ClaimName: fmt.Sprintf("server-data-%s", pod.Name),
-					},
+				PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
+					ClaimName: fmt.Sprintf("server-data-%s", pod.Name),
 				},
 			})
 
@@ -221,11 +215,9 @@ func (r *StatefulSetReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 
 func probe(port int, path string, initDelay int, period int, timeout int) *corev1.Probe {
 	return &corev1.Probe{
-		ProbeHandler: corev1.ProbeHandler{
-			HTTPGet: &corev1.HTTPGetAction{
-				Port: intstr.FromInt(port),
-				Path: path,
-			},
+		HTTPGet: &corev1.HTTPGetAction{
+			Port: intstr.FromInt(port),
+			Path: path,
 		},
 		InitialDelaySeconds: int32(initDelay),
 		PeriodSeconds:       int32(period),
@@ -245,11 +237,9 @@ func createPVC(ctx context.Context, cli client.Client, mountName string, pod *co
 	}
 
 	pvc := &corev1.PersistentVolumeClaim{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      pvcName.Name,
-			Namespace: pvcName.Namespace,
-			Labels:    pod.Labels,
-		},
+		Name:      pvcName.Name,
+		Namespace: pvcName.Namespace,
+		Labels:    pod.Labels,
 		Spec: corev1.PersistentVolumeClaimSpec{
 			AccessModes: []corev1.PersistentVolumeAccessMode{
 				corev1.ReadWriteOnce,

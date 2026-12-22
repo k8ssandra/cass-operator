@@ -15,7 +15,6 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func Test_ValidateSingleDatacenter(t *testing.T) {
@@ -27,9 +26,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "DSE Valid",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "dse",
 					ServerVersion: "6.8.0",
@@ -40,9 +37,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "DSE 6.8.4 Valid",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "dse",
 					ServerVersion: "6.8.4",
@@ -53,9 +48,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "DSE 6.9.1 Valid",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "dse",
 					ServerVersion: "6.9.1",
@@ -66,9 +59,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "HCD 1.0.0 Valid",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "hcd",
 					ServerVersion: "1.0.0",
@@ -79,9 +70,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Cassandra valid",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "cassandra",
 					ServerVersion: "3.11.7",
@@ -92,9 +81,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Cassandra 4.0.x must be valid",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "cassandra",
 					ServerVersion: "4.0.3",
@@ -105,9 +92,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Cassandra 4.1 must be valid",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "cassandra",
 					ServerVersion: "4.1.0",
@@ -118,9 +103,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Cassandra 5.0.0 must be valid",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "cassandra",
 					ServerVersion: "5.0.0",
@@ -131,9 +114,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Valid maxUnavailable percentage",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:     "cassandra",
 					ServerVersion:  "5.0.0",
@@ -146,9 +127,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Invalid maxUnavailable string",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:     "cassandra",
 					ServerVersion:  "5.0.0",
@@ -161,9 +140,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Dse Workloads in Cassandra Invalid",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "cassandra",
 					ServerVersion: "6.8.0",
@@ -177,9 +154,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Dse Workloads in Dse valid",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "dse",
 					ServerVersion: "6.8.4",
@@ -193,9 +168,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Cassandra 3.11 invalid config file dse-yaml",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "cassandra",
 					ServerVersion: "3.11.7",
@@ -214,9 +187,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Cassandra 3.11 invalid config file jvm-server-options",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "cassandra",
 					ServerVersion: "3.11.7",
@@ -235,9 +206,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "DSE 6.8 invalid config file jvm-options",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "dse",
 					ServerVersion: "6.8.4",
@@ -256,9 +225,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Allow multiple nodes per worker requires resource requests",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:                  "dse",
 					ServerVersion:               "6.8.4",
@@ -281,9 +248,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Allow multiple nodes per worker requires resource requests",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:                  "dse",
 					ServerVersion:               "6.8.4",
@@ -296,9 +261,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Prevent user specified cassandra.datastax.com Service labels and annotations",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "cassandra",
 					ServerVersion: "4.0.4",
@@ -315,9 +278,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Allow user specified k8ssandra.io Service labels and annotations",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "cassandra",
 					ServerVersion: "4.0.4",
@@ -334,11 +295,9 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Allow upgrade should not accept invalid values",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-					Annotations: map[string]string{
-						"cassandra.datastax.com/autoupdate-spec": "invalid",
-					},
+				Name: "exampleDC",
+				Annotations: map[string]string{
+					"cassandra.datastax.com/autoupdate-spec": "invalid",
 				},
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "dse",
@@ -350,11 +309,9 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Allow upgrade should accept once value",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-					Annotations: map[string]string{
-						"cassandra.datastax.com/autoupdate-spec": "once",
-					},
+				Name: "exampleDC",
+				Annotations: map[string]string{
+					"cassandra.datastax.com/autoupdate-spec": "once",
 				},
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "dse",
@@ -366,9 +323,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Valid config should be allowed",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "cassandra",
 					ServerVersion: "5.0.6",
@@ -387,9 +342,7 @@ func Test_ValidateSingleDatacenter(t *testing.T) {
 		{
 			name: "Invalid JSON/YAML in the config should be caught",
 			dc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ServerType:    "cassandra",
 					ServerVersion: "5.0.6",
@@ -438,9 +391,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "No significant changes",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ClusterName:                 "oldname",
 					AllowMultipleNodesPerWorker: false,
@@ -465,9 +416,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ClusterName:                 "oldname",
 					AllowMultipleNodesPerWorker: false,
@@ -496,17 +445,13 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "Clustername changed",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ClusterName: "oldname",
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					ClusterName: "newname",
 				},
@@ -516,17 +461,13 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "DatacenterName changed",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					DatacenterName: "oldname",
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					DatacenterName: "newname",
 				},
@@ -536,17 +477,13 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "AllowMultipleNodesPerWorker changed",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					AllowMultipleNodesPerWorker: false,
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					AllowMultipleNodesPerWorker: true,
 				},
@@ -556,17 +493,13 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "SuperuserSecretName changed",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					SuperuserSecretName: "hush",
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					SuperuserSecretName: "newsecret",
 				},
@@ -576,17 +509,13 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "ServiceAccount changed",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					DeprecatedServiceAccount: "admin",
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					DeprecatedServiceAccount: "newadmin",
 				},
@@ -596,9 +525,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "StorageConfig changes",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					StorageConfig: api.StorageConfig{
 						CassandraDataVolumeClaimSpec: &corev1.PersistentVolumeClaimSpec{
@@ -612,9 +539,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					StorageConfig: api.StorageConfig{
 						CassandraDataVolumeClaimSpec: &corev1.PersistentVolumeClaimSpec{
@@ -632,9 +557,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "StorageClassName changes with storageConfig changes allowed",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					StorageConfig: api.StorageConfig{
 						CassandraDataVolumeClaimSpec: &corev1.PersistentVolumeClaimSpec{
@@ -648,11 +571,9 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-					Annotations: map[string]string{
-						api.AllowStorageChangesAnnotation: "true",
-					},
+				Name: "exampleDC",
+				Annotations: map[string]string{
+					api.AllowStorageChangesAnnotation: "true",
 				},
 				Spec: api.CassandraDatacenterSpec{
 					StorageConfig: api.StorageConfig{
@@ -671,9 +592,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "storage requests size changes with storageConfig changes allowed",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					StorageConfig: api.StorageConfig{
 						CassandraDataVolumeClaimSpec: &corev1.PersistentVolumeClaimSpec{
@@ -687,11 +606,9 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-					Annotations: map[string]string{
-						api.AllowStorageChangesAnnotation: "true",
-					},
+				Name: "exampleDC",
+				Annotations: map[string]string{
+					api.AllowStorageChangesAnnotation: "true",
 				},
 				Spec: api.CassandraDatacenterSpec{
 					StorageConfig: api.StorageConfig{
@@ -710,9 +627,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "storage requests size shrink is rejected even when storage changes are allowed",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					StorageConfig: api.StorageConfig{
 						CassandraDataVolumeClaimSpec: &corev1.PersistentVolumeClaimSpec{
@@ -726,11 +641,9 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-					Annotations: map[string]string{
-						api.AllowStorageChangesAnnotation: "true",
-					},
+				Name: "exampleDC",
+				Annotations: map[string]string{
+					api.AllowStorageChangesAnnotation: "true",
 				},
 				Spec: api.CassandraDatacenterSpec{
 					StorageConfig: api.StorageConfig{
@@ -749,9 +662,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "storage requests have different unit but same size",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					StorageConfig: api.StorageConfig{
 						CassandraDataVolumeClaimSpec: &corev1.PersistentVolumeClaimSpec{
@@ -765,11 +676,9 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-					Annotations: map[string]string{
-						api.AllowStorageChangesAnnotation: "true",
-					},
+				Name: "exampleDC",
+				Annotations: map[string]string{
+					api.AllowStorageChangesAnnotation: "true",
 				},
 				Spec: api.CassandraDatacenterSpec{
 					StorageConfig: api.StorageConfig{
@@ -788,9 +697,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "Removing a rack",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -802,9 +709,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -818,9 +723,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "Scaling down",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -829,9 +732,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -844,9 +745,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "Scaling is rejected while datacenter is still scaling up",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -863,9 +762,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -878,9 +775,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "Scaling is rejected while datacenter is still scaling down",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -897,9 +792,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -912,9 +805,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "Changed a rack name",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -926,9 +817,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0-changed",
@@ -944,9 +833,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "Adding a rack is allowed if size increases",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Size: 3,
 					Racks: []api.Rack{{
@@ -959,9 +846,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Size: 4,
 					Racks: []api.Rack{{
@@ -980,9 +865,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "Adding a rack is not allowed if size doesn't increase",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -994,9 +877,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -1014,9 +895,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "Adding a rack is not allowed if size doesn't increase enough to prevent moving nodes from existing racks",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Size: 9,
 					Racks: []api.Rack{{
@@ -1027,9 +906,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Size: 11,
 					Racks: []api.Rack{{
@@ -1046,9 +923,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 		{
 			name: "Adding multiple racks is not allowed if size doesn't increase enough to prevent moving nodes from existing racks",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Size: 9,
 					Racks: []api.Rack{{
@@ -1059,9 +934,7 @@ func Test_ValidateDatacenterFieldChanges(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Size: 16,
 					Racks: []api.Rack{{
@@ -1109,9 +982,7 @@ func TestValidateUpdateBypassAnnotation(t *testing.T) {
 		{
 			name: "Scaling up even more is rejected while datacenter is still scaling up without bypass annotation",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -1128,9 +999,7 @@ func TestValidateUpdateBypassAnnotation(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -1143,9 +1012,7 @@ func TestValidateUpdateBypassAnnotation(t *testing.T) {
 		{
 			name: "Scaling up even more is allowed if bypass is set while datacenter is still scaling up from previous operation",
 			oldDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-				},
+				Name: "exampleDC",
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
 						Name: "rack0",
@@ -1162,11 +1029,9 @@ func TestValidateUpdateBypassAnnotation(t *testing.T) {
 				},
 			},
 			newDc: &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "exampleDC",
-					Annotations: map[string]string{
-						api.BypassWebhookValidationsAnnotation: "true",
-					},
+				Name: "exampleDC",
+				Annotations: map[string]string{
+					api.BypassWebhookValidationsAnnotation: "true",
 				},
 				Spec: api.CassandraDatacenterSpec{
 					Racks: []api.Rack{{
@@ -1204,9 +1069,7 @@ var fqlEnabledConfig string = `{"cassandra-yaml": {
 
 func CreateCassDc(serverType string) *api.CassandraDatacenter {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "exampleDC",
-		},
+		Name: "exampleDC",
 		Spec: api.CassandraDatacenterSpec{
 			ServerType: serverType,
 		},

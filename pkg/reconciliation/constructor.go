@@ -50,12 +50,10 @@ func newPodDisruptionBudgetForDatacenter(dc *api.CassandraDatacenter) *policyv1.
 	oplabels.AddOperatorAnnotations(anns, dc)
 
 	pdb := &policyv1.PodDisruptionBudget{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:        dc.Name + "-pdb",
-			Namespace:   dc.Namespace,
-			Labels:      labels,
-			Annotations: anns,
-		},
+		Name:        dc.Name + "-pdb",
+		Namespace:   dc.Namespace,
+		Labels:      labels,
+		Annotations: anns,
 		Spec: policyv1.PodDisruptionBudgetSpec{
 			Selector: &metav1.LabelSelector{
 				MatchLabels: selectorLabels,

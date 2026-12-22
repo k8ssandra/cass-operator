@@ -39,11 +39,9 @@ func TestCalculateReconciliationActions(t *testing.T) {
 	// Objects to keep track of
 
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "cassandradatacenter-example-cluster-cassandradatacenter-example-default-sts-1",
-			Namespace: rc.Datacenter.Namespace,
-			Labels:    rc.Datacenter.GetRackLabels("default"),
-		},
+		Name:      "cassandradatacenter-example-cluster-cassandradatacenter-example-default-sts-1",
+		Namespace: rc.Datacenter.Namespace,
+		Labels:    rc.Datacenter.GetRackLabels("default"),
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{
 				{
@@ -125,11 +123,9 @@ func emptySecretWatcher(rc *ReconciliationContext) {
 
 func pvcProto(rc *ReconciliationContext) *corev1.PersistentVolumeClaim {
 	return &corev1.PersistentVolumeClaim{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "server-data",
-			Namespace: rc.Datacenter.Namespace,
-			Labels:    rc.Datacenter.GetDatacenterLabels(),
-		},
+		Name:      "server-data",
+		Namespace: rc.Datacenter.Namespace,
+		Labels:    rc.Datacenter.GetDatacenterLabels(),
 	}
 }
 
@@ -275,13 +271,11 @@ func TestProcessDeletion_DecommissionOnDelete(t *testing.T) {
 					continue
 				}
 				pod := &corev1.Pod{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      getStatefulSetPodNameForIdx(sts, int32(i)),
-						Namespace: rc.Datacenter.Namespace,
-						Labels:    rc.Datacenter.GetDatacenterLabels(),
-					},
-					Spec:   corev1.PodSpec{Containers: []corev1.Container{{Name: "cassandra"}}},
-					Status: corev1.PodStatus{ContainerStatuses: []corev1.ContainerStatus{{Name: "cassandra", Ready: true}}},
+					Name:      getStatefulSetPodNameForIdx(sts, int32(i)),
+					Namespace: rc.Datacenter.Namespace,
+					Labels:    rc.Datacenter.GetDatacenterLabels(),
+					Spec:      corev1.PodSpec{Containers: []corev1.Container{{Name: "cassandra"}}},
+					Status:    corev1.PodStatus{ContainerStatuses: []corev1.ContainerStatus{{Name: "cassandra", Ready: true}}},
 				}
 				pod.Labels[api.CassNodeState] = stateStarted
 				if i == 0 {
@@ -376,10 +370,8 @@ func TestConflictingDcNameOverride(t *testing.T) {
 	defer cleanupMockScr()
 
 	err := rc.Client.Create(rc.Ctx, &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "dc1",
-			Namespace: rc.Datacenter.Namespace,
-		},
+		Name:      "dc1",
+		Namespace: rc.Datacenter.Namespace,
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:    "cluster1",
 			DatacenterName: "CassandraDatacenter_example",

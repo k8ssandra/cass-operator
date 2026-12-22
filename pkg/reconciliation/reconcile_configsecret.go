@@ -148,11 +148,9 @@ func (rc *ReconciliationContext) getDatacenterConfigSecret(name string) (*corev1
 		return secret, true, nil
 	} else if errors.IsNotFound(err) {
 		secret = &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Namespace: key.Namespace,
-				Name:      name,
-			},
-			Data: map[string][]byte{},
+			Namespace: key.Namespace,
+			Name:      name,
+			Data:      map[string][]byte{},
 		}
 
 		if err = rc.SetDatacenterAsOwner(secret); err != nil {

@@ -248,9 +248,7 @@ func TestImageConfigByteParsing(t *testing.T) {
 				},
 			},
 		},
-		ImagePolicy: configv1beta1.ImagePolicy{
-			ImageRegistry: "localhost:5000",
-		},
+		ImageRegistry: "localhost:5000",
 	}
 
 	b, err := json.Marshal(imageConfig)

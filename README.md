@@ -24,6 +24,14 @@ Then to install the cass-operator using the default settings to namespace ``cass
 helm install cass-operator k8ssandra/cass-operator -n cass-operator --create-namespace
 ```
 
+Starting from the next release after v1.33, the chart is also available as an OCI artifact, with the same version number as cass-operator:
+
+```console
+helm install cass-operator oci://ghcr.io/k8ssandra/charts/cass-operator --version <version> -n cass-operator --create-namespace
+```
+
+Development versions of the chart, built from every commit to master and the release branches, are only available from the OCI registry. See [Helm chart](docs/developer/helm-chart.md) for more details.
+
 You can modify the installation using the values from our (values.yaml)[https://github.com/k8ssandra/k8ssandra/blob/main/charts/cass-operator/values.yaml] file.
 
 By default, the Helm installation requires ``cert-manager`` to be present in the Kubernetes installation. If you do not have cert-manager installed, follow the steps at (https://cert-manager.io/docs/installation/helm/)[cert-manager's] documentation. If you do not wish to use cert-manager, either disable the webhooks using ``--set admissionWebhooks.enabled=false`` or provide your own certificate in a secret and set it with ``--set admissionWebhooks.customCertificate=namespace/certificate-name``. 

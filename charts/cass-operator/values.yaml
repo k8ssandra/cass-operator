@@ -1,0 +1,145 @@
+global:
+  # -- Determines whether cass-operator only watch and manages
+  # CassandraDatacenters in the same namespace in which the operator is deployed
+  # or if watches and manages CassandraDatacenters across all namespaces.
+  clusterScoped: false
+  # -- List of namespaces to watch for CassandraDatacenter resources.
+  # If empty, the operator will watch all namespaces in cluster-scope installation.
+  watchNamespaces: []
+  # -- Annotations to be added to all deployed resources.
+  commonAnnotations: {}
+  # -- Labels to be added to all deployed resources.
+  commonLabels: {}
+  # -- Should we install cluster-scoped resources such as ClusterRole, ClusterRoleBinding
+  clusterScopedResources: true
+  # images, types and defaults are set from config/imageconfig/image_config.yaml by
+  # scripts/release-helm-chart.sh
+  imageConfig:
+    # -- Default images used by cass-operator when creating Cassandra resources.
+    images: {}
+    # -- defaults are used when other no override is present for the configured image or image type. All these values can be overridden under any image or image type.
+    defaults: {}
+    # -- overrides will apply to all images discarding the settings in defaults or what individual images might have.
+    # overrides:
+    # -- registry to pull from
+    # registry: "private-registry.local"
+    # -- repository to use discarding all the other settings. If set to empty, repository part will be removed from the image path.
+    # repository: "enterprise"
+    # -- pullPolicy override the pullPolicy of images
+    # pullPolicy: Never
+    # -- pullSecrets removes all the other pullSecrets when used. Setting as empty array will remove pullSecrets from use.
+    # pullSecrets:
+    #   - "my-secret-pull-registry"
+    # -- types are used as building blocks when serverVersion + serverType in the CassandraDatacenter is used
+    types: {}
+# -- A name in place of the chart name which is used in the metadata.name of
+# objects created by this chart.
+nameOverride: ''
+# -- A name in place of the value used for metadata.name in objects created by
+# this chart. The default value has the form releaseName-chartName.
+fullnameOverride: ''
+# -- Labels to be added to all deployed resources.
+commonLabels: {}
+# -- Annotations to be added to all deployed resources.
+commonAnnotations: {}
+# -- Sets the number of cass-operator pods.
+replicaCount: 1
+# -- Configures admission webhooks deployed with cass-operator.
+admissionWebhooks:
+  # -- Turns the admission webhooks on or off. We recommend keeping them on.
+  enabled: true
+  # -- Externally managed Secret containing tls.crt, tls.key, and ca.crt for the webhook.
+  # When set, the chart does not create its self-signed webhook Certificate. The Secret must
+  # have the cert-manager.io/allow-direct-injection: "true" annotation.
+  certificateSecret: ""
+# Sets properties for the cass-operator container
+image:
+  # -- Container registry containing the repository where the image resides
+  registry: docker.io
+  # -- Docker repository for cass-operator
+  repository: k8ssandra/cass-operator
+  # -- Pull policy for the operator container
+  pullPolicy: IfNotPresent
+  # -- Tag of the cass-operator image to pull from image.repository. Set by scripts/release-helm-chart.sh
+  tag: latest
+# -- References to secrets to use when pulling images. See:
+# https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+imagePullSecrets: []
+# -- Configures the ServiceAccount used by cass-operator.
+serviceAccount:
+  # -- Name of the ServiceAccount. When empty, the chart-generated name is used.
+  name: ""
+  # -- Annotations to add to the service account.
+  annotations: {}
+  # -- Specifies whether a service account token is automatically mounted into
+  # containers running on pods that use this service account.
+  # automountServiceAccountToken: true
+# -- Specifies whether a service account token is automatically mounted into
+# the operator pod itself.
+# automountServiceAccountToken: true
+# -- Annotations for the cass-operator pod.
+podAnnotations: {}
+# -- PodSecurityContext for the cass-operator pod. See:
+# https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
+podSecurityContext: {}
+# -- SecurityContext for the cass-operator container.
+securityContext:
+  # -- Run cass-operator container as non-root user
+  runAsNonRoot: true
+  # -- Group for the user running the cass-operator container / process
+  runAsGroup: 65534
+  # -- User for running the cass-operator container / process
+  runAsUser: 65534
+  # -- Run cass-operator container having read-only root file system permissions.
+  readOnlyRootFilesystem: true
+  # -- Do not allow privilege escalation for the cass-operator container.
+  allowPrivilegeEscalation: false
+  # -- Linux capabilities for the cass-operator container.
+  capabilities:
+    # -- Linux capabilities to drop.
+    drop:
+      - ALL
+  # -- Seccomp profile for the cass-operator container.
+  seccompProfile:
+    # -- Seccomp profile type.
+    type: RuntimeDefault
+# -- Resources requests and limits for the cass-operator pod. We usually
+# recommend not to specify default resources and to leave this as a conscious
+# choice for the user. This also increases chances charts run on environments
+# with little resources, such as Minikube. If you want to specify resources, add
+# `requests` and `limits` for `cpu` and `memory` while removing the existing
+# `{}`
+resources: {}
+# -- Node labels for operator pod assignment.
+# Ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/
+#
+nodeSelector: {}
+# -- Node tolerations for server scheduling to nodes with taints.
+# Ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
+#
+tolerations: []
+# -- Affinity rules for the cass-operator pod assignment.
+# Ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/
+#
+affinity: {}
+# -- Topology spread constraints for the cass-operator pod.
+# Ref: https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/
+#
+topologySpreadConstraints: []
+# -- metrics allows to change the configuration of how metrics are exposed. Default is
+# to expose /metrics endpoint at port :8080. If you wish to make this available only on
+# localhost (such as when using kube-rbac-proxy to secure access to them), set the value
+# to 127.0.0.1:8080
+metrics:
+  # -- Address where the metrics endpoint binds. Use "0" to disable metrics.
+  address: ":8080"
+  # -- TLS configuration for the metrics endpoint.
+  tls:
+    # -- Enable TLS for metrics endpoint
+    enabled: false
+# -- Bypass the cert-manager API availability check. Prefer exposing cert-manager.io/v1 in Helm capabilities when rendering templates.
+disableCertManagerCheck: false
+# -- OpenShift-specific behavior for the cass-operator pod.
+openshift:
+  # -- OpenShift behavior mode. Supported values are: auto, enabled, disabled. In auto or enabled mode, cass-operator omits runAsUser and runAsGroup on OpenShift so restricted-v2 SCC can assign the namespace UID/GID range.
+  mode: auto

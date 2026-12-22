@@ -13,7 +13,7 @@ BRANCH ?= $(or $(GITHUB_REF_NAME),$(shell git symbolic-ref --short -q HEAD 2>/de
 
 ifeq ($(BRANCH),master)
 VERSION := $(BASE_VERSION)-dev.$(COMMIT)-$(DATE)
-else ifneq ($(filter 1.%.x,$(BRANCH)),)
+else ifneq ($(filter 1.%.x release/%,$(BRANCH)),)
 VERSION := $(BASE_VERSION)-stable.$(COMMIT)-$(DATE)
 else
 VERSION := $(BASE_VERSION)-dev.$(COMMIT)-$(DATE)
@@ -87,6 +87,11 @@ GOBIN=$(shell go env GOPATH)/bin
 else
 GOBIN=$(shell go env GOBIN)
 endif
+
+# Helm appends the chart name to the repository, the chart is pushed to $(HELM_REPOSITORY)/cass-operator:$(VERSION)
+HELM_REPOSITORY ?= oci://$(ORG)/charts
+HELM_BUILD_DIR ?= build/helm
+HELM_CHART_DIR = $(HELM_BUILD_DIR)/cass-operator
 
 # Setting SHELL to bash allows bash commands to be executed by recipes.
 # This is a requirement for 'setup-envtest.sh' in the test target.
@@ -205,6 +210,32 @@ build-installer: manifests generate kustomize ## Generate a consolidated YAML wi
 	mkdir -p dist
 	cd config/manager && $(KUSTOMIZE) edit set image controller=${IMG}
 	$(KUSTOMIZE) build config/deployments/cluster > dist/install.yaml
+
+##@ Helm
+
+.PHONY: helm-chart
+helm-chart: manifests kustomize helm ## Generate an installable Helm chart to build/helm/cass-operator.
+	rm -rf $(HELM_CHART_DIR)
+	mkdir -p $(HELM_BUILD_DIR)
+	cp -R charts/cass-operator $(HELM_CHART_DIR)
+	KUSTOMIZE=$(KUSTOMIZE) scripts/release-helm-chart.sh $(VERSION) $(HELM_CHART_DIR)
+	$(HELM) dependency update $(HELM_CHART_DIR)
+
+.PHONY: helm-lint
+helm-lint: helm-chart ## Lint the generated Helm chart.
+	$(HELM) lint --strict --set disableCertManagerCheck=true $(HELM_CHART_DIR)
+
+.PHONY: helm-unittest
+helm-unittest: helm-chart ## Run the Helm chart unit tests. Requires the helm-unittest plugin.
+	$(HELM) unittest --with-subchart=false $(HELM_CHART_DIR)
+
+.PHONY: helm-package
+helm-package: helm-chart ## Package the generated Helm chart.
+	$(HELM) package $(HELM_CHART_DIR) --destination $(HELM_BUILD_DIR)
+
+.PHONY: helm-push
+helm-push: helm-package ## Push the packaged Helm chart to the OCI registry.
+	$(HELM) push $(HELM_BUILD_DIR)/cass-operator-$(VERSION).tgz $(HELM_REPOSITORY)
 
 ##@ Deployment
 

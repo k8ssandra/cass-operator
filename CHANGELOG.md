@@ -12,7 +12,6 @@ Changelog for Cass Operator, new PRs should update the `main / unreleased` secti
 ## unreleased
 
 * [CHANGE] [#1073](https://github.com/k8ssandra/cass-operator/pull/1073) Update to Go 1.27, controller-runtime v0.25.3 and the Kubernetes 1.37 libraries (`k8s.io/*` v0.37.4). The CRDs include the new Kubernetes 1.37 pod template fields.
-* [ENHANCEMENT] [#1073](https://github.com/k8ssandra/cass-operator/pull/1073) Export the client-go REST client metrics `rest_client_request_duration_seconds`, `rest_client_rate_limiter_duration_seconds` and `rest_client_request_retries_total` for the operator's API server requests
 
 ## v1.33.2
 

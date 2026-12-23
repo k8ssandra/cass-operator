@@ -1,0 +1,21 @@
+apiVersion: v2
+name: cass-operator
+description: |
+  Kubernetes operator which handles the provisioning and management of Apache Cassandra clusters.
+type: application
+version: 0.69.0
+appVersion: 1.34.0
+dependencies:
+  - name: k8ssandra-common
+    version: 0.29.4
+    repository: https://helm.k8ssandra.io/stable
+home: https://github.com/k8ssandra/cass-operator
+sources:
+  - https://github.com/k8ssandra/cass-operator
+  - https://github.com/k8ssandra/cass-operator/tree/master/charts
+maintainers:
+  - name: Cass Operator Team
+    url: https://github.com/k8ssandra/cass-operator
+  - name: K8ssandra Team
+    url: https://github.com/k8ssandra
+deprecated: false

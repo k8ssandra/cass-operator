@@ -507,13 +507,38 @@ spec:
               value: /etc/system-logger/openssl-tls13.cnf
 ```
 
-- It applies to every TLS connection the Vector process makes: connections to its TLS sources (for example `http_server`)
+- It applies to all connections that Vector makes with OpenSSL: connections to its TLS sources (for example `http_server`)
   and connections it opens itself (for example `http` sinks, or `prometheus_scrape` with a client certificate). One source
   or sink cannot be held at TLS 1.3 while another still uses TLS 1.2.
+- It does not apply to components that use rustls instead of OpenSSL, which can still use TLS 1.2. In Vector 0.64.0 these
+  include the `nats` and `mqtt` sources and sinks, the `postgres` sink and the `mongodb_metrics` source.
 - Vector bundles its own OpenSSL, so the file is not combined with any system OpenSSL configuration or crypto policy.
 - If the path is wrong, Vector starts as usual and still accepts TLS 1.2.
 - It needs Vector 0.64.0 or newer, the version installed in the `system-logger` image. Older Vector versions do not accept
   TLS 1.3 on their TLS sources. A custom logger image needs its own copy of the file.
+
+For other settings, mount your own OpenSSL configuration file on the `server-system-logger` container and point
+`OPENSSL_CONF` to it. For example, this also restricts the TLS 1.3 cipher suites and the key exchange groups:
+
+```ini
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1.3
+Ciphersuites = TLS_AES_256_GCM_SHA384
+Groups = P-384
+```
+
+- `MinProtocol`, `MaxProtocol`, `Ciphersuites` (TLS 1.3 cipher suites) and `Groups` apply to incoming and outgoing connections.
+- `CipherString` does not change the TLS 1.2 ciphers, because Vector sets its own list.
+- Use `MinProtocol` and `MaxProtocol` instead of `Protocol`. Vector enables TLS 1.3 on its TLS sources even if `Protocol` excludes it.
+- OpenSSL skips an option with an invalid value without an error, so check the result with a TLS client.
 
 # Using Your Cluster
 

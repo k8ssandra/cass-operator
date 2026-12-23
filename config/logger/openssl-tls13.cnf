@@ -1,6 +1,7 @@
-# Limits every TLS connection of the Vector process, incoming and outgoing,
-# to TLS 1.3. Enabled by setting OPENSSL_CONF to the path of this file on the
-# server-system-logger container.
+# Limits Vector's OpenSSL connections, incoming and outgoing, to TLS 1.3.
+# Enabled by setting OPENSSL_CONF to the path of this file on the
+# server-system-logger container. Vector components that use rustls instead of
+# OpenSSL don't read it.
 
 openssl_conf = openssl_init
 

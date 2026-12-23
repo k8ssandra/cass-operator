@@ -25,7 +25,7 @@ If you wish to prepare for the next patch release (such as when releasing from a
 
 The github action will create docker images and push them to DockerHub and ghcr.io, and then push the [Helm chart](helm-chart.md) to `ghcr.io/k8ssandra/charts/cass-operator`. Verify it completes successfully.
 
-The Helm repository at helm.k8ssandra.io is still updated from [k8ssandra/k8ssandra](https://github.com/k8ssandra/k8ssandra) using `scripts/release-helm-chart.sh`. Until that is moved here also, changes to the templates in `charts/cass-operator` must be copied there.
+The Helm repository at helm.k8ssandra.io is still updated from [k8ssandra/k8ssandra](https://github.com/k8ssandra/k8ssandra) using `scripts/release-helm-chart.sh`. Until that is moved here also, changes to the templates in `charts` must be copied there.
 
 To release from a release branch, name the branch `release/1.33.x`. The older `1.33.x` style is still supported.
 
@@ -50,7 +50,7 @@ To release from a release branch, name the branch `release/1.33.x`. The older `1
 * Return config/manager/kustomization.yaml to :latest
 * Return config/manager/image_config.yaml to :latest
 * Add unreleased part to the CHANGELOG.md
-* Update Makefile and `charts/cass-operator/Chart.yaml` to next version
+* Update Makefile and `charts/Chart.yaml` to next version
 * Git add all the modified files
 * Git commit
 

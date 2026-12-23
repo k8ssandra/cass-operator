@@ -17,7 +17,7 @@ if [ "$CURRENT_BRANCH" != "master" ]; then
     export PATCH_RELEASE=true
     scripts/update-makefile-version.sh
     NEXT_VERSION=$(gawk 'match($0, /^VERSION \?= /) { print substr($0, RLENGTH+1)}' Makefile)
-    git add Makefile charts/cass-operator/Chart.yaml
+    git add Makefile charts/Chart.yaml
     git add CHANGELOG.md
     git commit -m "Prepare for next version $NEXT_VERSION"
     exit 0
@@ -40,7 +40,7 @@ yq eval -i '.images.system-logger.registry = "ghcr.io"' config/imageconfig/image
 # Commit to git
 NEXT_VERSION=$(gawk 'match($0, /^VERSION \?= /) { print substr($0, RLENGTH+1)}' Makefile)
 
-git add Makefile charts/cass-operator/Chart.yaml
+git add Makefile charts/Chart.yaml
 git add CHANGELOG.md
 git add config/manager/kustomization.yaml
 # git add config/manager/image_config.yaml

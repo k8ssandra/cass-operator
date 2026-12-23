@@ -12,12 +12,10 @@ dependencies:
 home: https://github.com/k8ssandra/cass-operator
 sources:
   - https://github.com/k8ssandra/cass-operator
-  - https://github.com/k8ssandra/cass-operator/tree/master/charts/cass-operator
+  - https://github.com/k8ssandra/cass-operator/tree/master/charts
 maintainers:
   - name: Cass Operator Team
-    email: cass-operator@datastax.com
     url: https://github.com/k8ssandra/cass-operator
   - name: K8ssandra Team
-    email: k8ssandra-developers@googlegroups.com
     url: https://github.com/k8ssandra
 deprecated: false

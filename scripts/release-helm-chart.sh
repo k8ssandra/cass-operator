@@ -11,7 +11,7 @@ if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
     echo ""
     echo "Updates the generated parts of the Helm chart in chartDir from config/. The version is the"
     echo "cass-operator version without the v prefix, for example 1.34.0, and is set as the appVersion."
-    echo "The chart version is from charts/cass-operator/Chart.yaml, with the pre-release part of the"
+    echo "The chart version is from charts/Chart.yaml, with the pre-release part of the"
     echo "cass-operator version, if it has one."
     echo ""
     echo "Without chartDir, the tag of the version is checked out and the chart in ../k8ssandra is updated"
@@ -34,8 +34,8 @@ if [ "$#" -eq 1 ]; then
     git checkout "v$VERSION"
 fi
 
-if [ -f charts/cass-operator/Chart.yaml ]; then
-    CHART_VERSION=$(yq '.version' charts/cass-operator/Chart.yaml)
+if [ -f charts/Chart.yaml ]; then
+    CHART_VERSION=$(yq '.version' charts/Chart.yaml)
     if [[ $VERSION == *-* ]]; then
         CHART_VERSION=$CHART_VERSION-${VERSION#*-}
     fi

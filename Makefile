@@ -217,7 +217,7 @@ build-installer: manifests generate kustomize ## Generate a consolidated YAML wi
 helm-chart: manifests kustomize helm ## Generate an installable Helm chart to build/helm/cass-operator.
 	rm -rf $(HELM_CHART_DIR)
 	mkdir -p $(HELM_BUILD_DIR)
-	cp -R charts/cass-operator $(HELM_CHART_DIR)
+	cp -R charts $(HELM_CHART_DIR)
 	KUSTOMIZE=$(KUSTOMIZE) scripts/release-helm-chart.sh $(VERSION) $(HELM_CHART_DIR)
 	$(HELM) dependency update $(HELM_CHART_DIR)
 
@@ -263,6 +263,22 @@ deploy: manifests kustomize cert-manager ## Deploy controller to the K8s cluster
 .PHONY: undeploy
 undeploy: ## Undeploy controller from the K8s cluster specified in ~/.kube/config.
 	kubectl delete --ignore-not-found=$(ignore-not-found) -k config/deployments/cluster
+
+.PHONY: helm-deploy
+helm-deploy: helm-chart cert-manager ## Deploy controller to the K8s cluster specified in ~/.kube/config using the Helm chart.
+	kubectl apply --force-conflicts --server-side -f $(HELM_CHART_DIR)/crds
+	img="$(IMG)"; repository="$${img#*/}"; \
+	$(HELM) upgrade --install cass-operator $(HELM_CHART_DIR) --namespace cass-operator --create-namespace --skip-crds \
+		--set global.clusterScoped=true \
+		--set image.registry="$${img%%/*}" \
+		--set image.repository="$${repository%:*}" \
+		--set-string image.tag="$${repository##*:}" \
+		--set-string global.imageConfig.images.system-logger.tag="$(TAG)" \
+		--set global.imageConfig.defaults.registry="$(REGISTRY)"
+
+.PHONY: helm-undeploy
+helm-undeploy: helm ## Undeploy controller installed with helm-deploy. The CRDs are not removed.
+	$(HELM) uninstall cass-operator --namespace cass-operator
 
 .PHONY: deploy-test
 deploy-test: kustomize

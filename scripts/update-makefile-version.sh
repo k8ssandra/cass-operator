@@ -17,7 +17,7 @@ fi
 sed -i '' -e "s/VERSION ?= $CURRENT_VERSION/VERSION ?= $NEXT_VERSION/" Makefile
 
 # The Helm chart has its own version, which is bumped together with the cass-operator version
-CHART_FILE=charts/cass-operator/Chart.yaml
+CHART_FILE=charts/Chart.yaml
 APP_VERSION=$NEXT_VERSION yq -i '.appVersion = strenv(APP_VERSION)' $CHART_FILE
 
 CURRENT_VERSION=$(yq '.version' $CHART_FILE)

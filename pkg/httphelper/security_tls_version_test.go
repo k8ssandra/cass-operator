@@ -112,12 +112,12 @@ func envValue(container corev1.Container, name string) (string, bool) {
 func TestManualAddServerSecurityTLSMinVersion(t *testing.T) {
 	tests := []struct {
 		version       string
-		wantEnv       bool
+		wantProtocols string
 		wantTLS13Flag bool
 	}{
-		{version: "", wantEnv: false, wantTLS13Flag: false},
-		{version: api.ManagementApiTLSVersion12, wantEnv: true, wantTLS13Flag: false},
-		{version: api.ManagementApiTLSVersion13, wantEnv: true, wantTLS13Flag: true},
+		{version: "", wantProtocols: "", wantTLS13Flag: false},
+		{version: api.ManagementApiTLSVersion12, wantProtocols: "TLSv1.2,TLSv1.3", wantTLS13Flag: false},
+		{version: api.ManagementApiTLSVersion13, wantProtocols: "TLSv1.3", wantTLS13Flag: true},
 	}
 
 	for _, tt := range tests {
@@ -127,11 +127,9 @@ func TestManualAddServerSecurityTLSMinVersion(t *testing.T) {
 			require.NoError(t, provider.AddServerSecurity(pod))
 			cass := pod.Spec.Containers[0]
 
-			value, found := envValue(cass, "MGMT_API_TLS_MIN_VERSION")
-			require.Equal(t, tt.wantEnv, found)
-			if tt.wantEnv {
-				require.Equal(t, tt.version, value)
-			}
+			value, found := envValue(cass, "MGMT_API_TLS_ACCEPTED_PROTOCOLS")
+			require.Equal(t, tt.wantProtocols != "", found)
+			require.Equal(t, tt.wantProtocols, value)
 			_, found = envValue(cass, "MGMT_API_TLS_CERT_FILE")
 			require.True(t, found)
 

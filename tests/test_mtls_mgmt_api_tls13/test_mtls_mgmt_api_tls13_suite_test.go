@@ -26,8 +26,8 @@ var (
 	ns         = ginkgo_util.NewWrapper(testName, namespace)
 )
 
-// TODO: drop MGMT_API_JAVA_OPTS once the tested Management API image supports MGMT_API_TLS_MIN_VERSION
-// (k8ssandra/management-api-for-apache-cassandra#848), so this test covers that variable instead.
+// TODO: drop MGMT_API_JAVA_OPTS once the tested Management API image supports MGMT_API_TLS_ACCEPTED_PROTOCOLS
+// (k8ssandra/management-api-for-apache-cassandra#849), so this test covers that variable instead.
 const enableTLS13Patch = `{"spec": {
 	"managementApiAuth": {"manual": {"tlsMinVersion": "1.3"}},
 	"podTemplateSpec": {"spec": {"containers": [{"name": "cassandra",
@@ -107,8 +107,8 @@ var _ = Describe(testName, func() {
 				step = "the probe requires TLS 1.3 on " + pod
 				Expect(ns.OutputAndLog(step, cassandraContainerField(pod, "livenessProbe.exec.command"))).To(ContainSubstring(`"--tlsv1.3"`))
 
-				step = "MGMT_API_TLS_MIN_VERSION is set on " + pod
-				ns.WaitForOutputAndLog(step, cassandraContainerField(pod, "env[?(@.name=='MGMT_API_TLS_MIN_VERSION')].value"), "1.3", 30)
+				step = "MGMT_API_TLS_ACCEPTED_PROTOCOLS is set on " + pod
+				ns.WaitForOutputAndLog(step, cassandraContainerField(pod, "env[?(@.name=='MGMT_API_TLS_ACCEPTED_PROTOCOLS')].value"), "TLSv1.3", 30)
 
 				step = "a TLS 1.2 client is refused by " + pod
 				ns.ExecAndLogAndExpectErrorString(step, curlLiveness(pod, "--tlsv1.2", "--tls-max", "1.2"), "curl: (35)")

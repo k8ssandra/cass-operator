@@ -6,7 +6,7 @@ By default every TLS endpoint that cass-operator serves or connects to accepts T
 |---|---|
 | Operator webhook and metrics servers | `--tls-min-version=VersionTLS13` on the operator |
 | Operator client to the Management API, probes and preStop hook | `spec.managementApiAuth.manual.tlsMinVersion: "1.3"` |
-| Management API server in the Cassandra pod | `spec.managementApiAuth.manual.tlsMinVersion: "1.3"` with an image that supports `MGMT_API_TLS_MIN_VERSION`; otherwise the workaround below |
+| Management API server in the Cassandra pod | `spec.managementApiAuth.manual.tlsMinVersion: "1.3"` with an image that supports `MGMT_API_TLS_ACCEPTED_PROTOCOLS`; otherwise the workaround below |
 | Cassandra internode and native protocol | `protocol: TLSv1.3` in `cassandra-yaml` |
 | JMX over TLS | `-Dcom.sun.management.jmxremote.ssl.enabled.protocols=TLSv1.3` |
 
@@ -35,7 +35,9 @@ With `"1.3"`:
 
 - the operator's client to the Management API refuses TLS 1.2;
 - the liveness, readiness and preStop `curl` commands pass `--tlsv1.3`;
-- the `cassandra` container gets `MGMT_API_TLS_MIN_VERSION=1.3`, which makes the Management API server refuse TLS 1.2 from every client. This variable follows [management-api#848](https://github.com/k8ssandra/management-api-for-apache-cassandra/issues/848), which is not released yet, and may change to match its final design.
+- the `cassandra` container gets `MGMT_API_TLS_ACCEPTED_PROTOCOLS=TLSv1.3`, which makes the Management API server refuse TLS 1.2 from every client. This variable follows [management-api#849](https://github.com/k8ssandra/management-api-for-apache-cassandra/pull/849), which is not released yet, and may change to match its final design.
+
+`"1.2"` states the default explicitly: it sets `MGMT_API_TLS_ACCEPTED_PROTOCOLS=TLSv1.2,TLSv1.3` and leaves the `curl` commands unchanged.
 
 `tlsMinVersion` cannot be used with `managementApiAuth.insecure`.
 
@@ -45,9 +47,9 @@ Upgrading the operator does not change the pods of a datacenter that does not se
 
 During that rolling restart, the operator's client already uses the new setting while some pods still run the previous one. This works in both directions because the Management API server accepts TLS 1.3 (it runs on Java 11 or newer in the Cassandra 4.0, 4.1 and 5.0 images): with `"1.3"` the client connects with TLS 1.3 to pods that still accept TLS 1.2 as well, and after removing it the client still negotiates TLS 1.3 with pods that accept only TLS 1.3.
 
-### Management API images without `MGMT_API_TLS_MIN_VERSION`
+### Management API images without `MGMT_API_TLS_ACCEPTED_PROTOCOLS`
 
-Older Management API images ignore `MGMT_API_TLS_MIN_VERSION` and keep accepting TLS 1.2 from other clients; the operator's own connections still use TLS 1.3. For those images, set this JVM option on the Management API server through `podTemplateSpec`:
+Older Management API images ignore `MGMT_API_TLS_ACCEPTED_PROTOCOLS` and keep accepting TLS 1.2 from other clients; the operator's own connections still use TLS 1.3. For those images, set this JVM option on the Management API server through `podTemplateSpec`:
 
 ```yaml
 spec:

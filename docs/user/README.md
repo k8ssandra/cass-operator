@@ -484,6 +484,9 @@ The operator automates the creation of key stores and trust stores
    configuration is not currently supported, the entire cluster must be stopped
    and started to update these features.
 
+   To restrict the operator, the Management API and Cassandra to TLS 1.3, see
+   [Restricting TLS connections to TLS 1.3](tls_1_3_only.md).
+
 # Using Your Cluster
 
 ## Connecting from inside the Kubernetes cluster

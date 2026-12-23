@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 
 	apiequality "k8s.io/apimachinery/pkg/api/equality"
@@ -60,7 +61,7 @@ func (v *CassandraDatacenterCustomValidator) ValidateCreate(ctx context.Context,
 		return admission.Warnings{}, err
 	}
 
-	return ValidateDeprecatedFieldUsage(dc), nil
+	return append(ValidateDeprecatedFieldUsage(dc), ValidateTLSMinVersionConfig(dc)...), nil
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type CassandraDatacenter.
@@ -82,7 +83,7 @@ func (v *CassandraDatacenterCustomValidator) ValidateUpdate(ctx context.Context,
 		return nil, err
 	}
 
-	return ValidateDeprecatedFieldUsage(dc), nil
+	return append(ValidateDeprecatedFieldUsage(dc), ValidateTLSMinVersionConfig(dc)...), nil
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type CassandraDatacenter.
@@ -145,6 +146,10 @@ func ValidateSingleDatacenter(dc *api.CassandraDatacenter) error {
 	}
 
 	if err := ValidateAdditionalVolumes(dc); err != nil {
+		return err
+	}
+
+	if err := ValidateManagementApiTLSMinVersion(dc); err != nil {
 		return err
 	}
 
@@ -305,6 +310,103 @@ func ValidateFQLConfig(dc *api.CassandraDatacenter) error {
 	}
 
 	return nil
+}
+
+func ValidateManagementApiTLSMinVersion(dc *api.CassandraDatacenter) error {
+	auth := dc.Spec.ManagementApiAuth
+	if auth.Insecure != nil && auth.Manual != nil && auth.Manual.TLSMinVersion != "" {
+		return attemptedTo("set managementApiAuth.manual.tlsMinVersion with managementApiAuth.insecure")
+	}
+	return nil
+}
+
+var tls13CipherSuitePrefixes = []string{"TLS_AES_", "TLS_CHACHA20_"}
+
+// ValidateTLSMinVersionConfig warns when the Management API is restricted to TLS 1.3 but
+// Cassandra's own encryption options in cassandra-yaml still allow TLS 1.2.
+func ValidateTLSMinVersionConfig(dc *api.CassandraDatacenter) admission.Warnings {
+	warnings := admission.Warnings{}
+	manual := dc.Spec.ManagementApiAuth.Manual
+	if manual == nil || manual.TLSMinVersion != api.ManagementApiTLSVersion13 {
+		return warnings
+	}
+	if dc.Spec.ServerType != "cassandra" && dc.Spec.ServerType != "hcd" {
+		return warnings
+	}
+	if dc.Spec.Config == nil {
+		return warnings
+	}
+
+	var config map[string]any
+	if err := json.Unmarshal(dc.Spec.Config, &config); err != nil {
+		return warnings
+	}
+	cassandraYaml, ok := config["cassandra-yaml"].(map[string]any)
+	if !ok {
+		return warnings
+	}
+
+	for _, section := range []string{"server_encryption_options", "client_encryption_options"} {
+		options, ok := cassandraYaml[section].(map[string]any)
+		if !ok || !encryptionEnabled(section, options) {
+			continue
+		}
+		if !restrictedToTLS13(options) {
+			warnings = append(warnings, fmt.Sprintf(
+				"managementApiAuth.manual.tlsMinVersion is 1.3, but cassandra-yaml %s still allows TLS 1.2; set protocol: TLSv1.3 to restrict it", section))
+		}
+		if suites := stringList(options["cipher_suites"]); len(suites) > 0 && !slices.ContainsFunc(suites, isTLS13CipherSuite) {
+			warnings = append(warnings, fmt.Sprintf(
+				"managementApiAuth.manual.tlsMinVersion is 1.3, but cassandra-yaml %s cipher_suites has no TLS 1.3 cipher suites, such as TLS_AES_128_GCM_SHA256 or TLS_AES_256_GCM_SHA384", section))
+		}
+	}
+
+	return warnings
+}
+
+func encryptionEnabled(section string, options map[string]any) bool {
+	if enabled, _ := options["enabled"].(bool); enabled {
+		return true
+	}
+	if optional, _ := options["optional"].(bool); optional {
+		return true
+	}
+	if section == "server_encryption_options" {
+		mode, _ := options["internode_encryption"].(string)
+		return mode != "" && !strings.EqualFold(mode, "none")
+	}
+	return false
+}
+
+func restrictedToTLS13(options map[string]any) bool {
+	if accepted, found := options["accepted_protocols"]; found {
+		protocols := stringList(accepted)
+		return len(protocols) > 0 && !slices.ContainsFunc(protocols, func(p string) bool {
+			return !strings.EqualFold(p, "TLSv1.3")
+		})
+	}
+	protocol, _ := options["protocol"].(string)
+	return strings.EqualFold(protocol, "TLSv1.3")
+}
+
+func isTLS13CipherSuite(suite string) bool {
+	return slices.ContainsFunc(tls13CipherSuitePrefixes, func(prefix string) bool {
+		return strings.HasPrefix(suite, prefix)
+	})
+}
+
+func stringList(value any) []string {
+	items, ok := value.([]any)
+	if !ok {
+		return nil
+	}
+	list := make([]string, 0, len(items))
+	for _, item := range items {
+		if s, ok := item.(string); ok {
+			list = append(list, s)
+		}
+	}
+	return list
 }
 
 func ValidateServiceLabelsAndAnnotations(dc *api.CassandraDatacenter) error {

@@ -626,6 +626,49 @@ func TestLoggerContainerEnvVars(t *testing.T) {
 	assert.True(envVarsContains(loggerContainer.Env, corev1.EnvVar{Name: "DATACENTER_NAME", Value: dc.DatacenterName()}))
 }
 
+func TestLoggerContainerKeepsUserEnvVars(t *testing.T) {
+	assert := assert.New(t)
+
+	opensslConf := corev1.EnvVar{Name: "OPENSSL_CONF", Value: "/etc/system-logger/openssl-tls13.cnf"}
+	clusterName := corev1.EnvVar{Name: "CLUSTER_NAME", Value: "user-cluster"}
+
+	dc := &api.CassandraDatacenter{
+		ObjectMeta: metav1.ObjectMeta{
+			Namespace: "test",
+			Name:      "test",
+		},
+		Spec: api.CassandraDatacenterSpec{
+			ClusterName:   "test",
+			ServerType:    "cassandra",
+			ServerVersion: "4.0.7",
+			PodTemplateSpec: &corev1.PodTemplateSpec{
+				Spec: corev1.PodSpec{
+					Containers: []corev1.Container{
+						{
+							Name: SystemLoggerContainerName,
+							Env:  []corev1.EnvVar{opensslConf, clusterName},
+						},
+					},
+				},
+			},
+			Racks: []api.Rack{{Name: "r1"}},
+		},
+	}
+
+	podTemplateSpec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
+	require.NoError(t, err)
+
+	loggerContainer := findContainer(podTemplateSpec.Spec.Containers, SystemLoggerContainerName)
+	require.NotNil(t, loggerContainer)
+
+	assert.Len(loggerContainer.Env, 7)
+	assert.True(envVarsContains(loggerContainer.Env, opensslConf))
+	assert.True(envVarsContains(loggerContainer.Env, clusterName), "a user env var overrides the operator default of the same name")
+	assert.False(envVarsContains(loggerContainer.Env, corev1.EnvVar{Name: "CLUSTER_NAME", Value: dc.Spec.ClusterName}))
+	assert.True(envVarsContains(loggerContainer.Env, corev1.EnvVar{Name: "DATACENTER_NAME", Value: dc.DatacenterName()}))
+	assert.True(envVarsContains(loggerContainer.Env, corev1.EnvVar{Name: "POD_NAME", ValueFrom: selectorFromFieldPath("metadata.name")}))
+}
+
 func TestCassandraDatacenter_buildContainers_override_other_containers(t *testing.T) {
 	dc := &api.CassandraDatacenter{
 		Spec: api.CassandraDatacenterSpec{

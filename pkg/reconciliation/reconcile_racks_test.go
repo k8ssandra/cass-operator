@@ -3154,14 +3154,14 @@ func TestStartOneNodePerRackFailed(t *testing.T) {
 			expectedError: "no pods were ready to be started in any rack",
 		},
 		{
-			name: "balanced racks, no pod can start",
+			// The pods exist but their management API is not up yet: wait, not an error.
+			name: "balanced racks, no pod ready to start yet",
 			racks: racks{
 				"rack1": {false, false, false},
 				"rack2": {false, false, false},
 				"rack3": {false, false, false},
 			},
-			seedCount:     0,
-			expectedError: "no pods were ready to be started in any rack",
+			seedCount: 0,
 		},
 	}
 	for _, tt := range tests {
@@ -3197,8 +3197,11 @@ func TestStartOneNodePerRackFailed(t *testing.T) {
 
 			gotNotReady, err := rc.startOneNodePerRack(epData, tt.seedCount)
 			assert.True(t, gotNotReady)
-			assert.Error(t, err)
-			assert.EqualError(t, err, tt.expectedError)
+			if tt.expectedError == "" {
+				assert.NoError(t, err)
+			} else {
+				assert.EqualError(t, err, tt.expectedError)
+			}
 		})
 	}
 }

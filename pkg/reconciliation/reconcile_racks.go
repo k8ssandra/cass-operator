@@ -2232,7 +2232,10 @@ RackLoop:
 		waitingForRack = true
 	}
 
-	if runningPods < 1 && rc.Datacenter.Status.GetConditionStatus(api.DatacenterDecommission) != corev1.ConditionTrue {
+	// Pods that exist but are not ready to start yet (init containers, management API still
+	// coming up) are a wait, not an error: an error backs the datacenter off for up to
+	// 1000s, and nothing re-queues it when the management API comes up.
+	if runningPods < 1 && !waitingForRack && rc.Datacenter.Status.GetConditionStatus(api.DatacenterDecommission) != corev1.ConditionTrue {
 		return true, fmt.Errorf("no pods were ready to be started in any rack")
 	}
 	return waitingForRack, nil

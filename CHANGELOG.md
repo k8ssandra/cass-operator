@@ -12,6 +12,7 @@ Changelog for Cass Operator, new PRs should update the `main / unreleased` secti
 ## unreleased
 
 * [CHANGE] [#1073](https://github.com/k8ssandra/cass-operator/pull/1073) Update to Go 1.27, controller-runtime v0.25.3 and the Kubernetes 1.37 libraries (`k8s.io/*` v0.37.4). The CRDs include the new Kubernetes 1.37 pod template fields.
+* [BUGFIX] [#1041](https://github.com/k8ssandra/cass-operator/issues/1041) When no node of a datacenter was running (for example a single-node datacenter after a StatefulSet change), pods still in init containers or with the management API coming up were reported as the error "no pods were ready to be started in any rack". The datacenter then waited out the controller's error backoff, up to 1000 seconds, before Cassandra was started. Such pods are now waited for with the usual 10 second requeue.
 
 ## v1.33.2
 

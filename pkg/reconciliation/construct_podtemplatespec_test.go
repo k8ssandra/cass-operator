@@ -629,7 +629,7 @@ func TestLoggerContainerEnvVars(t *testing.T) {
 func TestLoggerContainerKeepsUserEnvVars(t *testing.T) {
 	assert := assert.New(t)
 
-	opensslConf := corev1.EnvVar{Name: "OPENSSL_CONF", Value: "/etc/system-logger/openssl-tls13.cnf"}
+	userEnvVar := corev1.EnvVar{Name: "USER_VAR", Value: "user-value"}
 	clusterName := corev1.EnvVar{Name: "CLUSTER_NAME", Value: "user-cluster"}
 
 	dc := &api.CassandraDatacenter{
@@ -646,7 +646,7 @@ func TestLoggerContainerKeepsUserEnvVars(t *testing.T) {
 					Containers: []corev1.Container{
 						{
 							Name: SystemLoggerContainerName,
-							Env:  []corev1.EnvVar{opensslConf, clusterName},
+							Env:  []corev1.EnvVar{userEnvVar, clusterName},
 						},
 					},
 				},
@@ -662,7 +662,7 @@ func TestLoggerContainerKeepsUserEnvVars(t *testing.T) {
 	require.NotNil(t, loggerContainer)
 
 	assert.Len(loggerContainer.Env, 7)
-	assert.True(envVarsContains(loggerContainer.Env, opensslConf))
+	assert.True(envVarsContains(loggerContainer.Env, userEnvVar))
 	assert.True(envVarsContains(loggerContainer.Env, clusterName), "a user env var overrides the operator default of the same name")
 	assert.False(envVarsContains(loggerContainer.Env, corev1.EnvVar{Name: "CLUSTER_NAME", Value: dc.Spec.ClusterName}))
 	assert.True(envVarsContains(loggerContainer.Env, corev1.EnvVar{Name: "DATACENTER_NAME", Value: dc.DatacenterName()}))

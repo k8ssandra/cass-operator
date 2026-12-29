@@ -24,7 +24,13 @@ Then to install the cass-operator using the default settings to namespace ``cass
 helm install cass-operator k8ssandra/cass-operator -n cass-operator --create-namespace
 ```
 
-You can modify the installation using the values from our (values.yaml)[https://github.com/k8ssandra/k8ssandra/blob/main/charts/cass-operator/values.yaml] file.
+Starting from v1.34, the chart is also available for releases as an OCI artifact:
+
+```console
+helm install cass-operator oci://ghcr.io/k8ssandra/charts/cass-operator -n cass-operator --create-namespace
+```
+
+You can modify the installation using the values from our [values.yaml](charts/values.yaml) file.
 
 By default, the Helm installation requires ``cert-manager`` to be present in the Kubernetes installation. If you do not have cert-manager installed, follow the steps at (https://cert-manager.io/docs/installation/helm/)[cert-manager's] documentation. If you do not wish to use cert-manager, either disable the webhooks using ``--set admissionWebhooks.enabled=false`` or provide your own certificate in a secret and set it with ``--set admissionWebhooks.customCertificate=namespace/certificate-name``. 
 
@@ -167,18 +173,6 @@ images:
 ```
 
 Run ``kubectl apply -k our_installation`` to install cass-operator.
-
-### Installing the operator with Operator Lifecycle Manager (or installing to Openshift)
-
-cass-operator is available in the OperatorHub as a community version as well as certified version. You can install these directly from the Openshift's UI.
-
-For other distributions of Kubernetes, you can find cass-operator from the OperatorHub under the name (https://operatorhub.io/operator/cass-operator-community)[cass-operator-community].
-
-If OLM is already installed in your cluster, the operator can be installed with the following command:
-
-```
-kubectl create -f https://operatorhub.io/install/cass-operator-community.yaml
-```
 
 ### Upgrade instructions:
 

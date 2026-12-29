@@ -29,10 +29,11 @@ COPY ./config/logger/vector_config.toml /etc/vector/vector.toml
 COPY --from=builder /usr/lib64/libstdc++.so.6 /usr/lib64/libstdc++.so.6
 COPY --from=builder /usr/lib64/libz.so.1 /usr/lib64/libz.so.1
 COPY --from=builder /usr/bin/vector /usr/bin/vector
+COPY --from=builder /etc/pki/ca-trust /etc/pki/ca-trust
 
 ADD https://raw.githubusercontent.com/vectordotdev/vector/master/LICENSE /licences/LICENSE
 COPY ./LICENSE.txt /licenses/
 
-# Non-root user, cassandra as default
-USER cassandra
+# Same user as the operator's default pod security context, numeric as the base image has no cassandra user
+USER 999:999
 ENTRYPOINT ["/usr/bin/vector", "--config", "/etc/vector/vector.toml"]

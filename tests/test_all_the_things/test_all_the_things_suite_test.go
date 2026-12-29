@@ -63,6 +63,20 @@ var _ = Describe(testName, func() {
 			ns.WaitForDatacenterCondition(dcName, "Initialized", string(corev1.ConditionTrue))
 			ns.ExpectDoneReconciling(dcName)
 
+			loggerPod := fmt.Sprintf("cluster1-%s-r1-sts-0", dcName)
+
+			step = "checking that the system logger runs with the overridden user and group"
+			k = kubectl.ExecOnPod(loggerPod, "-c", "server-system-logger", "--", "bash", "-c", "printf %s:%s $(id -u) $(id -g)")
+			ns.WaitForOutputAndLog(step, k, "12345:0", 60)
+
+			step = "checking that the system logger image has CA certificates"
+			k = kubectl.ExecOnPod(loggerPod, "-c", "server-system-logger", "--", "head", "-c", "2000", "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem")
+			ns.WaitForOutputContainsAndLog(step, k, "BEGIN CERTIFICATE", 60)
+
+			step = "checking that the system logger outputs the Cassandra system.log"
+			k = kubectl.Logs(loggerPod).WithFlag("container", "server-system-logger")
+			ns.WaitForOutputPatternAndLog(step, k, `(?m)^(DEBUG|INFO|WARN|ERROR)\s+\[`, 300)
+
 			step = "scale up to 4 nodes"
 			json := "{\"spec\": {\"size\": 4}}"
 			k = kubectl.PatchMerge(dcResource, json)

@@ -16,6 +16,10 @@
 {{- if not (has $openshiftMode $validOpenShiftModes) -}}
   {{- fail (printf "openshift.mode must be one of %s" (join ", " $validOpenShiftModes)) -}}
 {{- end -}}
+{{- $validTLSMinVersions := list "VersionTLS12" "VersionTLS13" -}}
+{{- if and .Values.tlsMinVersion (not (has .Values.tlsMinVersion $validTLSMinVersions)) -}}
+  {{- fail (printf "tlsMinVersion must be one of %s" (join ", " $validTLSMinVersions)) -}}
+{{- end -}}
 {{- $isOpenShift := .Capabilities.APIVersions.Has "security.openshift.io/v1" -}}
 {{- if eq $openshiftMode "enabled" -}}
   {{- $isOpenShift = true -}}
@@ -72,6 +76,9 @@ spec:
           {{- end }}
           {{- if $metricsTLSEnabled }}
           - --metrics-cert-path=/tmp/k8s-metrics-server/metrics-certs
+          {{- end }}
+          {{- if .Values.tlsMinVersion }}
+          - --tls-min-version={{ .Values.tlsMinVersion }}
           {{- end }}
           command:
           - /manager

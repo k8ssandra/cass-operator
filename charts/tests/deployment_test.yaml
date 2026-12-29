@@ -173,3 +173,35 @@ tests:
       - equal:
           path: spec.template.spec.topologySpreadConstraints[0].whenUnsatisfiable
           value: ScheduleAnyway
+  - it: omits the minimum TLS version by default
+    capabilities:
+      apiVersions:
+        - cert-manager.io/v1
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - --leader-elect
+            - --metrics-bind-address=:8080
+            - --metrics-secure=false
+            - --webhook-cert-path=/tmp/k8s-webhook-server/serving-certs
+  - it: passes the minimum TLS version when set
+    capabilities:
+      apiVersions:
+        - cert-manager.io/v1
+    set:
+      tlsMinVersion: VersionTLS13
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --tls-min-version=VersionTLS13
+          count: 1
+  - it: fails on an unsupported minimum TLS version
+    capabilities:
+      apiVersions:
+        - cert-manager.io/v1
+    set:
+      tlsMinVersion: "1.3"
+    asserts:
+      - failedTemplate:
+          errorMessage: tlsMinVersion must be one of VersionTLS12, VersionTLS13

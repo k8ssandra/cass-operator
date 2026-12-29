@@ -16,7 +16,7 @@ The connection from the operator to the Kubernetes API server follows the API se
 
 The `--tls-min-version` flag sets the minimum TLS version of the validating webhook server and of the metrics server when it serves HTTPS (`--metrics-secure`, the default). It accepts `VersionTLS12` (default) and `VersionTLS13`, the names Kubernetes components use.
 
-The manager Deployment in `config/manager/manager.yaml` passes `--tls-min-version=VersionTLS12` explicitly; change that argument to `--tls-min-version=VersionTLS13`. The flag applies only to the operator's own servers: it does not change the Management API settings below.
+The manager Deployment in `config/manager/manager.yaml` passes `--tls-min-version=VersionTLS12` explicitly; change that argument to `--tls-min-version=VersionTLS13`. With the Helm chart, set `tlsMinVersion: VersionTLS13` in the values. The flag applies only to the operator's own servers: it does not change the Management API settings below.
 
 ## Management API
 

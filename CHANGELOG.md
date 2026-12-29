@@ -12,6 +12,7 @@ Changelog for Cass Operator, new PRs should update the `main / unreleased` secti
 ## unreleased
 
 * [CHANGE] [#1073](https://github.com/k8ssandra/cass-operator/pull/1073) Update to Go 1.27, controller-runtime v0.25.3 and the Kubernetes 1.37 libraries (`k8s.io/*` v0.37.4). The CRDs include the new Kubernetes 1.37 pod template fields.
+* [ENHANCEMENT] [#999](https://github.com/k8ssandra/cass-operator/issues/999) Publish the Helm chart also as an OCI image to `ghcr.io/k8ssandra/charts/cass-operator`, for releases and for every commit to master and the release branches.
 
 ## v1.33.2
 

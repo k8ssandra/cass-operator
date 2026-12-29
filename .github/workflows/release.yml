@@ -11,6 +11,8 @@ jobs:
   release_cass_operator:
     name: Release Docker Image
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.vars.outputs.version }}
     steps:
       - name: Check out code into the Go module directory
         uses: actions/checkout@v7
@@ -49,6 +51,7 @@ jobs:
         run: |
           echo "sha_short=$(git rev-parse --short=8 ${{ github.sha }})" >> $GITHUB_OUTPUT
           echo "tag_name=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+          echo "version=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
           echo "TARGET_VERSION=$(echo ${GITHUB_REF#refs/tags/} | awk '{print substr($0,2)}')" >> $GITHUB_ENV
       - name: Build system-logger
         id: docker_build_system-logger
@@ -152,3 +155,14 @@ jobs:
       #     platforms: linux/amd64
       #     cache-from: type=local,src=/tmp/.buildx-cache
       #     cache-to: type=local,dest=/tmp/.buildx-cache
+  publish_helm_chart:
+    name: Publish Helm chart
+    needs: release_cass_operator
+    # Image rebuilds (workflow_dispatch) must not replace an already released chart
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/helmChartPublish.yml
+    with:
+      version: ${{ needs.release_cass_operator.outputs.version }}

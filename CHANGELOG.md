@@ -13,6 +13,7 @@ Changelog for Cass Operator, new PRs should update the `main / unreleased` secti
 
 * [CHANGE] [#1073](https://github.com/k8ssandra/cass-operator/pull/1073) Update to Go 1.27, controller-runtime v0.25.3 and the Kubernetes 1.37 libraries (`k8s.io/*` v0.37.4). The CRDs include the new Kubernetes 1.37 pod template fields.
 * [ENHANCEMENT] [#1071](https://github.com/k8ssandra/cass-operator/issues/1071) The `system-logger` image installs Vector 0.64.0 from its GitHub release (packages.timber.io has no RPMs after 0.60.0), which accepts TLS 1.3 on TLS sources, and ships `/etc/system-logger/openssl-tls13.cnf`. Setting `OPENSSL_CONF` to that path on the `server-system-logger` container limits Vector's OpenSSL connections, incoming and outgoing, to TLS 1.3.
+* [ENHANCEMENT] [#999](https://github.com/k8ssandra/cass-operator/issues/999) Publish the Helm chart also as an OCI image to `ghcr.io/k8ssandra/charts/cass-operator`, for releases and for every commit to master and the release branches.
 
 ## v1.33.2
 

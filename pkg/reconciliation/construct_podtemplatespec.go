@@ -190,9 +190,7 @@ func httpGetAction(port int, path string) *corev1.HTTPGetAction {
 
 func probe(port int, path string, initDelay int, period int, timeout int) *corev1.Probe {
 	return &corev1.Probe{
-		ProbeHandler: corev1.ProbeHandler{
-			HTTPGet: httpGetAction(port, path),
-		},
+		HTTPGet:             httpGetAction(port, path),
 		InitialDelaySeconds: int32(initDelay),
 		PeriodSeconds:       int32(period),
 		TimeoutSeconds:      int32(timeout),
@@ -294,59 +292,45 @@ func generateStorageConfigEmptyVolumes(cc *api.CassandraDatacenter) []corev1.Vol
 
 func addVolumes(dc *api.CassandraDatacenter, baseTemplate *corev1.PodTemplateSpec, addLegacyInternodeMount bool) {
 	vServerConfig := corev1.Volume{
-		Name: "server-config",
-		VolumeSource: corev1.VolumeSource{
-			EmptyDir: &corev1.EmptyDirVolumeSource{},
-		},
+		Name:     "server-config",
+		EmptyDir: &corev1.EmptyDirVolumeSource{},
 	}
 
 	vServerLogs := corev1.Volume{
-		Name: "server-logs",
-		VolumeSource: corev1.VolumeSource{
-			EmptyDir: &corev1.EmptyDirVolumeSource{},
-		},
+		Name:     "server-logs",
+		EmptyDir: &corev1.EmptyDirVolumeSource{},
 	}
 	tmp := corev1.Volume{
-		Name: "tmp",
-		VolumeSource: corev1.VolumeSource{
-			EmptyDir: &corev1.EmptyDirVolumeSource{},
-		},
+		Name:     "tmp",
+		EmptyDir: &corev1.EmptyDirVolumeSource{},
 	}
 
 	volumeDefaults := []corev1.Volume{vServerConfig, vServerLogs, tmp}
 
 	if dc.ReadOnlyFs() {
 		etcCass := corev1.Volume{
-			Name: "etc-cassandra",
-			VolumeSource: corev1.VolumeSource{
-				EmptyDir: &corev1.EmptyDirVolumeSource{},
-			},
+			Name:     "etc-cassandra",
+			EmptyDir: &corev1.EmptyDirVolumeSource{},
 		}
 
 		volumeDefaults = append(volumeDefaults, etcCass)
 
 		if dc.Spec.ServerType == "dse" {
 			dseConf := corev1.Volume{
-				Name: "dse-conf",
-				VolumeSource: corev1.VolumeSource{
-					EmptyDir: &corev1.EmptyDirVolumeSource{},
-				},
+				Name:     "dse-conf",
+				EmptyDir: &corev1.EmptyDirVolumeSource{},
 			}
 			volumeDefaults = append(volumeDefaults, dseConf)
 
 			if !dc.UseClientImage() {
 				sparkConf := corev1.Volume{
-					Name: "spark-conf",
-					VolumeSource: corev1.VolumeSource{
-						EmptyDir: &corev1.EmptyDirVolumeSource{},
-					},
+					Name:     "spark-conf",
+					EmptyDir: &corev1.EmptyDirVolumeSource{},
 				}
 
 				collectDConf := corev1.Volume{
-					Name: "collectd-conf",
-					VolumeSource: corev1.VolumeSource{
-						EmptyDir: &corev1.EmptyDirVolumeSource{},
-					},
+					Name:     "collectd-conf",
+					EmptyDir: &corev1.EmptyDirVolumeSource{},
 				}
 
 				volumeDefaults = append(volumeDefaults, sparkConf, collectDConf)
@@ -356,10 +340,8 @@ func addVolumes(dc *api.CassandraDatacenter, baseTemplate *corev1.PodTemplateSpe
 
 	if dc.UseClientImage() {
 		vBaseConfig := corev1.Volume{
-			Name: "server-config-base",
-			VolumeSource: corev1.VolumeSource{
-				EmptyDir: &corev1.EmptyDirVolumeSource{},
-			},
+			Name:     "server-config-base",
+			EmptyDir: &corev1.EmptyDirVolumeSource{},
 		}
 
 		volumeDefaults = append(volumeDefaults, vBaseConfig)
@@ -367,10 +349,8 @@ func addVolumes(dc *api.CassandraDatacenter, baseTemplate *corev1.PodTemplateSpe
 
 	if !dc.Spec.DisableSystemLoggerSidecar {
 		vectorLib := corev1.Volume{
-			Name: "vector-lib",
-			VolumeSource: corev1.VolumeSource{
-				EmptyDir: &corev1.EmptyDirVolumeSource{},
-			},
+			Name:     "vector-lib",
+			EmptyDir: &corev1.EmptyDirVolumeSource{},
 		}
 		volumeDefaults = append(volumeDefaults, vectorLib)
 	}
@@ -378,10 +358,8 @@ func addVolumes(dc *api.CassandraDatacenter, baseTemplate *corev1.PodTemplateSpe
 	if addLegacyInternodeMount {
 		vServerEncryption := corev1.Volume{
 			Name: "encryption-cred-storage",
-			VolumeSource: corev1.VolumeSource{
-				Secret: &corev1.SecretVolumeSource{
-					SecretName: fmt.Sprintf("%s-keystore", dc.LabelResourceName()),
-				},
+			Secret: &corev1.SecretVolumeSource{
+				SecretName: fmt.Sprintf("%s-keystore", dc.LabelResourceName()),
 			},
 		}
 
@@ -612,10 +590,8 @@ func getConfigDataEnVars(dc *api.CassandraDatacenter) ([]corev1.EnvVar, error) {
 			Name: "CONFIG_FILE_DATA",
 			ValueFrom: &corev1.EnvVarSource{
 				SecretKeyRef: &corev1.SecretKeySelector{
-					LocalObjectReference: corev1.LocalObjectReference{
-						Name: getDatacenterConfigSecretName(dc),
-					},
-					Key: "config",
+					Name: getDatacenterConfigSecretName(dc),
+					Key:  "config",
 				},
 			},
 		})

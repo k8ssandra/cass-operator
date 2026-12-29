@@ -41,9 +41,7 @@ func createDatacenter(dcName, namespace string) func() {
 		By("Create Datacenter, pods and set dc status to Ready")
 		clusterName = "test"
 		testNamespace := &corev1.Namespace{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: namespace,
-			},
+			Name: namespace,
 		}
 		Expect(k8sClient.Create(context.Background(), testNamespace)).Should(Succeed())
 
@@ -53,11 +51,9 @@ func createDatacenter(dcName, namespace string) func() {
 		}
 
 		testDc = &cassdcapi.CassandraDatacenter{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:        cassdcKey.Name,
-				Namespace:   cassdcKey.Namespace,
-				Annotations: map[string]string{},
-			},
+			Name:        cassdcKey.Name,
+			Namespace:   cassdcKey.Namespace,
+			Annotations: map[string]string{},
 			Spec: cassdcapi.CassandraDatacenterSpec{
 				ClusterName:   clusterName,
 				ServerType:    "cassandra",
@@ -108,11 +104,9 @@ func createStatefulSets(namespace string) {
 		name := fmt.Sprintf("%s-%s-%s-sts", clusterName, testDc.Name, rack.Name)
 		stsKey := types.NamespacedName{Name: name, Namespace: namespace}
 		sts := &appsv1.StatefulSet{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      stsKey.Name,
-				Namespace: stsKey.Namespace,
-				Labels:    testDc.GetRackLabels(rack.Name),
-			},
+			Name:      stsKey.Name,
+			Namespace: stsKey.Namespace,
+			Labels:    testDc.GetRackLabels(rack.Name),
 			Spec: appsv1.StatefulSetSpec{
 				Selector: &metav1.LabelSelector{
 					MatchLabels: testDc.GetRackLabels(rack.Name),
@@ -145,14 +139,12 @@ func createStatefulSets(namespace string) {
 
 func createPod(namespace, clusterName, dcName, rackName string, ordinal int) {
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      fmt.Sprintf("%s-%s-%s-sts-%d", clusterName, dcName, rackName, ordinal),
-			Namespace: namespace,
-			Labels: map[string]string{
-				cassdcapi.ClusterLabel:    clusterName,
-				cassdcapi.DatacenterLabel: dcName,
-				cassdcapi.RackLabel:       rackName,
-			},
+		Name:      fmt.Sprintf("%s-%s-%s-sts-%d", clusterName, dcName, rackName, ordinal),
+		Namespace: namespace,
+		Labels: map[string]string{
+			cassdcapi.ClusterLabel:    clusterName,
+			cassdcapi.DatacenterLabel: dcName,
+			cassdcapi.RackLabel:       rackName,
 		},
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{
@@ -197,11 +189,9 @@ func linkPodToTestServer(podKey types.NamespacedName, server *httptest.Server) {
 	}, 3*time.Second).Should(BeTrue())
 
 	pod = &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      podKey.Name,
-			Namespace: podKey.Namespace,
-			Labels:    podLabels,
-		},
+		Name:      podKey.Name,
+		Namespace: podKey.Namespace,
+		Labels:    podLabels,
 		Spec: corev1.PodSpec{
 			Containers: []corev1.Container{
 				{
@@ -244,10 +234,8 @@ func buildTask(command api.CassandraCommand, namespace string) (types.Namespaced
 		Namespace: namespace,
 	}
 	task := &api.CassandraTask{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      taskKey.Name,
-			Namespace: taskKey.Namespace,
-		},
+		Name:      taskKey.Name,
+		Namespace: taskKey.Namespace,
 		Spec: api.CassandraTaskSpec{
 			Datacenter: corev1.ObjectReference{
 				Name:      testDatacenterName,
@@ -859,9 +847,7 @@ var _ = Describe("CassandraTask controller tests", func() {
 			BeforeEach(func() {
 				testNamespaceName = fmt.Sprintf("test-task-%d", rand.Int31())
 				testNamespace := &corev1.Namespace{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: testNamespaceName,
-					},
+					Name: testNamespaceName,
 				}
 				Expect(k8sClient.Create(context.Background(), testNamespace)).Should(Succeed())
 			})

@@ -14,7 +14,6 @@ import (
 
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
 	api "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
@@ -58,16 +57,12 @@ func buildDefaultSuperuserSecret(dc *api.CassandraDatacenter) (*corev1.Secret, e
 	if dc.ShouldGenerateSuperuserSecret() {
 		secretNamespacedName := dc.GetSuperuserSecretNamespacedName()
 		secret = &corev1.Secret{
-			TypeMeta: metav1.TypeMeta{
-				Kind:       "Secret",
-				APIVersion: "v1",
-			},
-			ObjectMeta: metav1.ObjectMeta{
-				Name:        secretNamespacedName.Name,
-				Namespace:   secretNamespacedName.Namespace,
-				Labels:      dc.GetDatacenterLabels(),
-				Annotations: make(map[string]string),
-			},
+			Kind:        "Secret",
+			APIVersion:  "v1",
+			Name:        secretNamespacedName.Name,
+			Namespace:   secretNamespacedName.Namespace,
+			Labels:      dc.GetDatacenterLabels(),
+			Annotations: make(map[string]string),
 		}
 		oplabels.AddOperatorMetadata(&secret.ObjectMeta, dc)
 		username := api.CleanupForKubernetes(dc.Spec.ClusterName) + "-superuser"
@@ -87,14 +82,10 @@ func buildDefaultSuperuserSecret(dc *api.CassandraDatacenter) (*corev1.Secret, e
 
 func (rc *ReconciliationContext) retrieveSecret(secretNamespacedName types.NamespacedName) (*corev1.Secret, error) {
 	secret := &corev1.Secret{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Secret",
-			APIVersion: "v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      secretNamespacedName.Name,
-			Namespace: secretNamespacedName.Namespace,
-		},
+		Kind:       "Secret",
+		APIVersion: "v1",
+		Name:       secretNamespacedName.Name,
+		Namespace:  secretNamespacedName.Namespace,
 	}
 
 	if err := secretcache.Read(rc.Ctx, rc.Client, rc.APIReader, secretNamespacedName, secret); err != nil {
@@ -147,16 +138,12 @@ func (rc *ReconciliationContext) retrieveSuperuserSecretOrCreateDefault() error 
 
 func (rc *ReconciliationContext) createInternodeCACredential() (*corev1.Secret, error) {
 	secret := &corev1.Secret{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Secret",
-			APIVersion: "v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:        rc.keystoreCASecret().Name,
-			Namespace:   rc.keystoreCASecret().Namespace,
-			Labels:      rc.Datacenter.GetDatacenterLabels(),
-			Annotations: make(map[string]string),
-		},
+		Kind:        "Secret",
+		APIVersion:  "v1",
+		Name:        rc.keystoreCASecret().Name,
+		Namespace:   rc.keystoreCASecret().Namespace,
+		Labels:      rc.Datacenter.GetDatacenterLabels(),
+		Annotations: make(map[string]string),
 	}
 
 	oplabels.AddOperatorMetadata(&secret.ObjectMeta, rc.Datacenter)
@@ -181,16 +168,12 @@ func (rc *ReconciliationContext) createCABootstrappingSecret(jksBlob []byte) err
 	}
 
 	secret := &corev1.Secret{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Secret",
-			APIVersion: "v1",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:        fmt.Sprintf("%s-keystore", rc.Datacenter.Name),
-			Namespace:   rc.Datacenter.Namespace,
-			Labels:      make(map[string]string),
-			Annotations: make(map[string]string),
-		},
+		Kind:        "Secret",
+		APIVersion:  "v1",
+		Name:        fmt.Sprintf("%s-keystore", rc.Datacenter.Name),
+		Namespace:   rc.Datacenter.Namespace,
+		Labels:      make(map[string]string),
+		Annotations: make(map[string]string),
 	}
 	secret.Data = map[string][]byte{
 		"node-keystore.jks": jksBlob,

@@ -1,0 +1,154 @@
+{{- $certmanager := .Capabilities.APIVersions.Has "cert-manager.io/v1" -}}
+{{- $webhooks := .Values.admissionWebhooks.enabled -}}
+{{- $disableCertManagerCheck := .Values.disableCertManagerCheck -}}
+
+{{- if and $webhooks (not $certmanager) (not $disableCertManagerCheck) -}}
+  {{- fail (print "cass-operator webhooks require cert-manager to be installed in the cluster") }}
+{{- end -}}
+{{- $metricsHostname := regexFind "[^:]*" .Values.metrics.address -}}
+{{- $metricsPort := regexFind "(?:)(\\d*)$" .Values.metrics.address -}}
+{{- $metricsEnabled := not (eq "0" $metricsPort) -}}
+{{- $exposeMetrics := and $metricsEnabled $metricsPort (not (eq "127.0.0.1" $metricsHostname)) -}}
+{{- $metricsTLSEnabled := and $metricsEnabled (.Values.metrics.tls.enabled | default false) -}}
+
+{{- $openshiftMode := .Values.openshift.mode | default "auto" -}}
+{{- $validOpenShiftModes := list "auto" "enabled" "disabled" -}}
+{{- if not (has $openshiftMode $validOpenShiftModes) -}}
+  {{- fail (printf "openshift.mode must be one of %s" (join ", " $validOpenShiftModes)) -}}
+{{- end -}}
+{{- $isOpenShift := .Capabilities.APIVersions.Has "security.openshift.io/v1" -}}
+{{- if eq $openshiftMode "enabled" -}}
+  {{- $isOpenShift = true -}}
+{{- else if eq $openshiftMode "disabled" -}}
+  {{- $isOpenShift = false -}}
+{{- end -}}
+{{- $containerSecurityContext := deepCopy .Values.securityContext -}}
+{{- if $isOpenShift -}}
+  {{- $containerSecurityContext = omit $containerSecurityContext "runAsUser" "runAsGroup" -}}
+{{- end -}}
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "k8ssandra-common.fullname" . }}
+  labels: {{ include "k8ssandra-common.labels" . | indent 4 }}
+    control-plane: {{ include "k8ssandra-common.fullname" . }}-controller-manager
+  {{- with include "k8ssandra-common.annotations" . }}
+  annotations:
+    {{- . | nindent 4 }}
+  {{- end }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "k8ssandra-common.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with include "k8ssandra-common.annotations" (dict "context" . "annotations" .Values.podAnnotations) }}
+      annotations:
+        {{- . | nindent 8 }}
+      {{- end }}
+      labels: {{ include "k8ssandra-common.labels" . | indent 8 }}
+        control-plane: {{ include "k8ssandra-common.fullname" . }}-controller-manager
+    spec:
+      {{- if .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- tpl (toYaml .Values.imagePullSecrets) . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "k8ssandra-common.serviceAccountName" . }}
+      {{- if (hasKey .Values "automountServiceAccountToken") }}
+      automountServiceAccountToken: {{ .Values.automountServiceAccountToken }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          args:
+          - --leader-elect
+          - --metrics-bind-address={{ .Values.metrics.address }}
+          - --metrics-secure={{ $metricsTLSEnabled }}
+          {{- if $webhooks }}
+          - --webhook-cert-path=/tmp/k8s-webhook-server/serving-certs
+          {{- end }}
+          {{- if $metricsTLSEnabled }}
+          - --metrics-cert-path=/tmp/k8s-metrics-server/metrics-certs
+          {{- end }}
+          command:
+          - /manager
+          securityContext:
+            {{- toYaml $containerSecurityContext | nindent 12 }}
+          image: {{ include "k8ssandra-common.flattenedImage" .Values.image }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- if or $webhooks $exposeMetrics}}
+          ports:
+          {{- if $webhooks }}
+            - containerPort: 9443
+              name: webhook-server
+              protocol: TCP
+          {{- end }}
+          {{- if $exposeMetrics }}
+            - containerPort: {{ $metricsPort }}
+              name: metrics
+              protocol: TCP
+          {{- end }}
+          {{- end }}
+          volumeMounts:
+            {{- if $webhooks }}
+            - mountPath: /tmp/k8s-webhook-server/serving-certs
+              name: cass-operator-certs-volume
+              readOnly: true
+            {{- end }}
+            {{- if $metricsTLSEnabled }}
+            - mountPath: /tmp/k8s-metrics-server/metrics-certs
+              name: cass-operator-metrics-certs-volume
+              readOnly: true
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          env:
+            {{- if .Values.global.clusterScoped }}
+            - name: WATCH_NAMESPACE
+              value: {{ include "cass-operator.watchNamespaces" . }}
+            {{- else }}
+            - name: WATCH_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            {{- end }}
+      {{- if .Values.nodeSelector }}
+      nodeSelector: {{ toYaml .Values.nodeSelector | nindent 8 }}
+      {{- end }}
+      {{- if .Values.tolerations }}
+      tolerations: {{ toYaml .Values.tolerations | nindent 8 }}
+      {{- end }}
+      {{- if .Values.affinity }}
+      affinity: {{ toYaml .Values.affinity | nindent 8 }}
+      {{- end }}
+      {{- if .Values.topologySpreadConstraints }}
+      topologySpreadConstraints: {{ toYaml .Values.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
+      volumes:
+      {{- if $webhooks }}
+        - name: cass-operator-certs-volume
+          secret:
+            defaultMode: 420
+            secretName: {{ include "cass-operator.webhookCertificateSecret" . }}
+      {{- end }}
+      {{- if $metricsTLSEnabled }}
+        - name: cass-operator-metrics-certs-volume
+          secret:
+            defaultMode: 420
+            secretName: {{ include "k8ssandra-common.fullname" . }}-metrics-server-cert
+      {{- end }}

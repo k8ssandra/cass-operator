@@ -16,7 +16,6 @@ import (
 
 	corev1 "k8s.io/api/core/v1"
 	discoveryv1 "k8s.io/api/discovery/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/intstr"
 )
 
@@ -181,11 +180,9 @@ func CreateEndpointSlice(dc *api.CassandraDatacenter, prefixName string, address
 	name := fmt.Sprintf("%s-%s", prefixName, strings.ToLower(string(addressType)))
 
 	endpointSlice := discoveryv1.EndpointSlice{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: dc.Namespace,
-			Labels:    labels,
-		},
+		Name:        name,
+		Namespace:   dc.Namespace,
+		Labels:      labels,
 		AddressType: addressType,
 		Endpoints: []discoveryv1.Endpoint{
 			{

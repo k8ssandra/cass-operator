@@ -34,7 +34,7 @@ func TestMissingExternalSuperuserSecretDuringDeletion(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			dc := &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{Name: "dc", Namespace: "default"},
+				Name: "dc", Namespace: "default",
 				Spec: api.CassandraDatacenterSpec{
 					ClusterName: "cluster", SuperuserSecretName: "external-superuser",
 				},
@@ -67,10 +67,8 @@ func TestMissingExternalSuperuserSecretDuringDeletion(t *testing.T) {
 func Test_buildDefaultSuperuserSecret(t *testing.T) {
 	t.Run("test default superuser secret is created", func(t *testing.T) {
 		dc := &api.CassandraDatacenter{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "exampledc",
-				Namespace: "examplens",
-			},
+			Name:      "exampledc",
+			Namespace: "examplens",
 			Spec: api.CassandraDatacenterSpec{
 				ClusterName: "exampleCluster",
 				AdditionalLabels: map[string]string{
@@ -121,10 +119,8 @@ func Test_buildDefaultSuperuserSecret(t *testing.T) {
 
 	t.Run("test default superuser secret not created when explicitly defined", func(t *testing.T) {
 		dc := &api.CassandraDatacenter{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "exampleDC",
-				Namespace: "examplens",
-			},
+			Name:      "exampleDC",
+			Namespace: "examplens",
 			Spec: api.CassandraDatacenterSpec{
 				ClusterName: "exampleCluster",
 				// defining the following means we expect the user to provide us with a Secret
@@ -198,10 +194,8 @@ func Test_validateCassandraUserSecretContent(t *testing.T) {
 
 	for _, test := range tests {
 		dc := &api.CassandraDatacenter{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      name,
-				Namespace: namespace,
-			},
+			Name:      name,
+			Namespace: namespace,
 			Spec: api.CassandraDatacenterSpec{
 				ClusterName:         ClusterName,
 				SuperuserSecretName: test.superuserSecret,
@@ -212,11 +206,9 @@ func Test_validateCassandraUserSecretContent(t *testing.T) {
 		if !test.secretNil {
 			secretNamespacedName := dc.GetSuperuserSecretNamespacedName()
 			secret = &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      secretNamespacedName.Name,
-					Namespace: secretNamespacedName.Namespace,
-				},
-				Data: test.data,
+				Name:      secretNamespacedName.Name,
+				Namespace: secretNamespacedName.Namespace,
+				Data:      test.data,
 			}
 		}
 		got := (len(validateCassandraUserSecretContent(secret)) == 0)

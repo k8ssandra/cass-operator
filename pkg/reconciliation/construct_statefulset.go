@@ -95,23 +95,19 @@ func newStatefulSetForCassandraDatacenter(
 	}
 
 	volumeClaimTemplates = []corev1.PersistentVolumeClaim{{
-		ObjectMeta: metav1.ObjectMeta{
-			Labels:      pvcLabels,
-			Name:        PvcName,
-			Annotations: anns,
-		},
-		Spec: *dc.Spec.StorageConfig.CassandraDataVolumeClaimSpec,
+		Labels:      pvcLabels,
+		Name:        PvcName,
+		Annotations: anns,
+		Spec:        *dc.Spec.StorageConfig.CassandraDataVolumeClaimSpec,
 	}}
 
 	for _, storage := range dc.Spec.StorageConfig.AdditionalVolumes {
 		if storage.PVCSpec != nil {
 			pvc := corev1.PersistentVolumeClaim{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:        storage.Name,
-					Labels:      pvcLabels,
-					Annotations: anns,
-				},
-				Spec: *storage.PVCSpec,
+				Name:        storage.Name,
+				Labels:      pvcLabels,
+				Annotations: anns,
+				Spec:        *storage.PVCSpec,
 			}
 
 			volumeClaimTemplates = append(volumeClaimTemplates, pvc)
@@ -135,12 +131,10 @@ func newStatefulSetForCassandraDatacenter(
 	}
 
 	result := &appsv1.StatefulSet{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:        nsName.Name,
-			Namespace:   nsName.Namespace,
-			Labels:      statefulSetLabels,
-			Annotations: anns,
-		},
+		Name:        nsName.Name,
+		Namespace:   nsName.Namespace,
+		Labels:      statefulSetLabels,
+		Annotations: anns,
 		Spec: appsv1.StatefulSetSpec{
 			Selector: &metav1.LabelSelector{
 				MatchLabels: statefulSetSelectorLabels,

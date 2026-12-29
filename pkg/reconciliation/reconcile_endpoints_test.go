@@ -11,7 +11,6 @@ import (
 	"github.com/k8ssandra/cass-operator/pkg/oplabels"
 	"github.com/stretchr/testify/assert"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -43,11 +42,9 @@ func TestCheckAdditionalSeedEndpointSlicesRemoveLegacyEndpoints(t *testing.T) {
 		labels[oplabels.ManagedByLabel] = oplabels.ManagedByLabelValue
 		//nolint:staticcheck // Intentionally test migration from the deprecated API.
 		return &corev1.Endpoints{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      name,
-				Namespace: dc.Namespace,
-				Labels:    labels,
-			},
+			Name:      name,
+			Namespace: dc.Namespace,
+			Labels:    labels,
 		}
 	}
 	for _, tc := range tt {

@@ -245,10 +245,8 @@ func (provider *ManualManagementApiSecurityProvider) AddServerSecurity(pod *core
 	secretVolumeName := "management-api-server-certs-volume"
 	secretVolume := corev1.Volume{
 		Name: secretVolumeName,
-		VolumeSource: corev1.VolumeSource{
-			Secret: &corev1.SecretVolumeSource{
-				SecretName: provider.Config.ServerSecretName,
-			},
+		Secret: &corev1.SecretVolumeSource{
+			SecretName: provider.Config.ServerSecretName,
 		},
 	}
 

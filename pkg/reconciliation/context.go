@@ -158,6 +158,10 @@ func (rc *ReconciliationContext) validateDatacenterNameConflicts() []error {
 		errs = append(errs, fmt.Errorf("failed to list CassandraDatacenters in namespace %s: %w", dc.Namespace, err))
 	} else {
 		for _, existingDc := range cassandraDatacenters.Items {
+			// Only the newer datacenter is rejected, the one that owns the resources must still be reconciled
+			if dc.CreationTimestamp.Before(&existingDc.CreationTimestamp) {
+				continue
+			}
 			if existingDc.LabelResourceName() == dc.LabelResourceName() && existingDc.Name != dc.Name {
 				errs = append(errs, fmt.Errorf("datacenter name/override %s/%s is already in use by CassandraDatacenter %s/%s", dc.Name, dc.LabelResourceName(), existingDc.Name, existingDc.LabelResourceName()))
 			}
@@ -173,6 +177,10 @@ func (rc *ReconciliationContext) validateDatacenterNameOverride() []error {
 
 	if dc.Status.DatacenterName == nil {
 		// We didn't have a full reconcile yet, we can proceed with the override
+		return errs
+	} else if *dc.Status.DatacenterName == dc.Name {
+		// The status stores the resource name instead of the override once the datacenter has been Ready, only
+		// datacenters created by older versions have the override there. There's nothing to compare the override to.
 		return errs
 	} else {
 		if *dc.Status.DatacenterName != dc.Spec.DatacenterName {

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -507,4 +508,163 @@ func TestChangeDcNameNotModified2(t *testing.T) {
 
 	errs := rc.validateDatacenterNameOverride()
 	assert.Empty(errs, "validateDatacenterNameOverride should return an error as the datacenter name is being modified")
+}
+
+// Regression test for https://github.com/k8ssandra/cass-operator/issues/1049
+func TestIsValidReturnsValidationErrors(t *testing.T) {
+	tests := []struct {
+		name    string
+		mutate  func(t *testing.T, rc *ReconciliationContext)
+		wantErr string
+	}{
+		{
+			name:   "valid datacenter",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {},
+		},
+		{
+			name: "valid datacenter that has been ready",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				require.NoError(t, setOperatorProgressStatus(rc, api.ProgressReady))
+				require.NotNil(t, rc.Datacenter.Status.DatacenterName)
+			},
+		},
+		{
+			name: "valid datacenter with a name override that has been ready",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				rc.Datacenter.Spec.DatacenterName = "My Super DC"
+				require.NoError(t, setOperatorProgressStatus(rc, api.ProgressReady))
+				require.NotNil(t, rc.Datacenter.Status.DatacenterName)
+			},
+		},
+		{
+			name: "reserved service label",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				rc.Datacenter.Spec.AdditionalServiceConfig.SeedService.Labels = map[string]string{
+					"cassandra.datastax.com/reserved": "value",
+				}
+			},
+			wantErr: "configure SeedService with reserved annotations and/or labels",
+		},
+		{
+			name: "management API secret missing",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				rc.Datacenter.Spec.ManagementApiAuth.Manual = &api.ManagementApiAuthManualConfig{
+					ClientSecretName: "missing-client-secret",
+					ServerSecretName: "missing-server-secret",
+				}
+			},
+			wantErr: "missing-client-secret",
+		},
+		{
+			name: "datacenter name override changed",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				rc.Datacenter.Status.DatacenterName = new("original")
+			},
+			wantErr: "cannot be changed after creation",
+		},
+		{
+			name: "sanitized datacenter name already in use",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				require.NoError(t, rc.Client.Create(rc.Ctx, &api.CassandraDatacenter{
+					Name:      "dc",
+					Namespace: rc.Datacenter.Namespace,
+					Spec:      api.CassandraDatacenterSpec{ClusterName: rc.Datacenter.Spec.ClusterName},
+				}))
+				rc.Datacenter.Name = "dc.011"
+			},
+			wantErr: "datacenter name/override dc.011/dc is already in use by CassandraDatacenter dc/dc",
+		},
+		{
+			name: "sanitized datacenter name already in use by a newer datacenter",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				rc.Datacenter.CreationTimestamp = metav1.Now()
+				require.NoError(t, rc.Client.Create(rc.Ctx, &api.CassandraDatacenter{
+					Name:              "dc.011",
+					Namespace:         rc.Datacenter.Namespace,
+					CreationTimestamp: metav1.NewTime(rc.Datacenter.CreationTimestamp.Add(time.Minute)),
+					Spec:              api.CassandraDatacenterSpec{ClusterName: rc.Datacenter.Spec.ClusterName},
+				}))
+				rc.Datacenter.Name = "dc"
+			},
+		},
+		{
+			name: "invalid configuration while deleting",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				rc.Datacenter.DeletionTimestamp = new(metav1.Now())
+				rc.Datacenter.Spec.AdditionalServiceConfig.SeedService.Labels = map[string]string{
+					"cassandra.datastax.com/reserved": "value",
+				}
+				rc.Datacenter.Status.DatacenterName = new("original")
+				rc.Datacenter.Spec.StorageConfig.CassandraDataVolumeClaimSpec = nil
+			},
+		},
+		{
+			name: "invalid configuration while deleting with decommission",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				rc.Datacenter.DeletionTimestamp = new(metav1.Now())
+				rc.Datacenter.Annotations = map[string]string{api.DecommissionOnDeleteAnnotation: "true"}
+				rc.Datacenter.Status.DatacenterName = new("original")
+			},
+			wantErr: "cannot be changed after creation",
+		},
+		{
+			name: "sanitized datacenter name already in use while deleting",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				require.NoError(t, rc.Client.Create(rc.Ctx, &api.CassandraDatacenter{
+					Name:      "dc",
+					Namespace: rc.Datacenter.Namespace,
+					Spec:      api.CassandraDatacenterSpec{ClusterName: rc.Datacenter.Spec.ClusterName},
+				}))
+				rc.Datacenter.Name = "dc.011"
+				rc.Datacenter.DeletionTimestamp = new(metav1.Now())
+			},
+			wantErr: "is already in use by CassandraDatacenter dc/dc",
+		},
+		{
+			name: "multiple errors",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				rc.Datacenter.Spec.ManagementApiAuth.Manual = &api.ManagementApiAuthManualConfig{
+					ClientSecretName: "missing-client-secret",
+					ServerSecretName: "missing-server-secret",
+				}
+				rc.Datacenter.Status.DatacenterName = new("original")
+			},
+			wantErr: "cannot be changed after creation",
+		},
+		{
+			name: "volume claim spec missing",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				rc.Datacenter.Spec.StorageConfig.CassandraDataVolumeClaimSpec = nil
+			},
+			wantErr: "cassandraDataVolumeClaimSpec is required",
+		},
+		{
+			name: "storage class name missing uses the default storage class",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				rc.Datacenter.Spec.StorageConfig.CassandraDataVolumeClaimSpec.StorageClassName = nil
+			},
+		},
+		{
+			name: "access modes missing",
+			mutate: func(t *testing.T, rc *ReconciliationContext) {
+				rc.Datacenter.Spec.StorageConfig.CassandraDataVolumeClaimSpec.AccessModes = nil
+			},
+			wantErr: "accessModes is required",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rc, _, cleanupMockScr := setupTest()
+			defer cleanupMockScr()
+			tt.mutate(t, rc)
+
+			err := rc.IsValid(rc.Datacenter)
+			if tt.wantErr == "" {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorContains(t, err, tt.wantErr)
+		})
+	}
 }

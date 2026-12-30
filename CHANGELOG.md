@@ -15,6 +15,7 @@ Changelog for Cass Operator, new PRs should update the `main / unreleased` secti
 * [ENHANCEMENT] [#999](https://github.com/k8ssandra/cass-operator/issues/999) Publish the Helm chart also as an OCI image to `ghcr.io/k8ssandra/charts/cass-operator`, for releases and for every commit to master and the release branches.
 * [BUGFIX] [#1008](https://github.com/k8ssandra/cass-operator/issues/1008) Deleting a CassandraDatacenter no longer gets stuck when `spec.users` secrets or `managementApiAuth.manual` TLS secrets were removed first. Deletions that need the Management API (`decommission-on-delete` or an ongoing scale down) still require them.
 * [BUGFIX] [#1058](https://github.com/k8ssandra/cass-operator/issues/1058) Check Cassandra readiness by container name in end-to-end tests so a ready sidecar cannot mask a slow Cassandra startup.
+* [BUGFIX] [#1049](https://github.com/k8ssandra/cass-operator/issues/1049) Validation errors found during reconciliation were ignored when the superuser and user secrets were valid, so a CassandraDatacenter with, for example, a name conflicting with another datacenter was still reconciled. Such datacenters are now rejected with a `ValidationFailed` event. If the names of two datacenters conflict, only the newer one is rejected. `storageClassName` is not required, the default StorageClass is used without it, and an invalid configuration does not prevent deleting the datacenter unless it needs to be decommissioned.
 
 ## v1.33.2
 

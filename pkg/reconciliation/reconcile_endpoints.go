@@ -83,7 +83,8 @@ func ReconcileEndpointSlices(ctx context.Context, client client.Client, logger l
 		currentSlice := &discoveryv1.EndpointSlice{}
 
 		err := client.Get(ctx, nsName, currentSlice)
-		if err != nil && errors.IsNotFound(err) {
+		switch {
+		case errors.IsNotFound(err):
 			if hasAddresses {
 				logger.Info("Additional seed endpoint slice not found, creating it", "slice", nsName)
 				if err = client.Create(ctx, slice); err != nil {
@@ -93,30 +94,28 @@ func ReconcileEndpointSlices(ctx context.Context, client client.Client, logger l
 					return err
 				}
 			}
-		} else if err != nil {
+		case err != nil:
 			logger.Error(err, "Could not get additional seed endpoint slice",
 				"slice", nsName,
 			)
 			return err
-		} else {
-			if !hasAddresses {
-				logger.Info("Deleting endpoint slice as it should now be empty", "slice", nsName)
-				if err := client.Delete(ctx, currentSlice); err != nil {
-					logger.Error(err, "Could not delete additional seed endpoint slice",
-						"slice", nsName,
-					)
-					return err
-				}
-			} else if !utils.ResourcesHaveSameHash(currentSlice, slice) {
-				resourceVersion := currentSlice.GetResourceVersion()
-				slice.DeepCopyInto(currentSlice)
-				currentSlice.SetResourceVersion(resourceVersion)
+		case !hasAddresses:
+			logger.Info("Deleting endpoint slice as it should now be empty", "slice", nsName)
+			if err := client.Delete(ctx, currentSlice); err != nil {
+				logger.Error(err, "Could not delete additional seed endpoint slice",
+					"slice", nsName,
+				)
+				return err
+			}
+		case !utils.ResourcesHaveSameHash(currentSlice, slice):
+			resourceVersion := currentSlice.GetResourceVersion()
+			slice.DeepCopyInto(currentSlice)
+			currentSlice.SetResourceVersion(resourceVersion)
 
-				if err := client.Update(ctx, currentSlice); err != nil {
-					logger.Error(err, "Unable to update additional seed endpoint slice",
-						"slice", currentSlice)
-					return err
-				}
+			if err := client.Update(ctx, currentSlice); err != nil {
+				logger.Error(err, "Unable to update additional seed endpoint slice",
+					"slice", currentSlice)
+				return err
 			}
 		}
 	}

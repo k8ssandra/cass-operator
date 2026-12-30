@@ -174,22 +174,23 @@ func (rc *ReconciliationContext) callDecommission(pod *corev1.Pod) (string, erro
 	features, err := rc.NodeMgmtClient.FeatureSet(pod)
 	if err != nil {
 		return "", err
-	} else if features.Supports(httphelper.AsyncSSTableTasks) {
+	}
+
+	if features.Supports(httphelper.AsyncSSTableTasks) {
 		jobId, err := rc.NodeMgmtClient.CallDecommissionNode(pod, true)
 		if err != nil {
 			return "", err
 		}
 		rc.ReqLogger.V(1).Info(fmt.Sprintf("Decommission requested, returned jobId: %s", jobId))
 		return jobId, nil
-	} else {
-		// Fallback to older code
-		pod := pod
-		go func(pod *corev1.Pod) {
-			if err := rc.NodeMgmtClient.CallDecommissionNodeEndpoint(pod); err != nil {
-				rc.ReqLogger.V(1).Info(fmt.Sprintf("Error from decommission attempt. This is only an attempt and can fail. Error: %v", err))
-			}
-		}(pod)
 	}
+
+	// Fallback to older code
+	go func(pod *corev1.Pod) {
+		if err := rc.NodeMgmtClient.CallDecommissionNodeEndpoint(pod); err != nil {
+			rc.ReqLogger.V(1).Info(fmt.Sprintf("Error from decommission attempt. This is only an attempt and can fail. Error: %v", err))
+		}
+	}(pod)
 
 	return "", nil
 }

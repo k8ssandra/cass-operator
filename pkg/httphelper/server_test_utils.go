@@ -68,14 +68,15 @@ func FakeExecutorServerWithDetails(callDetails *CallDetails) (*httptest.Server, 
 			w.WriteHeader(http.StatusBadRequest)
 		}
 
-		if r.Method == http.MethodGet && r.RequestURI == "/api/v0/metadata/versions/features" {
+		switch {
+		case r.Method == http.MethodGet && r.RequestURI == "/api/v0/metadata/versions/features":
 			w.WriteHeader(http.StatusOK)
 			_, err = w.Write([]byte(featuresReply))
-		} else if r.Method == http.MethodGet && r.URL.Path == "/api/v0/ops/executor/job" {
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v0/ops/executor/job":
 			w.WriteHeader(http.StatusOK)
 			jobId := query.Get("job_id")
 			_, err = fmt.Fprintf(w, jobDetailsCompleted, jobId)
-		} else if r.Method == http.MethodPost &&
+		case r.Method == http.MethodPost &&
 			(r.URL.Path == "/api/v1/ops/keyspace/cleanup" ||
 				r.URL.Path == "/api/v1/ops/node/rebuild" ||
 				r.URL.Path == "/api/v1/ops/tables/sstables/upgrade" ||
@@ -84,12 +85,12 @@ func FakeExecutorServerWithDetails(callDetails *CallDetails) (*httptest.Server, 
 				r.URL.Path == "/api/v1/ops/tables/compact" ||
 				r.URL.Path == "/api/v1/ops/tables/scrub" ||
 				r.URL.Path == "/api/v1/ops/tables/flush" ||
-				r.URL.Path == "/api/v1/ops/tables/garbagecollect") {
+				r.URL.Path == "/api/v1/ops/tables/garbagecollect"):
 			w.WriteHeader(http.StatusOK)
 			// Write jobId
 			jobId++
 			_, err = w.Write([]byte(strconv.Itoa(jobId)))
-		} else {
+		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
 
@@ -108,19 +109,20 @@ func FakeExecutorServerWithDetailsFails(callDetails *CallDetails) (*httptest.Ser
 			w.WriteHeader(http.StatusBadRequest)
 		}
 
-		if r.Method == http.MethodGet && r.RequestURI == "/api/v0/metadata/versions/features" {
+		switch {
+		case r.Method == http.MethodGet && r.RequestURI == "/api/v0/metadata/versions/features":
 			w.WriteHeader(http.StatusOK)
 			_, err = w.Write([]byte(featuresReply))
-		} else if r.Method == http.MethodGet && r.URL.Path == "/api/v0/ops/executor/job" {
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v0/ops/executor/job":
 			w.WriteHeader(http.StatusOK)
 			jobId := query.Get("job_id")
 			_, err = fmt.Fprintf(w, jobDetailsFailed, jobId)
-		} else if r.Method == http.MethodPost && (r.URL.Path == "/api/v1/ops/keyspace/cleanup" || r.URL.Path == "/api/v1/ops/node/rebuild" || r.URL.Path == "/api/v1/ops/tables/sstables/upgrade" || r.URL.Path == "/api/v0/ops/node/move") {
+		case r.Method == http.MethodPost && (r.URL.Path == "/api/v1/ops/keyspace/cleanup" || r.URL.Path == "/api/v1/ops/node/rebuild" || r.URL.Path == "/api/v1/ops/tables/sstables/upgrade" || r.URL.Path == "/api/v0/ops/node/move"):
 			w.WriteHeader(http.StatusOK)
 			// Write jobId
 			jobId++
 			_, err = w.Write([]byte(strconv.Itoa(jobId)))
-		} else {
+		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
 		if err != nil {
@@ -135,12 +137,13 @@ func FakeServerWithSyncFeaturesEndpoint(callDetails *CallDetails) (*httptest.Ser
 		if err != nil {
 			w.WriteHeader(http.StatusBadRequest)
 		}
-		if r.Method == http.MethodGet && r.RequestURI == "/api/v0/metadata/versions/features" {
+		switch {
+		case r.Method == http.MethodGet && r.RequestURI == "/api/v0/metadata/versions/features":
 			w.WriteHeader(http.StatusOK)
 			_, err = w.Write([]byte(featuresReply))
-		} else if r.Method == http.MethodPost && r.URL.Path == "/api/v0/ops/node/encryption/internode/truststore/reload" {
+		case r.Method == http.MethodPost && r.URL.Path == "/api/v0/ops/node/encryption/internode/truststore/reload":
 			w.WriteHeader(http.StatusOK)
-		} else {
+		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
 		if err != nil {
@@ -154,7 +157,8 @@ func FakeServerWithoutFeaturesEndpoint(callDetails *CallDetails, maxFailCount in
 
 	return FakeMgmtApiServer(callDetails, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(100 * time.Millisecond) // Simulate some delay
-		if r.Method == http.MethodPost && (r.URL.Path == "/api/v0/ops/keyspace/cleanup" || r.URL.Path == "/api/v0/ops/tables/sstables/upgrade" || r.URL.Path == "/api/v0/ops/node/drain" || r.URL.Path == "/api/v0/ops/tables/flush" || r.URL.Path == "/api/v0/ops/tables/garbagecollect" || r.URL.Path == "/api/v0/ops/tables/compact") {
+		switch {
+		case r.Method == http.MethodPost && (r.URL.Path == "/api/v0/ops/keyspace/cleanup" || r.URL.Path == "/api/v0/ops/tables/sstables/upgrade" || r.URL.Path == "/api/v0/ops/node/drain" || r.URL.Path == "/api/v0/ops/tables/flush" || r.URL.Path == "/api/v0/ops/tables/garbagecollect" || r.URL.Path == "/api/v0/ops/tables/compact"):
 			if currentFailCount < maxFailCount {
 				currentFailCount++
 				w.WriteHeader(http.StatusInternalServerError)
@@ -162,9 +166,9 @@ func FakeServerWithoutFeaturesEndpoint(callDetails *CallDetails, maxFailCount in
 				currentFailCount = 0
 				w.WriteHeader(http.StatusOK)
 			}
-		} else if r.Method == http.MethodPost && r.URL.Path == "/api/v0/ops/node/encryption/internode/truststore/reload" {
+		case r.Method == http.MethodPost && r.URL.Path == "/api/v0/ops/node/encryption/internode/truststore/reload":
 			w.WriteHeader(http.StatusOK)
-		} else {
+		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
 	}))
@@ -181,10 +185,11 @@ func FakeExecutorServerWithRetry(callDetails *CallDetails, failCount int) (*http
 			w.WriteHeader(http.StatusBadRequest)
 		}
 
-		if r.Method == http.MethodGet && r.RequestURI == "/api/v0/metadata/versions/features" {
+		switch {
+		case r.Method == http.MethodGet && r.RequestURI == "/api/v0/metadata/versions/features":
 			w.WriteHeader(http.StatusOK)
 			_, err = w.Write([]byte(featuresReply))
-		} else if r.Method == http.MethodGet && r.URL.Path == "/api/v0/ops/executor/job" {
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v0/ops/executor/job":
 			w.WriteHeader(http.StatusOK)
 			jobId := query.Get("job_id")
 			if currentFailCount < failCount {
@@ -194,7 +199,7 @@ func FakeExecutorServerWithRetry(callDetails *CallDetails, failCount int) (*http
 				currentFailCount = 0
 				_, err = fmt.Fprintf(w, jobDetailsCompleted, jobId)
 			}
-		} else if r.Method == http.MethodPost &&
+		case r.Method == http.MethodPost &&
 			(r.URL.Path == "/api/v1/ops/keyspace/cleanup" ||
 				r.URL.Path == "/api/v1/ops/node/rebuild" ||
 				r.URL.Path == "/api/v1/ops/tables/sstables/upgrade" ||
@@ -202,12 +207,12 @@ func FakeExecutorServerWithRetry(callDetails *CallDetails, failCount int) (*http
 				r.URL.Path == "/api/v1/ops/tables/compact" ||
 				r.URL.Path == "/api/v1/ops/tables/scrub" ||
 				r.URL.Path == "/api/v1/ops/tables/flush" ||
-				r.URL.Path == "/api/v1/ops/tables/garbagecollect") {
+				r.URL.Path == "/api/v1/ops/tables/garbagecollect"):
 			w.WriteHeader(http.StatusOK)
 			// Write jobId
 			jobId++
 			_, err = w.Write([]byte(strconv.Itoa(jobId)))
-		} else {
+		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
 

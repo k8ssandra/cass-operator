@@ -65,7 +65,7 @@ type nodeMgmtRequest struct {
 
 func buildEndpoint(path string, queryParams ...string) string {
 	params := url.Values{}
-	for i := 0; i < len(queryParams)-1; i = i + 2 {
+	for i := 0; i < len(queryParams)-1; i += 2 {
 		params[queryParams[i]] = []string{queryParams[i+1]}
 	}
 
@@ -117,13 +117,13 @@ func (x *EndpointState) GetRpcAddress() string {
 			return ""
 		}
 		return ip
-	} else if x.NativeTransportAddress != "" {
+	}
+	if x.NativeTransportAddress != "" {
 		// DSE 6.8+
 		return x.NativeTransportAddress
-	} else {
-		// Cassandra 3.11
-		return x.RpcAddress
 	}
+	// Cassandra 3.11
+	return x.RpcAddress
 }
 
 func (x *EndpointState) EndpointAddress() string {
@@ -1088,11 +1088,14 @@ func NewStaticColumn(name string, dataType string) *ColumnDefinition {
 func (client *NodeMgmtClient) CreateTable(pod *corev1.Pod, table *TableDefinition) error {
 	if table == nil {
 		return fmt.Errorf("table definition cannot be nil")
-	} else if table.KeyspaceName == "" {
+	}
+	if table.KeyspaceName == "" {
 		return fmt.Errorf("keyspace name cannot be empty")
-	} else if table.TableName == "" {
+	}
+	if table.TableName == "" {
 		return fmt.Errorf("table name cannot be empty")
-	} else if len(table.Columns) == 0 {
+	}
+	if len(table.Columns) == 0 {
 		return fmt.Errorf("columns cannot be empty")
 	}
 	// The rest will be validated server-side

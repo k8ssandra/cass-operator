@@ -787,11 +787,11 @@ func (dc *CassandraDatacenter) GetNodePortNativePort() int {
 
 	if dc.Spec.Networking.NodePort.NativeSSL != 0 {
 		return dc.Spec.Networking.NodePort.NativeSSL
-	} else if dc.Spec.Networking.NodePort.Native != 0 {
-		return dc.Spec.Networking.NodePort.Native
-	} else {
-		return DefaultNativePort
 	}
+	if dc.Spec.Networking.NodePort.Native != 0 {
+		return dc.Spec.Networking.NodePort.Native
+	}
+	return DefaultNativePort
 }
 
 // GetNodePortInternodePort
@@ -806,11 +806,11 @@ func (dc *CassandraDatacenter) GetNodePortInternodePort() int {
 
 	if dc.Spec.Networking.NodePort.InternodeSSL != 0 {
 		return dc.Spec.Networking.NodePort.InternodeSSL
-	} else if dc.Spec.Networking.NodePort.Internode != 0 {
-		return dc.Spec.Networking.NodePort.Internode
-	} else {
-		return DefaultInternodePort
 	}
+	if dc.Spec.Networking.NodePort.Internode != 0 {
+		return dc.Spec.Networking.NodePort.Internode
+	}
+	return DefaultInternodePort
 }
 
 func namedPort(name string, port int) corev1.ContainerPort {

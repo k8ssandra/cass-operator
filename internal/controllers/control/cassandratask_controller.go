@@ -882,7 +882,7 @@ func (r *CassandraTaskReconciler) checkRackCompletion(
 					cassTask.Status.PodStatuses[pod.Name] = status
 					completed++
 				case "ERROR":
-					failed = failed + podFailedHandling(taskConfig, &status, details.Error)
+					failed += podFailedHandling(taskConfig, &status, details.Error)
 					cassTask.Status.PodStatuses[pod.Name] = status
 				default:
 					running++
@@ -892,7 +892,7 @@ func (r *CassandraTaskReconciler) checkRackCompletion(
 					running++
 				} else {
 					logger.V(1).Info("Pod or controller has crashed during sync task, need to retry or fail", "Pod", pod.Name)
-					failed = failed + podFailedHandling(taskConfig, &status, "Pod or controller crashed during sync task")
+					failed += podFailedHandling(taskConfig, &status, "Pod or controller crashed during sync task")
 					cassTask.Status.PodStatuses[pod.Name] = status
 				}
 			}
@@ -901,7 +901,7 @@ func (r *CassandraTaskReconciler) checkRackCompletion(
 		}
 	}
 
-	remaining = remaining - (completed + failed)
+	remaining -= completed + failed
 
 	if remaining == 0 && running != 0 {
 		err := fmt.Errorf("inconsistent state: more pod states than pods, running=%d, completed=%d, failed=%d, totalPods=%d", running, completed, failed, len(pods))

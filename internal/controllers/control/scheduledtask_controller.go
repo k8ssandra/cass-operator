@@ -107,11 +107,9 @@ func (r *ScheduledTaskReconciler) Reconcile(ctx context.Context, req ctrl.Reques
 				if activeTasks, err := r.activeTasks(ctx, scheduledtask, dc, job.Command); err != nil {
 					r.Log.V(1).Info("failed to get activeTasks", "error", err)
 					return ctrl.Result{}, err
-				} else {
-					if activeTasks > 0 {
-						r.Log.V(1).Info("Postponing backup schedule due to an unfinished existing job", "MedusaBackupSchedule", req.NamespacedName)
-						return ctrl.Result{RequeueAfter: 1 * time.Minute}, nil
-					}
+				} else if activeTasks > 0 {
+					r.Log.V(1).Info("Postponing backup schedule due to an unfinished existing job", "MedusaBackupSchedule", req.NamespacedName)
+					return ctrl.Result{RequeueAfter: 1 * time.Minute}, nil
 				}
 			}
 		}

@@ -357,19 +357,20 @@ func validatePrivateKey(data []byte) []error {
 		foundBlocks = true
 
 		if block.Type != "PRIVATE KEY" {
-			if block.Type == "RSA PRIVATE KEY" {
+			switch {
+			case block.Type == "RSA PRIVATE KEY":
 				validationErrors = append(
 					validationErrors,
 					fmt.Errorf("%s, but found PKCS#1 format using preamble '%s'", privateKeyExpect, block.Type))
-			} else if block.Type == "CERTIFICATE" {
+			case block.Type == "CERTIFICATE":
 				validationErrors = append(
 					validationErrors,
 					fmt.Errorf("%s, but found certificate using preamble '%s'", privateKeyExpect, block.Type))
-			} else if strings.Contains(block.Type, "ENCRYPTED") {
+			case strings.Contains(block.Type, "ENCRYPTED"):
 				validationErrors = append(
 					validationErrors,
 					fmt.Errorf("%s, but found certificate using preamble '%s'", privateKeyExpect, block.Type))
-			} else {
+			default:
 				validationErrors = append(
 					validationErrors,
 					fmt.Errorf("%s, but found preamble '%s'", privateKeyExpect, block.Type))
@@ -487,7 +488,7 @@ func pemToCertificateChain(certificate []byte) ([]*x509.Certificate, error) {
 }
 
 func validateCertificateChain(chain []*x509.Certificate) error {
-	for i := 0; i < len(chain)-1; i = i + 1 {
+	for i := 0; i < len(chain)-1; i++ {
 		certificateA := chain[i]
 		certificateB := chain[i+1]
 		err := certificateA.CheckSignatureFrom(certificateB)

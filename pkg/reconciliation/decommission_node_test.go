@@ -298,7 +298,7 @@ func TestRemoveResourcesWhenDone(t *testing.T) {
 }
 
 func TestCheckDecommissioningNodesWaitsForCachedCompletion(t *testing.T) {
-	rc, server, pod, sts := setupDecommissioningPodTest(t, func(w http.ResponseWriter, r *http.Request) {
+	rc, server, pod, sts := setupDecommissioningPodTest(t, func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(`{"entity":[{"IS_LOCAL":"true","HOST_ID":"target-host","STATUS":"LEFT"}]}`))
 	})
 	var logs []string
@@ -595,7 +595,7 @@ func TestDecommissionCleanupSkipsRetainedPod(t *testing.T) {
 
 func TestCheckDecommissioningNodesRejectsPodChangedDuringVerification(t *testing.T) {
 	var changePod func() error
-	rc, _, pod, sts := setupDecommissioningPodTest(t, func(w http.ResponseWriter, r *http.Request) {
+	rc, _, pod, sts := setupDecommissioningPodTest(t, func(w http.ResponseWriter, _ *http.Request) {
 		if err := changePod(); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -622,10 +622,10 @@ func TestCheckDecommissioningNodesRejectsPodChangedDuringVerification(t *testing
 func TestGetCassMetadataEndpointsSkipsDecommissioningPods(t *testing.T) {
 	for _, state := range []string{stateDecommissioning, stateDecommissioned} {
 		t.Run(state, func(t *testing.T) {
-			rc, targetServer, pod, _ := setupDecommissioningPodTest(t, func(w http.ResponseWriter, r *http.Request) {
+			rc, targetServer, pod, _ := setupDecommissioningPodTest(t, func(w http.ResponseWriter, _ *http.Request) {
 				http.Error(w, "decommissioning pod", http.StatusServiceUnavailable)
 			})
-			healthyServer := newFakeMgmtApiServer(t, func(w http.ResponseWriter, r *http.Request) {
+			healthyServer := newFakeMgmtApiServer(t, func(w http.ResponseWriter, _ *http.Request) {
 				_, _ = w.Write([]byte(`{"entity":[{"HOST_ID":"remaining-host","STATUS":"NORMAL"}]}`))
 			})
 			pod.Labels[api.CassNodeState] = state

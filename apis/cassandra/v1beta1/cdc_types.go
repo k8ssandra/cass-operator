@@ -1,8 +1,8 @@
 package v1beta1
 
-// DEPRECATED This functionality is deprecated.
 // CDCConfiguration holds CDC config for the CassandraDatacenter. Note that it cannot contain arrays, channels, maps etc. because of the way the
 // reflection logic works which marshalls it into a string for the purposes of passing on the command line.
+// DEPRECATED This functionality is deprecated.
 type CDCConfiguration struct {
 	// +kubebuilder:validation:MinLength=1
 	PulsarServiceUrl *string `json:"pulsarServiceUrl"`

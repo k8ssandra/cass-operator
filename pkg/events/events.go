@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	// Events
+	// UpdatingRack and the constants below are the reasons used in the events
 	UpdatingRack                      string = "UpdatingRack"
 	StoppingDatacenter                string = "StoppingDatacenter"
 	DeletingStuckPod                  string = "DeletingStuckPod"

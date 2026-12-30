@@ -33,7 +33,7 @@ type TaskDetails struct {
 	CassandraTaskSpec `json:",inline"`
 }
 
-// MedusaTaskStatus defines the observed state of MedusaTask
+// ScheduledTaskStatus defines the observed state of ScheduledTask
 type ScheduledTaskStatus struct {
 	// NextSchedule indicates when the next backup is going to be done
 	NextSchedule metav1.Time `json:"nextSchedule,omitempty"`
@@ -47,8 +47,8 @@ type TaskResult struct {
 	PodName string `json:"podName,omitempty"`
 }
 
-//+kubebuilder:object:root=true
-//+kubebuilder:subresource:status
+// +kubebuilder:object:root=true
+// +kubebuilder:subresource:status
 
 // ScheduledTask is the Schema for the scheduledtasks API
 type ScheduledTask struct {
@@ -59,7 +59,7 @@ type ScheduledTask struct {
 	Status ScheduledTaskStatus `json:"status,omitempty"`
 }
 
-//+kubebuilder:object:root=true
+// +kubebuilder:object:root=true
 
 // ScheduledTaskList contains a list of ScheduledTask
 type ScheduledTaskList struct {

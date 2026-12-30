@@ -202,7 +202,7 @@ func Test_validateCassandraUserSecretContent(t *testing.T) {
 			},
 		}
 
-		var secret *corev1.Secret = nil
+		var secret *corev1.Secret
 		if !test.secretNil {
 			secretNamespacedName := dc.GetSuperuserSecretNamespacedName()
 			secret = &corev1.Secret{

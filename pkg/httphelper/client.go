@@ -69,11 +69,11 @@ func buildEndpoint(path string, queryParams ...string) string {
 		params[queryParams[i]] = []string{queryParams[i+1]}
 	}
 
-	url := &url.URL{
+	endpoint := &url.URL{
 		Path:     path,
 		RawQuery: params.Encode(),
 	}
-	return url.String()
+	return endpoint.String()
 }
 
 type EndpointState struct {
@@ -109,28 +109,28 @@ func (e *EndpointState) HasStatus(status EndpointStateStatus) bool {
 	return strings.HasPrefix(e.Status, string(status)) || strings.HasPrefix(e.StatusWithPort, string(status))
 }
 
-func (x *EndpointState) GetRpcAddress() string {
-	if x.NativeAddressAndPort != "" {
+func (e *EndpointState) GetRpcAddress() string {
+	if e.NativeAddressAndPort != "" {
 		// Cassandra 4.0+
-		ip, _, err := net.SplitHostPort(x.NativeAddressAndPort)
+		ip, _, err := net.SplitHostPort(e.NativeAddressAndPort)
 		if err != nil {
 			return ""
 		}
 		return ip
 	}
-	if x.NativeTransportAddress != "" {
+	if e.NativeTransportAddress != "" {
 		// DSE 6.8+
-		return x.NativeTransportAddress
+		return e.NativeTransportAddress
 	}
 	// Cassandra 3.11
-	return x.RpcAddress
+	return e.RpcAddress
 }
 
-func (x *EndpointState) EndpointAddress() string {
-	if x.EndpointIP != "" {
-		return x.EndpointIP
+func (e *EndpointState) EndpointAddress() string {
+	if e.EndpointIP != "" {
+		return e.EndpointIP
 	}
-	return x.GetRpcAddress()
+	return e.GetRpcAddress()
 }
 
 type CassMetadataEndpoints struct {
@@ -276,17 +276,16 @@ func (client *NodeMgmtClient) CallMetadataEndpointsEndpoint(pod *corev1.Pod) (Ca
 		timeout:  60 * time.Second,
 	}
 
-	bytes, err := callNodeMgmtEndpoint(client, request, "")
+	body, err := callNodeMgmtEndpoint(client, request, "")
 	if err != nil {
 		return CassMetadataEndpoints{}, err
 	}
 
-	endpoints, err := parseMetadataEndpointsResponseBody(bytes)
+	endpoints, err := parseMetadataEndpointsResponseBody(body)
 	if err != nil {
 		return CassMetadataEndpoints{}, err
-	} else {
-		return *endpoints, nil
 	}
+	return *endpoints, nil
 }
 
 // CallSchemaVersionsEndpoint returns a map of all schema versions. Map keys are the schema
@@ -310,13 +309,13 @@ func (client *NodeMgmtClient) CallSchemaVersionsEndpoint(pod *corev1.Pod) (map[s
 		timeout:  60 * time.Second,
 	}
 
-	bytes, err := callNodeMgmtEndpoint(client, request, "")
+	body, err := callNodeMgmtEndpoint(client, request, "")
 	if err != nil {
 		return nil, err
 	}
 
 	result := make(map[string][]string)
-	if err = json.Unmarshal(bytes, &result); err != nil {
+	if err = json.Unmarshal(body, &result); err != nil {
 		return nil, err
 	}
 
@@ -769,7 +768,7 @@ func (client *NodeMgmtClient) CallCompactionEndpoint(pod *corev1.Pod, compactReq
 	return nil
 }
 
-// CallTSReloadEndpoint calls the sync version of TSReload
+// CallinodeTsReloadEndpoint calls the sync version of TSReload
 func (client *NodeMgmtClient) CallinodeTsReloadEndpoint(pod *corev1.Pod) error {
 	client.Log.Info(
 		"calling Management API TS REload endpoint - POST /api/v0/node/encryption/internode/truststore/reload",
@@ -1351,14 +1350,14 @@ func callNodeMgmtEndpoint(client *NodeMgmtClient, request nodeMgmtRequest, conte
 		port = request.port
 	}
 
-	url := fmt.Sprintf("%s://%s%s", client.Protocol, net.JoinHostPort(request.host, strconv.Itoa(port)), request.endpoint)
+	reqURL := fmt.Sprintf("%s://%s%s", client.Protocol, net.JoinHostPort(request.host, strconv.Itoa(port)), request.endpoint)
 
 	var reqBody io.Reader
 	if len(request.body) > 0 {
 		reqBody = bytes.NewBuffer(request.body)
 	}
 
-	req, err := http.NewRequest(request.method, url, reqBody)
+	req, err := http.NewRequest(request.method, reqURL, reqBody)
 	if err != nil {
 		return nil, err
 	}

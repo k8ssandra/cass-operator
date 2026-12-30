@@ -117,7 +117,7 @@ func checkThereAreAtLeastThreeSeedsPerDc(info DatacenterInfo) {
 
 	for _, node := range info.Nodes {
 		if node.Seed {
-			seedCount += 1
+			seedCount++
 		}
 	}
 

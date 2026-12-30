@@ -44,7 +44,7 @@ func SetupCassandraDatacenterWebhookWithManager(mgr ctrl.Manager) error {
 type CassandraDatacenterCustomDefaulter struct{}
 
 // Default implements webhook.CustomDefaulter so a webhook will be registered for the Kind CassandraDatacenter.
-func (d *CassandraDatacenterCustomDefaulter) Default(ctx context.Context, dc *api.CassandraDatacenter) error {
+func (d *CassandraDatacenterCustomDefaulter) Default(_ context.Context, _ *api.CassandraDatacenter) error {
 	return nil
 }
 
@@ -53,7 +53,7 @@ func (d *CassandraDatacenterCustomDefaulter) Default(ctx context.Context, dc *ap
 type CassandraDatacenterCustomValidator struct{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type CassandraDatacenter.
-func (v *CassandraDatacenterCustomValidator) ValidateCreate(ctx context.Context, dc *api.CassandraDatacenter) (admission.Warnings, error) {
+func (v *CassandraDatacenterCustomValidator) ValidateCreate(_ context.Context, dc *api.CassandraDatacenter) (admission.Warnings, error) {
 	log.Info("Validation for CassandraDatacenter upon creation", "name", dc.GetName())
 
 	if err := ValidateSingleDatacenter(dc); err != nil {
@@ -64,7 +64,7 @@ func (v *CassandraDatacenterCustomValidator) ValidateCreate(ctx context.Context,
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type CassandraDatacenter.
-func (v *CassandraDatacenterCustomValidator) ValidateUpdate(ctx context.Context, oldDc, dc *api.CassandraDatacenter) (admission.Warnings, error) {
+func (v *CassandraDatacenterCustomValidator) ValidateUpdate(_ context.Context, oldDc, dc *api.CassandraDatacenter) (admission.Warnings, error) {
 	log.Info("Validation for CassandraDatacenter upon update", "name", dc.GetName())
 
 	if metav1.HasAnnotation(dc.ObjectMeta, api.BypassWebhookValidationsAnnotation) &&
@@ -86,7 +86,7 @@ func (v *CassandraDatacenterCustomValidator) ValidateUpdate(ctx context.Context,
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type CassandraDatacenter.
-func (v *CassandraDatacenterCustomValidator) ValidateDelete(ctx context.Context, dc *api.CassandraDatacenter) (admission.Warnings, error) {
+func (v *CassandraDatacenterCustomValidator) ValidateDelete(_ context.Context, _ *api.CassandraDatacenter) (admission.Warnings, error) {
 	return nil, nil
 }
 

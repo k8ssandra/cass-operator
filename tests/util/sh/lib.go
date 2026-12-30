@@ -29,7 +29,7 @@ func RunWithEnv(env map[string]string, cmd string, args ...string) error {
 	return err
 }
 
-// Run command.
+// RunPanic runs the command.
 //
 // If mage is run with -v flag, stdout will be used
 // to print output, if not, output will be hidden.
@@ -42,7 +42,7 @@ func RunPanic(cmd string, args ...string) {
 	}
 }
 
-// Run command and print any output to stdout/stderr
+// RunV runs the command and prints any output to stdout/stderr
 func RunV(cmd string, args ...string) error {
 	return RunVWithEnv(nil, cmd, args...)
 }
@@ -52,7 +52,7 @@ func RunVWithEnv(env map[string]string, cmd string, args ...string) error {
 	return err
 }
 
-// Run command and print any output to stdout/stderr
+// RunVPanic runs the command and prints any output to stdout/stderr
 // Will automatically panic on error
 func RunVPanic(cmd string, args ...string) {
 	RunVPanicWithEnv(nil, cmd, args...)
@@ -65,8 +65,8 @@ func RunVPanicWithEnv(env map[string]string, cmd string, args ...string) {
 	}
 }
 
-// Run command and print any output to stdout/stderr
-// Also return stdout/stderr as strings
+// RunVCapture runs the command and prints any output to stdout/stderr
+// Also returns stdout/stderr as strings
 func RunVCapture(cmd string, args ...string) (string, string, error) {
 	captureOut := new(bytes.Buffer)
 	captureErr := new(bytes.Buffer)
@@ -79,7 +79,7 @@ func RunVCapture(cmd string, args ...string) (string, string, error) {
 	return captureOut.String(), captureErr.String(), err
 }
 
-// Returns output from stdout.
+// Output returns output from stdout.
 // stderr gets used as normal here
 func Output(cmd string, args ...string) (string, error) {
 	return OutputWithEnv(nil, cmd, args...)
@@ -91,7 +91,7 @@ func OutputWithEnv(env map[string]string, cmd string, args ...string) (string, e
 	return strings.TrimSuffix(buf.String(), "\n"), err
 }
 
-// Returns output from stdout, and panics on error
+// OutputPanic returns output from stdout, and panics on error
 // stderr gets used as normal here
 func OutputPanic(cmd string, args ...string) string {
 	out, err := Output(cmd, args...)
@@ -119,7 +119,7 @@ func RunWithInput(cmd string, in string, args ...string) error {
 }
 
 func RunWithEnvWithInput(env map[string]string, cmd string, in string, args ...string) error {
-	c := cmdWithStdIn(nil, cmd, in, args...)
+	c := cmdWithStdIn(env, cmd, in, args...)
 	var output io.Writer
 	c.Stderr = os.Stderr
 	c.Stdout = output
@@ -155,7 +155,7 @@ func OutputWithEnvWithInput(env map[string]string, cmd string, in string, args .
 	return string(out), err
 }
 
-// Copied from mage
+// Exec is copied from mage
 func Exec(env map[string]string, stdout, stderr io.Writer, cmd string, args ...string) (bool, error) {
 	expand := func(s string) string {
 		s2, ok := env[s]

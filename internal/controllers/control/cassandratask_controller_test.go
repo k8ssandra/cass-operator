@@ -705,7 +705,7 @@ var _ = Describe("CassandraTask controller tests", func() {
 			})
 			It("Replaces a node when the target pod management API is unavailable", func() {
 				By("Creating a management API server that fails all requests")
-				failingMgmtAPI := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				failingMgmtAPI := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 					w.WriteHeader(http.StatusInternalServerError)
 				}))
 				defer failingMgmtAPI.Close()

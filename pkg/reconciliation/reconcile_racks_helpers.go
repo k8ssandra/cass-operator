@@ -20,7 +20,7 @@ func mapContains(base map[string]string, submap map[string]string) bool {
 	return true
 }
 
-// Takes a list of *Pod and filters down to only the pods that
+// FilterPodListByLabels takes a list of *Pod and filters down to only the pods that
 // match every label/val in the provided label map.
 func FilterPodListByLabels(pods []*corev1.Pod, labelMap map[string]string) []*corev1.Pod {
 	filtered := []*corev1.Pod{}

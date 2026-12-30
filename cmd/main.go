@@ -438,7 +438,7 @@ func stripHeavyMetadata() toolscache.TransformFunc {
 }
 
 func setupCacheIndexers(ctx context.Context, mgr ctrl.Manager) error {
-	if err := mgr.GetCache().IndexField(ctx, &corev1.Pod{}, "spec.volumes.persistentVolumeClaim.claimName", func(obj client.Object) []string {
+	return mgr.GetCache().IndexField(ctx, &corev1.Pod{}, "spec.volumes.persistentVolumeClaim.claimName", func(obj client.Object) []string {
 		pod, ok := obj.(*corev1.Pod)
 		if !ok {
 			return nil
@@ -451,11 +451,7 @@ func setupCacheIndexers(ctx context.Context, mgr ctrl.Manager) error {
 			}
 		}
 		return pvcNames
-	}); err != nil {
-		return err
-	}
-
-	return nil
+	})
 }
 
 func setupImageRegistry(ctx context.Context, cfg *rest.Config) (images.ImageRegistry, error) {

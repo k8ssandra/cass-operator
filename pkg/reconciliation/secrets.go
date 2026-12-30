@@ -52,7 +52,7 @@ func generateUtf8Password() (string, error) {
 }
 
 func buildDefaultSuperuserSecret(dc *api.CassandraDatacenter) (*corev1.Secret, error) {
-	var secret *corev1.Secret = nil
+	var secret *corev1.Secret
 
 	if dc.ShouldGenerateSuperuserSecret() {
 		secretNamespacedName := dc.GetSuperuserSecretNamespacedName()
@@ -148,15 +148,15 @@ func (rc *ReconciliationContext) createInternodeCACredential() (*corev1.Secret, 
 
 	oplabels.AddOperatorMetadata(&secret.ObjectMeta, rc.Datacenter)
 
-	if keypem, certpem, err := utils.GetNewCAandKey(fmt.Sprintf("%s-ca-keystore", rc.Datacenter.Name), rc.Datacenter.Namespace); err == nil {
-		secret.Data = map[string][]byte{
-			"key":  []byte(keypem),
-			"cert": []byte(certpem),
-		}
-		return secret, nil
-	} else {
+	keypem, certpem, err := utils.GetNewCAandKey(fmt.Sprintf("%s-ca-keystore", rc.Datacenter.Name), rc.Datacenter.Namespace)
+	if err != nil {
 		return nil, err
 	}
+	secret.Data = map[string][]byte{
+		"key":  []byte(keypem),
+		"cert": []byte(certpem),
+	}
+	return secret, nil
 }
 
 func (rc *ReconciliationContext) createCABootstrappingSecret(jksBlob []byte) error {
@@ -264,20 +264,18 @@ func (rc *ReconciliationContext) validateSuperuserSecret() []error {
 	dc := rc.Datacenter
 	secret, err := rc.retrieveSuperuserSecret()
 	if err != nil {
-		if errors.IsNotFound(err) {
-			if rc.allowMissingExternalSuperuserSecret() {
-				return nil
-			}
-			if dc.ShouldGenerateSuperuserSecret() {
-				return []error{}
-			} else {
-				return []error{
-					fmt.Errorf("could not load superuser secret for CassandraCluster: %s",
-						dc.GetSuperuserSecretNamespacedName().String()),
-				}
-			}
-		} else {
+		if !errors.IsNotFound(err) {
 			return []error{fmt.Errorf("validation of superuser secret failed due to an error: %w", err)}
+		}
+		if rc.allowMissingExternalSuperuserSecret() {
+			return nil
+		}
+		if dc.ShouldGenerateSuperuserSecret() {
+			return []error{}
+		}
+		return []error{
+			fmt.Errorf("could not load superuser secret for CassandraCluster: %s",
+				dc.GetSuperuserSecretNamespacedName().String()),
 		}
 	}
 	return validateCassandraUserSecretContent(secret)

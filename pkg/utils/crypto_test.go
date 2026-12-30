@@ -14,39 +14,39 @@ import (
 )
 
 func Test_newCA(t *testing.T) {
-	var verify_key *rsa.PrivateKey
-	pem_key, cert, err := GetNewCAandKey("cassandradatacenter-webhook-service", "somenamespace")
+	var verifyKey *rsa.PrivateKey
+	pemKey, cert, err := GetNewCAandKey("cassandradatacenter-webhook-service", "somenamespace")
 	if err != nil {
 		t.Errorf("Error: %v", err)
 	}
 	certpool := x509.NewCertPool()
-	key, _ := pem.Decode([]byte(pem_key))
+	key, _ := pem.Decode([]byte(pemKey))
 	if block, _ := pem.Decode([]byte(cert)); block != nil {
 		var cert *x509.Certificate
 		if cert, err = x509.ParseCertificate(block.Bytes); err == nil {
 			certpool.AddCert(cert)
-			verify_opts := x509.VerifyOptions{
+			verifyOpts := x509.VerifyOptions{
 				DNSName: "cassandradatacenter-webhook-service.somenamespace.svc",
 				Roots:   certpool,
 			}
-			if _, err = cert.Verify(verify_opts); err != nil {
+			if _, err = cert.Verify(verifyOpts); err != nil {
 				t.Errorf("Error: %e", err)
 			}
-			var untyped_verify_key any
-			untyped_verify_key, err = x509.ParsePKCS8PrivateKey(key.Bytes)
+			var untypedVerifyKey any
+			untypedVerifyKey, err = x509.ParsePKCS8PrivateKey(key.Bytes)
 			if err != nil {
 				t.Errorf("Parsing key failed: %e", err)
 			}
 			var ok bool
-			if verify_key, ok = untyped_verify_key.(*rsa.PrivateKey); !ok {
+			if verifyKey, ok = untypedVerifyKey.(*rsa.PrivateKey); !ok {
 				t.Errorf("Error: couldn't typecast key")
 			}
-			if verify_cert_key, ok := cert.PublicKey.(*rsa.PublicKey); !ok {
+			if verifyCertKey, ok := cert.PublicKey.(*rsa.PublicKey); !ok {
 				t.Errorf("Error: couldn't typecast cert key")
 			} else {
-				verify_key_public, _ := verify_key.Public().(*rsa.PublicKey)
-				if fmt.Sprintf("%+v", verify_key_public) != fmt.Sprintf("%+v", verify_cert_key) {
-					t.Errorf("Error: cert key public part mismatch: %+v %+v", verify_key_public, *verify_cert_key)
+				verifyKeyPublic, _ := verifyKey.Public().(*rsa.PublicKey)
+				if fmt.Sprintf("%+v", verifyKeyPublic) != fmt.Sprintf("%+v", verifyCertKey) {
+					t.Errorf("Error: cert key public part mismatch: %+v %+v", verifyKeyPublic, *verifyCertKey)
 				}
 			}
 		}
@@ -54,7 +54,7 @@ func Test_newCA(t *testing.T) {
 }
 
 func Test_GetJKS(t *testing.T) {
-	pem_key, cert, err := GetNewCAandKey("someclusterca", "somenamespace")
+	pemKey, cert, err := GetNewCAandKey("someclusterca", "somenamespace")
 	if err != nil {
 		t.Errorf("Got an error:: %e", err)
 	}
@@ -65,7 +65,7 @@ func Test_GetJKS(t *testing.T) {
 		Namespace:  "somedcnamespace",
 		Data: map[string][]byte{
 			"cert": []byte(cert),
-			"key":  []byte(pem_key),
+			"key":  []byte(pemKey),
 		},
 	}, "somepodname", "somedcname")
 	if err != nil {

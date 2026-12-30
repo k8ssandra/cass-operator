@@ -255,9 +255,9 @@ func TestReconcileRacks_ReconcilePods(t *testing.T) {
 	rc.desiredRackInformation = rackInfo
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
-	result, err := rc.ReconcileAllRacks()
+	recResult, err := rc.ReconcileAllRacks()
 	require.NoErrorf(t, err, "Should not have returned an error")
-	assert.NotNil(t, result, "Result should not be nil")
+	assert.NotNil(t, recResult, "Result should not be nil")
 }
 
 func TestCheckRackPodTemplate_SetControllerRefOnStatefulSet(t *testing.T) {
@@ -272,8 +272,8 @@ func TestCheckRackPodTemplate_SetControllerRefOnStatefulSet(t *testing.T) {
 		t.Fatalf("failed to calculate rack information: %s", err)
 	}
 
-	result := rc.CheckRackCreation()
-	assert.False(t, result.Completed(), "CheckRackCreation did not complete as expected")
+	recResult := rc.CheckRackCreation()
+	assert.False(t, recResult.Completed(), "CheckRackCreation did not complete as expected")
 
 	if err := rc.Client.Update(rc.Ctx, rc.Datacenter); err != nil {
 		t.Fatalf("failed to add rack to cassandradatacenter: %s", err)
@@ -281,7 +281,7 @@ func TestCheckRackPodTemplate_SetControllerRefOnStatefulSet(t *testing.T) {
 
 	var actualOwner, actualObject metav1.Object
 	invocations := 0
-	setControllerReference = func(owner, object metav1.Object, scheme *runtime.Scheme, opts ...controllerutil.OwnerReferenceOption) error {
+	setControllerReference = func(owner, object metav1.Object, _ *runtime.Scheme, _ ...controllerutil.OwnerReferenceOption) error {
 		actualOwner = owner
 		actualObject = object
 		invocations++
@@ -306,8 +306,8 @@ func TestCheckRackPodTemplate_SetControllerRefOnStatefulSet(t *testing.T) {
 	rc.statefulSets[0].Status.UpdateRevision = "1"
 	rc.statefulSets[0].Status.ObservedGeneration = 1
 
-	result = rc.CheckRackPodTemplate()
-	assert.True(t, result.Completed())
+	recResult = rc.CheckRackPodTemplate()
+	assert.True(t, recResult.Completed())
 
 	assert.Equal(t, 1, invocations)
 	assert.Equal(t, rc.Datacenter, actualOwner)
@@ -326,8 +326,8 @@ func TestCheckRackPodTemplate_CanaryUpgrade(t *testing.T) {
 		t.Fatalf("failed to calculate rack information: %s", err)
 	}
 
-	result := rc.CheckRackCreation()
-	assert.False(t, result.Completed(), "CheckRackCreation did not complete as expected")
+	recResult := rc.CheckRackCreation()
+	assert.False(t, recResult.Completed(), "CheckRackCreation did not complete as expected")
 
 	if err := rc.Client.Update(rc.Ctx, rc.Datacenter); err != nil {
 		t.Fatalf("failed to add rack to cassandradatacenter: %s", err)
@@ -340,8 +340,8 @@ func TestCheckRackPodTemplate_CanaryUpgrade(t *testing.T) {
 	rc.statefulSets[0].Status.UpdatedReplicas = 2
 	rc.statefulSets[0].Status.ObservedGeneration = 1
 
-	result = rc.CheckRackPodTemplate()
-	_, err := result.Output()
+	recResult = rc.CheckRackPodTemplate()
+	_, err := recResult.Output()
 
 	rc.statefulSets[0].Generation = 1
 	rc.statefulSets[0].Status.Replicas = 2
@@ -351,7 +351,7 @@ func TestCheckRackPodTemplate_CanaryUpgrade(t *testing.T) {
 	rc.statefulSets[0].Status.UpdatedReplicas = 2
 	rc.statefulSets[0].Status.ObservedGeneration = 1
 
-	assert.True(t, result.Completed())
+	assert.True(t, recResult.Completed())
 	require.NoError(t, err)
 
 	rc.Datacenter.Spec.CanaryUpgrade = true
@@ -359,10 +359,10 @@ func TestCheckRackPodTemplate_CanaryUpgrade(t *testing.T) {
 	rc.Datacenter.Spec.ServerVersion = "6.8.44"
 	partition := rc.Datacenter.Spec.CanaryUpgradeCount
 
-	result = rc.CheckRackPodTemplate()
-	_, err = result.Output()
+	recResult = rc.CheckRackPodTemplate()
+	_, err = recResult.Output()
 
-	assert.True(t, result.Completed())
+	assert.True(t, recResult.Completed())
 	require.NoError(t, err)
 
 	assert.Equal(t, api.ProgressUpdating, rc.Datacenter.Status.CassandraOperatorProgress)
@@ -386,8 +386,8 @@ func TestCheckRackPodTemplate_CanaryUpgrade(t *testing.T) {
 
 	rc.Datacenter.Spec.CanaryUpgrade = false
 
-	result = rc.CheckRackPodTemplate()
-	assert.True(t, result.Completed())
+	recResult = rc.CheckRackPodTemplate()
+	assert.True(t, recResult.Completed())
 	assert.NotEqual(t, expectedStrategy, rc.statefulSets[0].Spec.UpdateStrategy)
 }
 
@@ -728,10 +728,10 @@ func TestReconcileRacks(t *testing.T) {
 	rc.desiredRackInformation = rackInfo
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
-	result, err := rc.ReconcileAllRacks()
+	recResult, err := rc.ReconcileAllRacks()
 
 	require.NoErrorf(t, err, "Should not have returned an error")
-	assert.NotNil(t, result, "Result should not be nil")
+	assert.NotNil(t, recResult, "Result should not be nil")
 }
 
 func TestReconcileRacks_GetStatefulsetError(t *testing.T) {
@@ -764,13 +764,13 @@ func TestReconcileRacks_GetStatefulsetError(t *testing.T) {
 
 	rc.desiredRackInformation = rackInfo
 
-	result, err := rc.ReconcileAllRacks()
+	recResult, err := rc.ReconcileAllRacks()
 
 	require.Errorf(t, err, "Should have returned an error")
 
 	t.Skip("FIXME - Skipping assertion")
 
-	assert.Positive(t, result.RequeueAfter, "Should requeue request")
+	assert.Positive(t, recResult.RequeueAfter, "Should requeue request")
 }
 
 func TestReconcileRacks_WaitingForReplicas(t *testing.T) {
@@ -810,9 +810,9 @@ func TestReconcileRacks_WaitingForReplicas(t *testing.T) {
 	rc.desiredRackInformation = rackInfo
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
-	result, err := rc.ReconcileAllRacks()
+	recResult, err := rc.ReconcileAllRacks()
 	require.NoErrorf(t, err, "Should not have returned an error")
-	assert.Positive(t, result.RequeueAfter, "Should requeue request")
+	assert.Positive(t, recResult.RequeueAfter, "Should requeue request")
 }
 
 func TestReconcileRacks_NeedMoreReplicas(t *testing.T) {
@@ -847,9 +847,9 @@ func TestReconcileRacks_NeedMoreReplicas(t *testing.T) {
 	rc.desiredRackInformation = rackInfo
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
-	result, err := rc.ReconcileAllRacks()
+	recResult, err := rc.ReconcileAllRacks()
 	require.NoErrorf(t, err, "Should not have returned an error")
-	assert.Positive(t, result.RequeueAfter, "Should requeue request")
+	assert.Positive(t, recResult.RequeueAfter, "Should requeue request")
 }
 
 func TestReconcileRacks_DoesntScaleDown(t *testing.T) {
@@ -889,9 +889,9 @@ func TestReconcileRacks_DoesntScaleDown(t *testing.T) {
 	rc.desiredRackInformation = rackInfo
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
-	result, err := rc.ReconcileAllRacks()
+	recResult, err := rc.ReconcileAllRacks()
 	require.NoErrorf(t, err, "Should not have returned an error")
-	assert.Positive(t, result.RequeueAfter, "Should requeue request")
+	assert.Positive(t, recResult.RequeueAfter, "Should requeue request")
 }
 
 func TestReconcileRacks_NeedToPark(t *testing.T) {
@@ -927,9 +927,9 @@ func TestReconcileRacks_NeedToPark(t *testing.T) {
 	rc.desiredRackInformation = rackInfo
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
-	result, err := rc.ReconcileAllRacks()
+	recResult, err := rc.ReconcileAllRacks()
 	require.NoErrorf(t, err, "Apply() should not have returned an error")
-	assert.LessOrEqual(t, result.RequeueAfter, time.Duration(0), "Should not requeue request")
+	assert.LessOrEqual(t, recResult.RequeueAfter, time.Duration(0), "Should not requeue request")
 
 	currentStatefulSet := &appsv1.StatefulSet{}
 	nsName := types.NamespacedName{Name: preExistingStatefulSet.Name, Namespace: preExistingStatefulSet.Namespace}
@@ -977,9 +977,9 @@ func TestReconcileRacks_AlreadyReconciled(t *testing.T) {
 	rc.desiredRackInformation = rackInfo
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
-	result, err := rc.ReconcileAllRacks()
+	recResult, err := rc.ReconcileAllRacks()
 	require.NoErrorf(t, err, "Should not have returned an error")
-	assert.Equal(t, reconcile.Result{}, result, "Should not requeue request")
+	assert.Equal(t, reconcile.Result{}, recResult, "Should not requeue request")
 }
 
 func TestReconcileStatefulSet_ImmutableSpec(t *testing.T) {
@@ -1059,9 +1059,9 @@ func TestReconcileRacks_FirstRackAlreadyReconciled(t *testing.T) {
 	rc.desiredRackInformation = rackInfo
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
-	result, err := rc.ReconcileAllRacks()
+	recResult, err := rc.ReconcileAllRacks()
 	require.NoErrorf(t, err, "Should not have returned an error")
-	assert.Positive(t, result.RequeueAfter, "Should requeue request")
+	assert.Positive(t, recResult.RequeueAfter, "Should requeue request")
 
 	currentStatefulSet := &appsv1.StatefulSet{}
 	nsName := types.NamespacedName{Name: secondDesiredStatefulSet.Name, Namespace: secondDesiredStatefulSet.Namespace}
@@ -1165,9 +1165,9 @@ func TestReconcileRacks_UpdateConfig(t *testing.T) {
 	rc.desiredRackInformation = rackInfo
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
-	result, err := rc.ReconcileAllRacks()
+	recResult, err := rc.ReconcileAllRacks()
 	require.NoErrorf(t, err, "Should not have returned an error")
-	assert.Equal(t, reconcile.Result{}, result, "Should not requeue request")
+	assert.Equal(t, reconcile.Result{}, recResult, "Should not requeue request")
 
 	currentStatefulSet := &appsv1.StatefulSet{}
 	nsName := types.NamespacedName{Name: desiredStatefulSet.Name, Namespace: desiredStatefulSet.Namespace}
@@ -1181,16 +1181,16 @@ func TestReconcileRacks_UpdateConfig(t *testing.T) {
 
 	// Update the config and rerun the reconcile
 
-	configJson := []byte("{\"cassandra-yaml\":{\"authenticator\":\"AllowAllAuthenticator\"}}")
+	configJSON := []byte("{\"cassandra-yaml\":{\"authenticator\":\"AllowAllAuthenticator\"}}")
 
-	rc.Datacenter.Spec.Config = configJson
+	rc.Datacenter.Spec.Config = configJSON
 
 	rc.desiredRackInformation = rackInfo
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
-	result, err = rc.ReconcileAllRacks()
+	recResult, err = rc.ReconcileAllRacks()
 	require.NoErrorf(t, err, "Should not have returned an error")
-	assert.Positive(t, result.RequeueAfter, "Should requeue request")
+	assert.Positive(t, recResult.RequeueAfter, "Should requeue request")
 
 	currentStatefulSet = &appsv1.StatefulSet{}
 	nsName = types.NamespacedName{Name: desiredStatefulSet.Name, Namespace: desiredStatefulSet.Namespace}
@@ -1418,7 +1418,7 @@ func Test_shouldUpdateLabelsForRackResource(t *testing.T) {
 		resourceLabels map[string]string
 	}
 
-	type result struct {
+	type recResult struct {
 		changed bool
 		labels  map[string]string
 	}
@@ -1427,7 +1427,7 @@ func Test_shouldUpdateLabelsForRackResource(t *testing.T) {
 	tests := []struct {
 		name string
 		args args
-		want result
+		want recResult
 	}{
 		{
 			name: "Cluster name different",
@@ -1438,7 +1438,7 @@ func Test_shouldUpdateLabelsForRackResource(t *testing.T) {
 					api.RackLabel:       rackName,
 				},
 			},
-			want: result{
+			want: recResult{
 				changed: true,
 				labels:  goodRackLabels,
 			},
@@ -1452,7 +1452,7 @@ func Test_shouldUpdateLabelsForRackResource(t *testing.T) {
 					api.RackLabel:       "some-other-rack",
 				},
 			},
-			want: result{
+			want: recResult{
 				changed: true,
 				labels:  goodRackLabels,
 			},
@@ -1467,7 +1467,7 @@ func Test_shouldUpdateLabelsForRackResource(t *testing.T) {
 					"foo":               "bar",
 				},
 			},
-			want: result{
+			want: recResult{
 				changed: true,
 				labels: utils.MergeMap(
 					map[string]string{},
@@ -1480,7 +1480,7 @@ func Test_shouldUpdateLabelsForRackResource(t *testing.T) {
 			args: args{
 				resourceLabels: map[string]string{},
 			},
-			want: result{
+			want: recResult{
 				changed: true,
 				labels:  goodRackLabels,
 			},
@@ -1499,7 +1499,7 @@ func Test_shouldUpdateLabelsForRackResource(t *testing.T) {
 					oplabels.VersionLabel:   "4.0.1",
 				},
 			},
-			want: result{
+			want: recResult{
 				changed: false,
 			},
 		},
@@ -1518,7 +1518,7 @@ func Test_shouldUpdateLabelsForRackResource(t *testing.T) {
 					"foo":                   "bar",
 				},
 			},
-			want: result{
+			want: recResult{
 				changed: false,
 			},
 		},
@@ -1577,7 +1577,7 @@ func Test_shouldUpdateLabelsForRackSubResource(t *testing.T) {
 		resourceLabels map[string]string
 	}
 
-	type result struct {
+	type recResult struct {
 		changed bool
 		labels  map[string]string
 	}
@@ -1586,7 +1586,7 @@ func Test_shouldUpdateLabelsForRackSubResource(t *testing.T) {
 	tests := []struct {
 		name string
 		args args
-		want result
+		want recResult
 	}{
 		{
 			name: "Cluster name different",
@@ -1597,7 +1597,7 @@ func Test_shouldUpdateLabelsForRackSubResource(t *testing.T) {
 					api.RackLabel:       rackName,
 				},
 			},
-			want: result{
+			want: recResult{
 				changed: true,
 				labels:  goodRackLabels,
 			},
@@ -1611,7 +1611,7 @@ func Test_shouldUpdateLabelsForRackSubResource(t *testing.T) {
 					api.RackLabel:       "some-other-rack",
 				},
 			},
-			want: result{
+			want: recResult{
 				changed: true,
 				labels:  goodRackLabels,
 			},
@@ -1626,7 +1626,7 @@ func Test_shouldUpdateLabelsForRackSubResource(t *testing.T) {
 					"foo":               "bar",
 				},
 			},
-			want: result{
+			want: recResult{
 				changed: true,
 				labels: utils.MergeMap(
 					map[string]string{},
@@ -1639,7 +1639,7 @@ func Test_shouldUpdateLabelsForRackSubResource(t *testing.T) {
 			args: args{
 				resourceLabels: map[string]string{},
 			},
-			want: result{
+			want: recResult{
 				changed: true,
 				labels:  goodRackLabels,
 			},
@@ -1658,7 +1658,7 @@ func Test_shouldUpdateLabelsForRackSubResource(t *testing.T) {
 					oplabels.VersionLabel:   "4.0.1",
 				},
 			},
-			want: result{
+			want: recResult{
 				changed: false,
 			},
 		},
@@ -1677,7 +1677,7 @@ func Test_shouldUpdateLabelsForRackSubResource(t *testing.T) {
 					"foo":                   "bar",
 				},
 			},
-			want: result{
+			want: recResult{
 				changed: false,
 			},
 		},
@@ -1774,7 +1774,7 @@ func Test_callPodEndpoint_BadStatus(t *testing.T) {
 }
 
 func Test_callPodEndpoint_RequestFail(t *testing.T) {
-	server := newFakeMgmtApiServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := newFakeMgmtApiServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	}))
 
@@ -2629,7 +2629,7 @@ func TestRackStartsWaitForLaggingRack(t *testing.T) {
 					objects = append(objects, pod)
 				}
 			}
-			server := newFakeMgmtApiServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			server := newFakeMgmtApiServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 				w.WriteHeader(http.StatusOK)
 			}))
 			for _, pod := range rc.dcPods {
@@ -3203,34 +3203,34 @@ func TestStartOneNodePerRackFailed(t *testing.T) {
 }
 
 func TestFindHostIdForIpFromEndpointsData(t *testing.T) {
-	type result struct {
+	type recResult struct {
 		ready  bool
 		hostId string
 	}
 
 	tests := []struct {
 		search string
-		result result
+		result recResult
 	}{
 		{
 			search: "127.0.0.1",
-			result: result{true, "1"},
+			result: recResult{true, "1"},
 		},
 		{
 			search: "0:0:0:0:0:0:0:1",
-			result: result{true, "2"},
+			result: recResult{true, "2"},
 		},
 		{
 			search: "2001:0DB8::8:800:200C:417A",
-			result: result{true, "3"},
+			result: recResult{true, "3"},
 		},
 		{
 			search: "192.168.1.0",
-			result: result{false, ""},
+			result: recResult{false, ""},
 		},
 		{
 			search: "127.0.0.2",
-			result: result{false, "4"},
+			result: recResult{false, "4"},
 		},
 	}
 
@@ -3885,12 +3885,12 @@ func TestUpdateCassandraNodeStatus_HostIDExtraction(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			pod := testPod.DeepCopy()
-			featuresJson := []byte(`{
+			featuresJSON := []byte(`{
 				"cassandra_version": "4.0.0",
 				"features": ["async_flush_task"]
 			}`)
 			if !tc.supportAsyncFlush {
-				featuresJson = []byte(`{
+				featuresJSON = []byte(`{
 					"cassandra_version": "4.0.0",
 					"features": []
 				}`)
@@ -3900,22 +3900,22 @@ func TestUpdateCassandraNodeStatus_HostIDExtraction(t *testing.T) {
 			defer cleanupMockScr()
 
 			rc.Datacenter.Status.NodeStatuses = map[string]api.CassandraNodeStatus{}
-			var endpointsJson []byte
+			var endpointsJSON []byte
 
 			server := newFakeMgmtApiServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				switch r.URL.RequestURI() {
 				case "/api/v0/metadata/versions/features":
 					w.WriteHeader(http.StatusOK)
-					_, _ = w.Write(featuresJson)
+					_, _ = w.Write(featuresJSON)
 				case "/api/v0/metadata/endpoints":
 					w.WriteHeader(http.StatusOK)
-					_, _ = w.Write(endpointsJson)
+					_, _ = w.Write(endpointsJSON)
 				default:
 					http.NotFound(w, r)
 				}
 			}))
 			server.attachToPod(t, pod)
-			endpointsJson = []byte(`{
+			endpointsJSON = []byte(`{
 				"entity": [
 					{
 						"ENDPOINT_IP": "255.244.0.1",
@@ -3928,7 +3928,7 @@ func TestUpdateCassandraNodeStatus_HostIDExtraction(t *testing.T) {
 				]
 			}`)
 			if !tc.supportAsyncFlush {
-				endpointsJson = fmt.Appendf(nil, `{
+				endpointsJSON = fmt.Appendf(nil, `{
 					"entity": [
 						{
 							"ENDPOINT_IP": %q,

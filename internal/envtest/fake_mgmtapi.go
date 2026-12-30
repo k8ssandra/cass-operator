@@ -18,7 +18,7 @@ import (
 )
 
 var (
-	nodeCounter int = 0
+	nodeCounter int
 	epMutex     sync.Mutex
 	epData      httphelper.CassMetadataEndpoints
 )

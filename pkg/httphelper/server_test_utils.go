@@ -51,11 +51,11 @@ func NewCallDetails() *CallDetails {
 	}
 }
 
-func (c *CallDetails) incr(url string) {
-	if currentCount, found := c.URLCounts[url]; !found {
-		c.URLCounts[url] = 1
+func (c *CallDetails) incr(endpoint string) {
+	if currentCount, found := c.URLCounts[endpoint]; !found {
+		c.URLCounts[endpoint] = 1
 	} else {
-		c.URLCounts[url] = currentCount + 1
+		c.URLCounts[endpoint] = currentCount + 1
 	}
 }
 

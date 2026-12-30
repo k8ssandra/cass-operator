@@ -1060,7 +1060,7 @@ func TestValidateUpdateBypassAnnotation(t *testing.T) {
 	}
 }
 
-var fqlEnabledConfig string = `{"cassandra-yaml": { 
+var fqlEnabledConfig = `{"cassandra-yaml": { 
 	"full_query_logging_options": {
 		"log_dir": "/var/log/cassandra/fql" 
 		}
@@ -1095,7 +1095,7 @@ func Test_parseFQLFromConfig_fqlEnabled(t *testing.T) {
 	assert.NoError(t, err)
 }
 
-var fqlDisabledConfig string = `{"cassandra-yaml": {
+var fqlDisabledConfig = `{"cassandra-yaml": {
 "key_cache_size_in_mb": 256
 }
 }

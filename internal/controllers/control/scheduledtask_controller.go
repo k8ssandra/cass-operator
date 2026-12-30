@@ -53,9 +53,9 @@ func (r *RealClock) Now() time.Time {
 	return time.Now()
 }
 
-//+kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=scheduledtasks,verbs=get;list;watch;create;update;patch;delete
-//+kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=scheduledtasks/status,verbs=get;update;patch
-//+kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=scheduledtasks/finalizers,verbs=update
+// +kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=scheduledtasks,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=scheduledtasks/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=scheduledtasks/finalizers,verbs=update
 
 func (r *ScheduledTaskReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
 	scheduledtask := &controlapi.ScheduledTask{}
@@ -86,9 +86,8 @@ func (r *ScheduledTaskReconciler) Reconcile(ctx context.Context, req ctrl.Reques
 		if err = r.Update(ctx, scheduledtask); err != nil {
 			r.Log.Error(err, "failed to update task with owner reference", "CassandraDatacenter", dcKey)
 			return ctrl.Result{}, err
-		} else {
-			r.Log.Info("updated task with owner reference", "CassandraDatacenter", dcKey)
 		}
+		r.Log.Info("updated task with owner reference", "CassandraDatacenter", dcKey)
 	}
 
 	defaults(scheduledtask)

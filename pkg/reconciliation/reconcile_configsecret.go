@@ -124,9 +124,8 @@ func getConfigFromConfigSecret(dc *api.CassandraDatacenter, secret *corev1.Secre
 			return nil, err
 		}
 		return []byte(cdcAdded), nil
-	} else {
-		return nil, fmt.Errorf("invalid config secret %s: config property is required", dc.Spec.ConfigSecret)
 	}
+	return nil, fmt.Errorf("invalid config secret %s: config property is required", dc.Spec.ConfigSecret)
 }
 
 // getDatacenterConfigSecretName The format is clusterName-dcName-config

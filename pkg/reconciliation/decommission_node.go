@@ -210,7 +210,7 @@ func (rc *ReconciliationContext) isDecommissionJobFinished(pod *corev1.Pod) (boo
 	return details.Id == "" || details.Status == jobStatusCompleted || details.Status == jobStatusError, nil
 }
 
-// Wait for decommissioning nodes to finish before continuing to reconcile
+// CheckDecommissioningNodes waits for decommissioning nodes to finish before continuing to reconcile
 func (rc *ReconciliationContext) CheckDecommissioningNodes(epData httphelper.CassMetadataEndpoints) result.ReconcileResult {
 	rc.ReqLogger.Info("reconcile_racks::CheckDecommissioningNodes")
 	if rc.Datacenter.GetConditionStatus(api.DatacenterScalingDown) != corev1.ConditionTrue {

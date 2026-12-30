@@ -177,7 +177,7 @@ func duplicate(value string, count int) string {
 	return strings.Join(result, " ")
 }
 
-// Utility function to override the server config in a spec file.
+// CreateTestFile is a utility function to override the server config in a spec file.
 // This will copy the provided yaml spec to a temp file, replacing or
 // adding the supplied server overrides, to allow for running tests
 // against multiple Cassandra/DSE versions.
@@ -305,7 +305,7 @@ func CreateTestSecretsConfig(configFile string) (string, error) {
 	return testConfigFilename, nil
 }
 
-func CreateTestJson(jsonString string) string {
+func CreateTestJSON(jsonString string) string {
 	cassandraVersion := os.Getenv("M_SERVER_VERSION")
 	// jvm-options <-> jvm-server-options
 	if strings.HasPrefix(cassandraVersion, "3.") {
@@ -323,7 +323,7 @@ func GetCassandraConfigYamlLocation() string {
 	return "/etc/cassandra/cassandra.yaml"
 }
 
-// Wrapper type to make it simpler to
+// NsWrapper is a wrapper type to make it simpler to
 // set a namespace one time and execute all of your
 // KCmd objects inside of it, and then use Gomega
 // assertions on panic
@@ -345,58 +345,58 @@ func NewWrapper(suiteName string, namespace string) NsWrapper {
 
 // ExecVCapture runs KCmd via `kubectl` in the namspace (the receiver), where KCmd is a struct holding the kubectl command to run (not including `kubectl` itself), the args, and any flags.
 // Returns (stdout, stderr, error) and also logs logs output.
-func (k NsWrapper) ExecVCapture(kcmd kubectl.KCmd) (string, string, error) {
-	return kcmd.InNamespace(k.Namespace).ExecVCapture()
+func (ns NsWrapper) ExecVCapture(kcmd kubectl.KCmd) (string, string, error) {
+	return kcmd.InNamespace(ns.Namespace).ExecVCapture()
 }
 
 // ExecV runs KCmd via `kubectl` in the namspace (the receiver), where KCmd is a struct holding the kubectl command to run (not including `kubectl` itself), the args, and any flags.
 // Returns error only (no capture of results) and also logs logs output.
-func (k NsWrapper) ExecV(kcmd kubectl.KCmd) error {
-	err := kcmd.InNamespace(k.Namespace).ExecV()
+func (ns NsWrapper) ExecV(kcmd kubectl.KCmd) error {
+	err := kcmd.InNamespace(ns.Namespace).ExecV()
 	return err
 }
 
-func (k NsWrapper) ExecVPanic(kcmd kubectl.KCmd) {
-	err := kcmd.InNamespace(k.Namespace).ExecV()
+func (ns NsWrapper) ExecVPanic(kcmd kubectl.KCmd) {
+	err := kcmd.InNamespace(ns.Namespace).ExecV()
 	Expect(err).ToNot(HaveOccurred())
 }
 
-func (k NsWrapper) Output(kcmd kubectl.KCmd) (string, error) {
-	out, err := kcmd.InNamespace(k.Namespace).Output()
+func (ns NsWrapper) Output(kcmd kubectl.KCmd) (string, error) {
+	out, err := kcmd.InNamespace(ns.Namespace).Output()
 	return out, err
 }
 
-func (k NsWrapper) OutputPanic(kcmd kubectl.KCmd) string {
-	out, err := kcmd.InNamespace(k.Namespace).Output()
+func (ns NsWrapper) OutputPanic(kcmd kubectl.KCmd) string {
+	out, err := kcmd.InNamespace(ns.Namespace).Output()
 	Expect(err).ToNot(HaveOccurred())
 	return out
 }
 
-func (k NsWrapper) WaitForOutput(kcmd kubectl.KCmd, expected string, seconds int) error {
-	return kubectl.WaitForOutput(kcmd.InNamespace(k.Namespace), expected, seconds)
+func (ns NsWrapper) WaitForOutput(kcmd kubectl.KCmd, expected string, seconds int) error {
+	return kubectl.WaitForOutput(kcmd.InNamespace(ns.Namespace), expected, seconds)
 }
 
-func (k NsWrapper) WaitForOutputContains(kcmd kubectl.KCmd, expected string, seconds int) error {
-	return kubectl.WaitForOutputContains(kcmd.InNamespace(k.Namespace), expected, seconds)
+func (ns NsWrapper) WaitForOutputContains(kcmd kubectl.KCmd, expected string, seconds int) error {
+	return kubectl.WaitForOutputContains(kcmd.InNamespace(ns.Namespace), expected, seconds)
 }
 
-func (k NsWrapper) WaitForOutputPanic(kcmd kubectl.KCmd, expected string, seconds int) {
-	err := kubectl.WaitForOutput(kcmd.InNamespace(k.Namespace), expected, seconds)
+func (ns NsWrapper) WaitForOutputPanic(kcmd kubectl.KCmd, expected string, seconds int) {
+	err := kubectl.WaitForOutput(kcmd.InNamespace(ns.Namespace), expected, seconds)
 	Expect(err).ToNot(HaveOccurred())
 }
 
-func (k NsWrapper) WaitForOutputContainsPanic(kcmd kubectl.KCmd, expected string, seconds int) {
-	err := kubectl.WaitForOutput(kcmd.InNamespace(k.Namespace), expected, seconds)
+func (ns NsWrapper) WaitForOutputContainsPanic(kcmd kubectl.KCmd, expected string, seconds int) {
+	err := kubectl.WaitForOutput(kcmd.InNamespace(ns.Namespace), expected, seconds)
 	Expect(err).ToNot(HaveOccurred())
 }
 
-func (k NsWrapper) WaitForOutputPattern(kcmd kubectl.KCmd, pattern string, seconds int) error {
-	return kubectl.WaitForOutputPattern(kcmd.InNamespace(k.Namespace), pattern, seconds)
+func (ns NsWrapper) WaitForOutputPattern(kcmd kubectl.KCmd, pattern string, seconds int) error {
+	return kubectl.WaitForOutputPattern(kcmd.InNamespace(ns.Namespace), pattern, seconds)
 }
 
-func (k *NsWrapper) countStep() int {
-	n := k.stepCounter
-	k.stepCounter++
+func (ns *NsWrapper) countStep() int {
+	n := ns.stepCounter
+	ns.stepCounter++
 	return n
 }
 
@@ -498,11 +498,11 @@ func (ns *NsWrapper) WaitForDatacenterConditionWithTimeout(dcName, conditionType
 }
 
 func (ns *NsWrapper) WaitForDatacenterConditionWithReason(dcName string, conditionType string, value string, reason string) {
-	step := fmt.Sprintf("checking that dc condition %s has value %s", conditionType, value)
-	json := fmt.Sprintf("jsonpath={.status.conditions[?(.type=='%s')].status}", conditionType)
+	step := fmt.Sprintf("checking that dc condition %s has value %s with reason %s", conditionType, value, reason)
+	json := fmt.Sprintf("jsonpath={range .status.conditions[?(.type=='%s')]}{.status} {.reason}{end}", conditionType)
 	k := kubectl.Get("cassandradatacenter", dcName).
 		FormatOutput(json)
-	ns.WaitForOutputAndLog(step, k, value, 600)
+	ns.WaitForOutputAndLog(step, k, fmt.Sprintf("%s %s", value, reason), 600)
 }
 
 func (ns *NsWrapper) WaitForDatacenterToHaveNoPods(dcName string) {
@@ -530,15 +530,15 @@ func (ns *NsWrapper) WaitForSuperUserUpserted(dcName string, timeout int) {
 	Expect(execErr).ToNot(HaveOccurred())
 }
 
-func (ns *NsWrapper) GetNodeStatusesHostIds(dcName string) []string {
+func (ns *NsWrapper) GetNodeStatusesHostIDs(dcName string) []string {
 	json := "jsonpath={.status.nodeStatuses['*'].hostID}"
 	k := kubectl.Get("CassandraDatacenter", dcName).
 		FormatOutput(json)
 
 	output := ns.OutputPanic(k)
-	hostIds := strings.Split(output, " ")
+	hostIDs := strings.Split(output, " ")
 
-	return hostIds
+	return hostIDs
 }
 
 func (ns *NsWrapper) WaitForDatacenterReadyPodCount(dcName string, count int) {
@@ -692,7 +692,7 @@ func (ns *NsWrapper) WaitForOperatorReady() {
 	ns.WaitForOutputAndLog(step, k, "true", 300)
 }
 
-// Note that the actual value will be cast to a string before the comparison with the expectedValue
+// ExpectKeyValue compares the value of a key to the expected one. Note that the actual value will be cast to a string before the comparison with the expectedValue
 func (ns NsWrapper) ExpectKeyValue(m map[string]any, key string, expectedValue string) {
 	actualValue, ok := m[key].(string)
 	if !ok {
@@ -709,7 +709,7 @@ func (ns NsWrapper) ExpectKeyValue(m map[string]any, key string, expectedValue s
 	Expect(actualValue).To(Equal(expectedValue), "Expected %s %s to be %s", key, m[key], expectedValue)
 }
 
-// Compare all key/values from an expected map to an actual map
+// ExpectKeyValues compares all key/values from an expected map to an actual map
 func (ns NsWrapper) ExpectKeyValues(actual map[string]any, expected map[string]string) {
 	for key := range expected {
 		ns.ExpectKeyValue(actual, key, expected[key])

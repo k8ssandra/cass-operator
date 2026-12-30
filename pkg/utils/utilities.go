@@ -9,11 +9,11 @@ import (
 	"reflect"
 )
 
-func RangeInt(min, max, step int) []int {
-	size := int(math.Ceil(float64((max - min)) / float64(step)))
+func RangeInt(start, end, step int) []int {
+	size := int(math.Ceil(float64((end - start)) / float64(step)))
 	l := make([]int, size)
 	for i := range size {
-		l[i] = min + i*step
+		l[i] = start + i*step
 	}
 	return l
 }

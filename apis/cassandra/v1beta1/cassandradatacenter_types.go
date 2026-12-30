@@ -63,7 +63,7 @@ const (
 	// If no finalizer is set, the cass-operator ProcessDeletion() is not run
 	Finalizer = "finalizer.cassandra.datastax.com"
 
-	// NoAutomatedCleanUpAnnotation prevents the cass-operator from creating a CassandraTask to do cleanup after the
+	// NoAutomatedCleanupAnnotation prevents the cass-operator from creating a CassandraTask to do cleanup after the
 	// cluster has gone through scale up operation.
 	NoAutomatedCleanupAnnotation = "cassandra.datastax.com/no-cleanup"
 
@@ -86,7 +86,7 @@ const (
 	// DeletePVCAnnotation determines if the operator should delete the PVCs when the CassandraDatacenter is deleted. Default is true, set to false to skip deletion.
 	DeletePVCAnnotation = "cassandra.datastax.com/delete-pvc"
 
-	// Allow disabling the creation of PodDisruptionBudget for the datacenter
+	// DisablePodDisruptionBudgetAnnotation allows disabling the creation of PodDisruptionBudget for the datacenter
 	DisablePodDisruptionBudgetAnnotation = "cassandra.datastax.com/disable-pdb-creation"
 
 	// EnableParallelCleanupWithinRackAnnotation speeds up post-scale-out cleanup by processing nodes in parallel within a rack.
@@ -554,7 +554,7 @@ type ManagementApiAuthConfig struct {
 	// other strategy configs (e.g. Cert Manager) go here
 }
 
-//+kubebuilder:object:root=true
+// +kubebuilder:object:root=true
 
 // CassandraDatacenterList contains a list of CassandraDatacenter
 type CassandraDatacenterList struct {
@@ -775,8 +775,7 @@ func (dc *CassandraDatacenter) IsMcacEnabled() bool {
 	return true
 }
 
-// GetNodePortNativePort
-// Gets the defined CQL port for NodePort.
+// GetNodePortNativePort gets the defined CQL port for NodePort.
 // 0 will be returned if NodePort is not configured.
 // The SSL port will be returned if it is defined,
 // otherwise the normal CQL port will be used.
@@ -794,8 +793,7 @@ func (dc *CassandraDatacenter) GetNodePortNativePort() int {
 	return DefaultNativePort
 }
 
-// GetNodePortInternodePort
-// Gets the defined internode/broadcast port for NodePort.
+// GetNodePortInternodePort gets the defined internode/broadcast port for NodePort.
 // 0 will be returned if NodePort is not configured.
 // The SSL port will be returned if it is defined,
 // otherwise the normal internode port will be used.

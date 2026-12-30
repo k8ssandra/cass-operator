@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	. "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
+	api "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
 	"github.com/stretchr/testify/require"
 )
 
@@ -15,39 +15,39 @@ A valid label must be an empty string or consist of alphanumeric characters,
 '-', '_' or '.', and must start and end with an alphanumeric.
 */
 func TestLabelValueClean(t *testing.T) {
-	cleaned := CleanLabelValue("TestCluster")
+	cleaned := api.CleanLabelValue("TestCluster")
 	require.Equal(t, "TestCluster", cleaned,
 		"expect label name to not be cleaned as no need")
 
-	cleaned = CleanLabelValue("Test Cluster")
+	cleaned = api.CleanLabelValue("Test Cluster")
 	require.Equal(t, "TestCluster", cleaned,
 		"expect space to be cleaned")
 
-	cleaned = CleanLabelValue("+!*(-_)cor @#$%^&rect_ LABEL.name-1=<>_?,.")
+	cleaned = api.CleanLabelValue("+!*(-_)cor @#$%^&rect_ LABEL.name-1=<>_?,.")
 	require.Equal(t, "correct_LABEL.name-1", cleaned,
 		"expect label name w/ outlier chars to be cleaned")
 
-	cleaned = CleanLabelValue("cor!@#$%^&*()rect__ LABEL.name")
+	cleaned = api.CleanLabelValue("cor!@#$%^&*()rect__ LABEL.name")
 	require.Equal(t, "correct__LABEL.name", cleaned,
 		"expect label name w/ inside chars to be cleaned")
 
-	cleaned = CleanLabelValue("correct")
+	cleaned = api.CleanLabelValue("correct")
 	require.Equal(t, "correct", cleaned,
 		"expect label name without chars to be correct")
 
-	cleaned = CleanLabelValue("")
+	cleaned = api.CleanLabelValue("")
 	require.Empty(t, cleaned,
 		"expect label name as empty without chars to be correct")
 
-	cleaned = CleanLabelValue("-_!@#$%-^&*.()<>?._-&*.")
+	cleaned = api.CleanLabelValue("-_!@#$%-^&*.()<>?._-&*.")
 	require.Empty(t, cleaned,
 		"expect label name as empty as contains all bad chars")
 
-	cleaned = CleanLabelValue("-_!@#$%-^&*.()<>?._-&*.X")
+	cleaned = api.CleanLabelValue("-_!@#$%-^&*.()<>?._-&*.X")
 	require.Equal(t, "X", cleaned,
 		"expect label name as last char only")
 
-	cleaned = CleanLabelValue("Y-_!@#$%-^&*.()<>?._-&*.")
+	cleaned = api.CleanLabelValue("Y-_!@#$%-^&*.()<>?._-&*.")
 	require.Equal(t, "Y", cleaned,
 		"expect label name as first char only")
 }

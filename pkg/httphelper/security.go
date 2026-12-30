@@ -32,7 +32,7 @@ const (
 	tlsKey     = "/management-api-certs/tls.key"
 )
 
-// API for Node Management mAuth Config
+// GetManagementApiProtocol returns the protocol used by the management API, as selected by the mAuth config
 func GetManagementApiProtocol(dc *api.CassandraDatacenter) (string, error) {
 	provider, err := BuildManagementApiSecurityProvider(dc)
 	if err != nil {
@@ -63,7 +63,7 @@ func BuildManagementApiSecurityProvider(dc *api.CassandraDatacenter) (Management
 		buildInsecureManagementApiSecurityProvider,
 	}
 
-	var selectedProvider ManagementApiSecurityProvider = nil
+	var selectedProvider ManagementApiSecurityProvider
 
 	for _, builder := range options {
 		provider, err := builder(dc)
@@ -85,7 +85,7 @@ func BuildManagementApiSecurityProvider(dc *api.CassandraDatacenter) (Management
 	return selectedProvider, nil
 }
 
-func ValidateManagementApiConfig(dc *api.CassandraDatacenter, client client.Client, ctx context.Context) []error {
+func ValidateManagementApiConfig(dc *api.CassandraDatacenter, client client.Client, ctx context.Context) []error { //nolint:revive // the parameter order is part of the Go API used by other operators
 	provider, err := BuildManagementApiSecurityProvider(dc)
 	if err != nil {
 		return []error{err}
@@ -94,7 +94,7 @@ func ValidateManagementApiConfig(dc *api.CassandraDatacenter, client client.Clie
 	return provider.ValidateConfig(ctx, client)
 }
 
-// SPI for adding new mechanisms for securing the management API
+// ManagementApiSecurityProvider is an SPI for adding new mechanisms for securing the management API
 type ManagementApiSecurityProvider interface {
 	BuildHttpClient(ctx context.Context, client client.Client, apiReader client.Reader, transport *http.Transport) (HttpClient, error)
 	BuildMgmtApiGetAction(endpoint string, timeout int, port int) *corev1.ExecAction
@@ -122,18 +122,18 @@ func (provider *InsecureManagementApiSecurityProvider) GetProtocol() string {
 	return "http"
 }
 
-func (provider *InsecureManagementApiSecurityProvider) BuildHttpClient(ctx context.Context, client client.Client, apiReader client.Reader, transport *http.Transport) (HttpClient, error) {
+func (provider *InsecureManagementApiSecurityProvider) BuildHttpClient(_ context.Context, _ client.Client, _ client.Reader, transport *http.Transport) (HttpClient, error) {
 	if transport == nil {
 		return &http.Client{}, nil
 	}
 	return &http.Client{Transport: transport}, nil
 }
 
-func (provider *InsecureManagementApiSecurityProvider) AddServerSecurity(pod *corev1.PodTemplateSpec) error {
+func (provider *InsecureManagementApiSecurityProvider) AddServerSecurity(_ *corev1.PodTemplateSpec) error {
 	return nil
 }
 
-func (provider *InsecureManagementApiSecurityProvider) ValidateConfig(ctx context.Context, client client.Client) []error {
+func (provider *InsecureManagementApiSecurityProvider) ValidateConfig(_ context.Context, _ client.Client) []error {
 	return []error{}
 }
 
@@ -263,7 +263,7 @@ func (provider *ManualManagementApiSecurityProvider) AddServerSecurity(pod *core
 		MountPath: "/management-api-certs",
 	}
 
-	var cassContainer *corev1.Container = nil
+	var cassContainer *corev1.Container
 	for i := range pod.Spec.Containers {
 		container := &pod.Spec.Containers[i]
 		if pod.Spec.Containers[i].Name == "cassandra" {
@@ -543,7 +543,7 @@ func validatePeerACertificateSignedByPeerBCa(peerACertificate, peerACa, peerBCa 
 	// pool.
 	peerBCaCertPool := x509.NewCertPool()
 	peerBCaCertPool.AppendCertsFromPEM(peerBCa)
-	var lastVerifyCertificateError error = nil
+	var lastVerifyCertificateError error
 	for _, candidateChain := range candidateChains {
 		_, lastVerifyCertificateError = verifyPeerCertificateNoHostCheck(candidateChain, peerBCaCertPool)
 		if lastVerifyCertificateError == nil {
@@ -591,7 +591,7 @@ func validateSecretStructure(secret *corev1.Secret) error {
 	return nil
 }
 
-func loadSecret(client client.Client, ctx context.Context, namespace, name string) (*corev1.Secret, error) {
+func loadSecret(ctx context.Context, client client.Client, namespace, name string) (*corev1.Secret, error) {
 	secretNamespacedName := types.NamespacedName{
 		Name:      name,
 		Namespace: namespace,
@@ -659,7 +659,7 @@ func (provider *ManualManagementApiSecurityProvider) ValidateConfig(ctx context.
 
 	for _, check := range secretChecks {
 		var err error
-		*check.secretPtrPtr, err = loadSecret(client, ctx, provider.Namespace, check.secretName)
+		*check.secretPtrPtr, err = loadSecret(ctx, client, provider.Namespace, check.secretName)
 		if err != nil {
 			validationErrors = append(
 				validationErrors,

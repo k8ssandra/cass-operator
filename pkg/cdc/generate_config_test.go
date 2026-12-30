@@ -167,7 +167,7 @@ func TestUpdateConfig_ExistingConfig_WithoutCDC(t *testing.T) {
 	// Test case when the DC has CDC explicitly marked false.
 	dc := GetCassandraDatacenter("test-dc", "test-ns")
 	dc.Spec.DeprecatedCDC = (*cassdcapi.CDCConfiguration)(nil)
-	jvmAddtnlOptionsJson := `
+	jvmAddtnlOptionsJSON := `
 	{
 		"cassandra-env-sh": {
 			"test-option1": "100M",
@@ -178,9 +178,9 @@ func TestUpdateConfig_ExistingConfig_WithoutCDC(t *testing.T) {
 	}`
 	test := testCase{
 		Description:   "When CDC is to be disabled UpdateConfig() removes all CDC related parts of additional-jvm-opts while retaining all others.",
-		InitialConfig: jvmAddtnlOptionsJson,
+		InitialConfig: jvmAddtnlOptionsJSON,
 		DC:            dc,
-		Expected:      jvmAddtnlOptionsJson,
+		Expected:      jvmAddtnlOptionsJSON,
 	}
 	test.run(t)
 	assert.NotContains(t, test.Actual["cassandra-env-sh"].(map[string]any)["additional-jvm-opts"], "-javaagent:/opt/cdc_agent/cdc-agent.jar=pulsarServiceUrl=pulsar://pulsar:6650,topicPrefix=test-prefix-")

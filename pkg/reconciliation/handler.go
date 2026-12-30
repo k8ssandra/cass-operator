@@ -27,7 +27,7 @@ var (
 	nodeToDcLock = sync.RWMutex{}
 )
 
-// Get the dcNames and dcNamespaces for a node
+// DatacentersForNode gets the dcNames and dcNamespaces for a node
 func DatacentersForNode(nodeName string) []types.NamespacedName {
 	nodeToDcLock.RLock()
 	defer nodeToDcLock.RUnlock()
@@ -39,7 +39,7 @@ func DatacentersForNode(nodeName string) []types.NamespacedName {
 	return []types.NamespacedName{}
 }
 
-// calculateReconciliationActions will iterate over an ordered list of reconcilers which will determine if any action needs to
+// CalculateReconciliationActions will iterate over an ordered list of reconcilers which will determine if any action needs to
 // be taken on the CassandraDatacenter. If a change is needed then the apply function will be called on that reconciler and the
 // request will be requeued for the next reconciler to handle in the subsequent reconcile loop, otherwise the next reconciler
 // will be called.
@@ -47,16 +47,16 @@ func (rc *ReconciliationContext) CalculateReconciliationActions() (reconcile.Res
 	rc.ReqLogger.Info("handler::calculateReconciliationActions")
 
 	// Check if the CassandraDatacenter was marked to be deleted
-	if result := rc.ProcessDeletion(); result.Completed() {
-		return result.Output()
+	if recResult := rc.ProcessDeletion(); recResult.Completed() {
+		return recResult.Output()
 	}
 
 	if err := rc.addFinalizer(); err != nil {
 		return result.Error(err).Output()
 	}
 
-	if result := rc.CheckHeadlessServices(); result.Completed() {
-		return result.Output()
+	if recResult := rc.CheckHeadlessServices(); recResult.Completed() {
+		return recResult.Output()
 	}
 
 	if err := rc.CalculateRackInformation(); err != nil {

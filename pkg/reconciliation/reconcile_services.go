@@ -48,7 +48,7 @@ func (rc *ReconciliationContext) CreateHeadlessServices() result.ReconcileResult
 	return result.Continue()
 }
 
-// ReconcileHeadlessService ...
+// CheckHeadlessServices creates or updates the headless services of the datacenter
 func (rc *ReconciliationContext) CheckHeadlessServices() result.ReconcileResult {
 	// unpacking
 	logger := rc.ReqLogger

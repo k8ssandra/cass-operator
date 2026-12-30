@@ -60,13 +60,13 @@ func TestCalculateReconciliationActions(t *testing.T) {
 	fakeClient := fake.NewClientBuilder().WithScheme(setupScheme()).WithStatusSubresource(rc.Datacenter, service).WithRuntimeObjects(trackObjects...).Build()
 	rc.Client = fakeClient
 
-	result, err := rc.CalculateReconciliationActions()
+	recResult, err := rc.CalculateReconciliationActions()
 	require.NoErrorf(t, err, "Should not have returned an error while calculating reconciliation actions")
-	assert.NotNil(t, result, "Result should not be nil")
+	assert.NotNil(t, recResult, "Result should not be nil")
 
-	result, err = rc.CalculateReconciliationActions()
+	recResult, err = rc.CalculateReconciliationActions()
 	require.NoErrorf(t, err, "Should not have returned an error while calculating reconciliation actions")
-	assert.NotNil(t, result, "Result should not be nil")
+	assert.NotNil(t, recResult, "Result should not be nil")
 }
 
 func TestCalculateReconciliationActions_GetServiceError(t *testing.T) {
@@ -160,9 +160,9 @@ func TestProcessDeletion_FailedDelete(t *testing.T) {
 		Build()
 	emptySecretWatcher(rc)
 
-	result, err := rc.CalculateReconciliationActions()
+	recResult, err := rc.CalculateReconciliationActions()
 	require.Errorf(t, err, "Should have returned an error while calculating reconciliation actions")
-	assert.Equal(reconcile.Result{}, result, "Should not requeue request as error does cause requeue")
+	assert.Equal(reconcile.Result{}, recResult, "Should not requeue request as error does cause requeue")
 
 	storedDC := &api.CassandraDatacenter{}
 	getErr := rc.Client.Get(rc.Ctx, client.ObjectKeyFromObject(rc.Datacenter), storedDC)
@@ -190,9 +190,9 @@ func TestProcessDeletion(t *testing.T) {
 		Build()
 	emptySecretWatcher(rc)
 
-	result, err := rc.CalculateReconciliationActions()
+	recResult, err := rc.CalculateReconciliationActions()
 	require.NoError(t, err)
-	assert.Equal(reconcile.Result{}, result, "Should not requeue request")
+	assert.Equal(reconcile.Result{}, recResult, "Should not requeue request")
 
 	storedDC := &api.CassandraDatacenter{}
 	getErr := rc.Client.Get(rc.Ctx, client.ObjectKeyFromObject(rc.Datacenter), storedDC)
@@ -411,9 +411,9 @@ func TestProcessDeletion_NoFinalizer(t *testing.T) {
 	now := metav1.Now()
 	rc.Datacenter.SetDeletionTimestamp(&now)
 
-	result, err := rc.CalculateReconciliationActions()
+	recResult, err := rc.CalculateReconciliationActions()
 	require.NoError(t, err)
-	assert.Equal(reconcile.Result{}, result, "Should not requeue request")
+	assert.Equal(reconcile.Result{}, recResult, "Should not requeue request")
 }
 
 func TestAddFinalizer(t *testing.T) {

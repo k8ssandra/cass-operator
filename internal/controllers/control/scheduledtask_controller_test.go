@@ -333,7 +333,7 @@ func TestSchedulerWithJsonForm(t *testing.T) {
 	require.NoError(taskapi.AddToScheme(scheme.Scheme))
 
 	// Use JSON form to define the ScheduledTask
-	scheduledTaskJson := `{
+	scheduledTaskJSON := `{
         "apiVersion": "control.k8ssandra.io/v1alpha1",
         "kind": "ScheduledTask",
         "metadata": {
@@ -365,7 +365,7 @@ func TestSchedulerWithJsonForm(t *testing.T) {
 
 	// Parse JSON into an unstructured object
 	scheduledTaskObj := &unstructured.Unstructured{}
-	err := json.Unmarshal([]byte(scheduledTaskJson), scheduledTaskObj)
+	err := json.Unmarshal([]byte(scheduledTaskJSON), scheduledTaskObj)
 	require.NoError(err)
 
 	// Create fake clock for testing

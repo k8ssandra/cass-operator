@@ -776,7 +776,7 @@ func TestCustomTransport(t *testing.T) {
 	testServerAddr := testServer.Listener.Addr().String()
 
 	customTransport := &http.Transport{
-		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+		DialContext: func(_ context.Context, network, _ string) (net.Conn, error) {
 			return net.Dial(network, testServerAddr)
 		},
 	}

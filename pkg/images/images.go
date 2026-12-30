@@ -74,9 +74,8 @@ func (i *imageRegistry) splitRegistry(image string) (string, string) {
 
 	if len(comps) > 1 && (strings.Contains(comps[0], ".") || strings.Contains(comps[0], ":")) {
 		return comps[0], strings.Join(comps[1:], "/")
-	} else {
-		return "", image
 	}
+	return "", image
 }
 
 // applyNamespaceOverride takes only input without registry
@@ -94,10 +93,9 @@ func (i *imageRegistry) applyNamespaceOverride(imageNoRegistry string) string {
 			return noNamespace
 		}
 		return fmt.Sprintf("%s/%s", namespace, noNamespace)
-	} else {
-		// We can't process this correctly, we only have 1 component. We do not support a case where the original image has no registry and no namespace.
-		return imageNoRegistry
 	}
+	// We can't process this correctly, we only have 1 component. We do not support a case where the original image has no registry and no namespace.
+	return imageNoRegistry
 }
 
 func (i *imageRegistry) applyDefaultRegistryOverride(customRegistry, imageNoRegistry string) string {
@@ -259,7 +257,7 @@ func (i *imageRegistry) GetSystemLoggerImage() string {
 	return i.applyOverrides(configv1beta1.SystemLoggerImageComponent, i.GetImageConfig().Images.SystemLogger)
 }
 
-func (i *imageRegistry) Image(imageType string) *configv1beta2.Image {
+func (i *imageRegistry) Image(_ string) *configv1beta2.Image {
 	return nil
 }
 

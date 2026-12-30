@@ -53,9 +53,9 @@ var (
 )
 
 // datastax.com groups
-//+kubebuilder:rbac:groups=cassandra.datastax.com,namespace=cass-operator,resources=cassandradatacenters,verbs=get;list;watch;create;update;patch;delete
-//+kubebuilder:rbac:groups=cassandra.datastax.com,namespace=cass-operator,resources=cassandradatacenters/status,verbs=get;update;patch
-//+kubebuilder:rbac:groups=cassandra.datastax.com,namespace=cass-operator,resources=cassandradatacenters/finalizers,verbs=update;delete
+// +kubebuilder:rbac:groups=cassandra.datastax.com,namespace=cass-operator,resources=cassandradatacenters,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=cassandra.datastax.com,namespace=cass-operator,resources=cassandradatacenters/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=cassandra.datastax.com,namespace=cass-operator,resources=cassandradatacenters/finalizers,verbs=update;delete
 
 // Kubernetes core
 // +kubebuilder:rbac:groups=apps,namespace=cass-operator,resources=statefulsets,verbs=get;list;watch;create;update;patch;delete
@@ -200,7 +200,7 @@ func (r *CassandraDatacenterReconciler) SetupWithManager(mgr ctrl.Manager) error
 
 	// Uses only object metadata (no *corev1.Secret assertion) so it works with the
 	// metadata-only projected watch below.
-	configSecretMapFn := func(ctx context.Context, mapObj client.Object) []reconcile.Request {
+	configSecretMapFn := func(_ context.Context, mapObj client.Object) []reconcile.Request {
 		requests := make([]reconcile.Request, 0)
 		if v, ok := mapObj.GetAnnotations()[api.DatacenterAnnotation]; ok {
 			requests = append(requests, reconcile.Request{
@@ -245,7 +245,7 @@ func (r *CassandraDatacenterReconciler) SetupWithManager(mgr ctrl.Manager) error
 
 	r.SecretWatches = dynamicwatch.NewDynamicSecretWatches(r.Client)
 	dynamicSecretWatches := r.SecretWatches
-	toRequests := func(ctx context.Context, a client.Object) []reconcile.Request {
+	toRequests := func(_ context.Context, a client.Object) []reconcile.Request {
 		watchers := dynamicSecretWatches.FindWatchers(a)
 		requests := []reconcile.Request{}
 		for _, watcher := range watchers {

@@ -6,6 +6,7 @@ import (
 
 	cassdcapi "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 var existingConfig = `
@@ -48,14 +49,14 @@ type testCase struct {
 // run runs the testCase and populates the actual and ParsedExpected maps.
 func (c *testCase) run(t *testing.T) {
 	newConfig, err := UpdateConfig(json.RawMessage(c.InitialConfig), c.DC)
-	assert.NoError(t, err, err)
+	require.NoError(t, err)
 	c.Actual = make(map[string]any)
 	err = json.Unmarshal(newConfig, &c.Actual)
-	assert.NoError(t, err, err)
+	require.NoError(t, err)
 	if c.Expected != "" {
 		c.ParsedExpected = make(map[string]any)
 		err = json.Unmarshal([]byte(c.Expected), &c.ParsedExpected)
-		assert.NoError(t, err, err)
+		assert.NoError(t, err)
 	}
 }
 
@@ -157,7 +158,7 @@ func TestUpdateConfig_CDCDoesNotAddMissingMcacAgent(t *testing.T) {
 	dc.Spec.DeprecatedCDC = &cassdcapi.CDCConfiguration{}
 
 	config, err := UpdateConfig(json.RawMessage(existingConfig), dc)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	assert.NotContains(t, string(config), "datastax-mcac-agent.jar")
 }
 

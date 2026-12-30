@@ -41,7 +41,7 @@ func Test_BuildPodHostFromPod(t *testing.T) {
 	}
 
 	result, podPort, err := BuildPodHostFromPod(pod)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 
 	expected := "1.2.3.4"
 	assert.Equal(t, 8080, podPort)
@@ -166,8 +166,8 @@ func Test_parseMetadataEndpointsResponseBody(t *testing.T) {
 		"encoding": null
 	  }`))
 
-	assert.Nil(t, err)
-	assert.Equal(t, 2, len(endpoints.Entity))
+	require.NoError(t, err)
+	assert.Len(t, endpoints.Entity, 2)
 	assert.Equal(t, "10.233.90.45", endpoints.Entity[0].RpcAddress)
 	assert.Equal(t, "95c157dc-2811-446a-a541-9faaab2e6930", endpoints.Entity[0].HostID)
 }
@@ -220,8 +220,8 @@ func Test_parseMetadataEndpointsResponseBody_Cassandra4(t *testing.T) {
 }
 `))
 
-	assert.Nil(t, err)
-	assert.Equal(t, 1, len(endpoints.Entity))
+	require.NoError(t, err)
+	assert.Len(t, endpoints.Entity, 1)
 	assert.Equal(t, "10.244.1.4:9042", endpoints.Entity[0].NativeAddressAndPort)
 	assert.Equal(t, "10.244.1.4", endpoints.Entity[0].RpcAddress)
 	assert.Equal(t, "10.244.1.4", endpoints.Entity[0].GetRpcAddress())
@@ -230,8 +230,8 @@ func Test_parseMetadataEndpointsResponseBody_Cassandra4(t *testing.T) {
 func Test_parseListKeyspacesEndpointsResponseBody(t *testing.T) {
 	keyspaces, err := parseListKeyspacesEndpointsResponseBody([]byte(`["keyspace1", "keyspace2"]`))
 
-	assert.Nil(t, err)
-	assert.Equal(t, 2, len(keyspaces))
+	require.NoError(t, err)
+	assert.Len(t, keyspaces, 2)
 	assert.Equal(t, "keyspace1", keyspaces[0])
 	assert.Equal(t, "keyspace2", keyspaces[1])
 }
@@ -512,7 +512,7 @@ func TestListRoles(t *testing.T) {
 	payload := []byte(`[{"datacenters":"ALL","login":"false","name":"try","options":"{}","super":"false"},{"datacenters":"ALL","login":"true","name":"cluster2-superuser","options":"{}","super":"true"},{"datacenters":"ALL","login":"false","name":"cassandra","options":"{}","super":"false"}]`)
 	roles, err := parseListRoles(payload)
 	require.NoError(err)
-	require.Equal(3, len(roles))
+	require.Len(roles, 3)
 
 	httpClient := newAssertingHttpClient(t, func(req *http.Request) {
 		require.Equal(http.MethodGet, req.Method)
@@ -524,7 +524,7 @@ func TestListRoles(t *testing.T) {
 	mgmtClient := newMockMgmtClient(httpClient)
 	roles, err = mgmtClient.CallListRolesEndpoint(goodPod)
 	require.NoError(err)
-	require.Equal(3, len(roles))
+	require.Len(roles, 3)
 }
 
 func TestCreateRole(t *testing.T) {
@@ -626,10 +626,10 @@ func TestDeleteIdentityToRole(t *testing.T) {
 func TestIdentityToRoleValidation(t *testing.T) {
 	mgmtClient := newMockMgmtClient(nil)
 
-	assert.EqualError(t, mgmtClient.CallInsertIdentityToRoleEndpoint(goodPod, "", "schema_reader", time.Hour), "identity and role must be set")
-	assert.EqualError(t, mgmtClient.CallInsertIdentityToRoleEndpoint(goodPod, "spiffe://example.com/user/1", "", time.Hour), "identity and role must be set")
-	assert.EqualError(t, mgmtClient.CallInsertIdentityToRoleEndpoint(goodPod, "spiffe://example.com/user/1", "schema_reader", -time.Second), "ttl must be at least one second")
-	assert.EqualError(t, mgmtClient.CallInsertIdentityToRoleEndpoint(goodPod, "spiffe://example.com/user/1", "schema_reader", time.Millisecond), "ttl must be at least one second")
+	require.EqualError(t, mgmtClient.CallInsertIdentityToRoleEndpoint(goodPod, "", "schema_reader", time.Hour), "identity and role must be set")
+	require.EqualError(t, mgmtClient.CallInsertIdentityToRoleEndpoint(goodPod, "spiffe://example.com/user/1", "", time.Hour), "identity and role must be set")
+	require.EqualError(t, mgmtClient.CallInsertIdentityToRoleEndpoint(goodPod, "spiffe://example.com/user/1", "schema_reader", -time.Second), "ttl must be at least one second")
+	require.EqualError(t, mgmtClient.CallInsertIdentityToRoleEndpoint(goodPod, "spiffe://example.com/user/1", "schema_reader", time.Millisecond), "ttl must be at least one second")
 	assert.EqualError(t, mgmtClient.CallDeleteIdentityToRoleEndpoint(goodPod, ""), "identity cannot be empty")
 }
 

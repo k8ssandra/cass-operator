@@ -134,7 +134,7 @@ func TestDeletePVCs_FailedToDeleteBeingUsed(t *testing.T) {
 		Build()
 
 	err := rc.deletePVCs()
-	assert.Error(err)
+	require.Error(t, err)
 	assert.EqualError(err, "PersistentVolumeClaim server-data is still being used by a pod")
 }
 

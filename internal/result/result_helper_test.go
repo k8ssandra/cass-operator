@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 )
 
@@ -57,7 +58,7 @@ func TestRequeueSoon(t *testing.T) {
 
 		res, err := r.Output()
 
-		assert.NoError(t, err, "RequeueSoon() should not have an error")
+		require.NoError(t, err, "RequeueSoon() should not have an error")
 
 		assert.Equal(t, reconcile.Result{RequeueAfter: time.Second * 10}, res,
 			"RequeueSoon() should return a reconcile.Result{} with Requeue=true and 10 seconds")

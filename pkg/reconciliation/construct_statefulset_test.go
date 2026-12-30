@@ -53,7 +53,7 @@ func Test_newStatefulSetForCassandraDatacenter(t *testing.T) {
 	for _, tt := range tests {
 		t.Log(tt.name)
 		got, err := newStatefulSetForCassandraDatacenter(nil, tt.args.rackName, tt.args.dc, tt.args.replicaCount, imageRegistry)
-		assert.NoError(t, err, "newStatefulSetForCassandraDatacenter should not have errored")
+		require.NoError(t, err, "newStatefulSetForCassandraDatacenter should not have errored")
 		assert.NotNil(t, got, "newStatefulSetForCassandraDatacenter should not have returned a nil statefulset")
 		assert.Equal(t, map[string]string{"dedicated": "cassandra"}, got.Spec.Template.Spec.NodeSelector)
 	}
@@ -114,7 +114,7 @@ func Test_newStatefulSetForCassandraDatacenter_additionalLabels(t *testing.T) {
 	statefulset, newStatefulSetForCassandraDatacenterError := newStatefulSetForCassandraDatacenter(nil,
 		"rack1", dc, 1, imageRegistry)
 
-	assert.NoError(t, newStatefulSetForCassandraDatacenterError,
+	require.NoError(t, newStatefulSetForCassandraDatacenterError,
 		"should not have gotten error when creating the new statefulset")
 
 	assert.Equal(t, expectedStatefulsetLabels, statefulset.Labels)
@@ -211,9 +211,9 @@ func TestStatefulSetWithAdditionalVolumesFromSource(t *testing.T) {
 	}
 
 	sts, err := newStatefulSetForCassandraDatacenter(nil, "r1", dc, 3, imageRegistry)
-	assert.NoError(err)
+	require.NoError(t, err)
 
-	assert.Equal(6, len(sts.Spec.Template.Spec.Volumes))
+	assert.Len(sts.Spec.Template.Spec.Volumes, 6)
 	assert.Equal("server-config", sts.Spec.Template.Spec.Volumes[0].Name)
 	assert.Equal("server-logs", sts.Spec.Template.Spec.Volumes[1].Name)
 	assert.Equal("tmp", sts.Spec.Template.Spec.Volumes[2].Name)
@@ -228,7 +228,7 @@ func TestStatefulSetWithAdditionalVolumesFromSource(t *testing.T) {
 
 	cassandraVolumeMounts := cassandraContainer.VolumeMounts
 
-	assert.Equal(5, len(cassandraVolumeMounts))
+	assert.Len(cassandraVolumeMounts, 5)
 	assert.True(volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("server-config")))
 	assert.True(volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("server-logs")))
 	assert.True(volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("server-data")))
@@ -276,9 +276,9 @@ func TestStatefulSetWithAdditionalVolumesFromSource(t *testing.T) {
 	}
 
 	sts, err = newStatefulSetForCassandraDatacenter(nil, "r1", dc, 3, imageRegistry)
-	assert.NoError(err)
+	require.NoError(t, err)
 
-	assert.Equal(3, len(sts.Spec.VolumeClaimTemplates))
+	assert.Len(sts.Spec.VolumeClaimTemplates, 3)
 	assert.Equal("server-data", sts.Spec.VolumeClaimTemplates[0].Name)
 	assert.Equal(storageClassName, *sts.Spec.VolumeClaimTemplates[0].Spec.StorageClassName)
 	assert.Equal("server-logs", sts.Spec.VolumeClaimTemplates[1].Name)
@@ -286,7 +286,7 @@ func TestStatefulSetWithAdditionalVolumesFromSource(t *testing.T) {
 	assert.Equal("cassandra-commitlogs", sts.Spec.VolumeClaimTemplates[2].Name)
 	assert.Equal(storageClassName, *sts.Spec.VolumeClaimTemplates[2].Spec.StorageClassName)
 
-	assert.Equal(4, len(sts.Spec.Template.Spec.Volumes))
+	assert.Len(sts.Spec.Template.Spec.Volumes, 4)
 	assert.Equal("server-config", sts.Spec.Template.Spec.Volumes[0].Name)
 	assert.Equal("metrics-config", sts.Spec.Template.Spec.Volumes[3].Name)
 	assert.NotNil(sts.Spec.Template.Spec.Volumes[3].ConfigMap)
@@ -296,7 +296,7 @@ func TestStatefulSetWithAdditionalVolumesFromSource(t *testing.T) {
 	assert.NotNil(cassandraContainer)
 
 	cassandraVolumeMounts = cassandraContainer.VolumeMounts
-	assert.Equal(6, len(cassandraVolumeMounts))
+	assert.Len(cassandraVolumeMounts, 6)
 	assert.Equal("server-logs", cassandraVolumeMounts[0].Name)
 	assert.Equal("cassandra-commitlogs", cassandraVolumeMounts[1].Name)
 	assert.Equal("/var/lib/cassandra/commitlog", cassandraVolumeMounts[1].MountPath)
@@ -310,7 +310,7 @@ func TestStatefulSetWithAdditionalVolumesFromSource(t *testing.T) {
 	assert.NotNil(serverConfigInitContainer)
 
 	serverConfigInitVolumeMounts := serverConfigInitContainer.VolumeMounts
-	assert.Equal(2, len(serverConfigInitVolumeMounts))
+	assert.Len(serverConfigInitVolumeMounts, 2)
 	assert.Equal("server-config", serverConfigInitVolumeMounts[0].Name)
 	assert.Equal("metrics-config", serverConfigInitVolumeMounts[1].Name)
 }
@@ -384,10 +384,10 @@ func Test_newStatefulSetForCassandraDatacenterWithAdditionalVolumes(t *testing.T
 	for _, tt := range tests {
 		t.Log(tt.name)
 		got, err := newStatefulSetForCassandraDatacenter(nil, tt.args.rackName, tt.args.dc, tt.args.replicaCount, imageRegistry)
-		assert.NoError(t, err, "newStatefulSetForCassandraDatacenter should not have errored")
+		require.NoError(t, err, "newStatefulSetForCassandraDatacenter should not have errored")
 		assert.NotNil(t, got, "newStatefulSetForCassandraDatacenter should not have returned a nil statefulset")
 
-		assert.Equal(t, 3, len(got.Spec.VolumeClaimTemplates))
+		assert.Len(t, got.Spec.VolumeClaimTemplates, 3)
 		assert.Equal(t, "server-data", got.Spec.VolumeClaimTemplates[0].Name)
 		assert.Equal(t, customCassandraDataStorageClass, *got.Spec.VolumeClaimTemplates[0].Spec.StorageClassName)
 		assert.Equal(t, "server-logs", got.Spec.VolumeClaimTemplates[1].Name)
@@ -395,29 +395,29 @@ func Test_newStatefulSetForCassandraDatacenterWithAdditionalVolumes(t *testing.T
 		assert.Equal(t, "cassandra-commitlogs", got.Spec.VolumeClaimTemplates[2].Name)
 		assert.Equal(t, customCassandraCommitLogsStorageClass, *got.Spec.VolumeClaimTemplates[2].Spec.StorageClassName)
 
-		assert.Equal(t, 3, len(got.Spec.Template.Spec.Volumes))
+		assert.Len(t, got.Spec.Template.Spec.Volumes, 3)
 		assert.Equal(t, "server-config", got.Spec.Template.Spec.Volumes[0].Name)
 
-		assert.Equal(t, 2, len(got.Spec.Template.Spec.Containers))
+		assert.Len(t, got.Spec.Template.Spec.Containers, 2)
 
-		assert.Equal(t, 5, len(got.Spec.Template.Spec.Containers[0].VolumeMounts))
+		assert.Len(t, got.Spec.Template.Spec.Containers[0].VolumeMounts, 5)
 		assert.Equal(t, "server-logs", got.Spec.Template.Spec.Containers[0].VolumeMounts[0].Name)
 		assert.Equal(t, "cassandra-commitlogs", got.Spec.Template.Spec.Containers[0].VolumeMounts[1].Name)
 		assert.Equal(t, "server-data", got.Spec.Template.Spec.Containers[0].VolumeMounts[3].Name)
 		assert.Equal(t, "server-config", got.Spec.Template.Spec.Containers[0].VolumeMounts[4].Name)
 
-		assert.Equal(t, 3, len(got.Spec.Template.Spec.Containers[1].VolumeMounts))
-		assert.Equal(t, 2, len(got.Spec.Template.Spec.InitContainers))
+		assert.Len(t, got.Spec.Template.Spec.Containers[1].VolumeMounts, 3)
+		assert.Len(t, got.Spec.Template.Spec.InitContainers, 2)
 
 		assert.Equal(t, "initContainer1", got.Spec.Template.Spec.InitContainers[0].Name)
 		assert.Equal(t, "initImage1", got.Spec.Template.Spec.InitContainers[0].Image)
-		assert.Equal(t, 1, len(got.Spec.Template.Spec.InitContainers[0].VolumeMounts))
+		assert.Len(t, got.Spec.Template.Spec.InitContainers[0].VolumeMounts, 1)
 		assert.Equal(t, "server-logs", got.Spec.Template.Spec.InitContainers[0].VolumeMounts[0].Name)
 		assert.Equal(t, "/var/log/cassandra", got.Spec.Template.Spec.InitContainers[0].VolumeMounts[0].MountPath)
 
 		assert.Equal(t, "server-config-init", got.Spec.Template.Spec.InitContainers[1].Name)
 		assert.Equal(t, "localhost:5000/datastax/cass-config-builder:1.0-ubi", got.Spec.Template.Spec.InitContainers[1].Image)
-		assert.Equal(t, 1, len(got.Spec.Template.Spec.InitContainers[1].VolumeMounts))
+		assert.Len(t, got.Spec.Template.Spec.InitContainers[1].VolumeMounts, 1)
 		assert.Equal(t, "server-config", got.Spec.Template.Spec.InitContainers[1].VolumeMounts[0].Name)
 		assert.Equal(t, "/config", got.Spec.Template.Spec.InitContainers[1].VolumeMounts[0].MountPath)
 		assert.Equal(t, int32(5), got.Spec.MinReadySeconds)
@@ -560,16 +560,16 @@ func Test_newStatefulSetForCassandraPodSecurityContext(t *testing.T) {
 	for _, tt := range tests {
 		t.Log(tt.name)
 		statefulSet, err := newStatefulSetForCassandraDatacenter(nil, rack, tt.dc, replicas, imageRegistry)
-		assert.NoError(t, err, fmt.Sprintf("%s: failed to create new statefulset", tt.name))
-		assert.NotNil(t, statefulSet, fmt.Sprintf("%s: statefulset is nil", tt.name))
+		require.NoError(t, err, "%s: failed to create new statefulset", tt.name)
+		assert.NotNil(t, statefulSet, "%s: statefulset is nil", tt.name)
 
 		actual := statefulSet.Spec.Template.Spec.SecurityContext
 		if tt.expected == nil {
-			assert.Nil(t, actual, fmt.Sprintf("%s: expected pod security context to be nil", tt.name))
+			assert.Nil(t, actual, "%s: expected pod security context to be nil", tt.name)
 		} else {
-			assert.NotNil(t, actual, fmt.Sprintf("%s: pod security context is nil", tt.name))
+			assert.NotNil(t, actual, "%s: pod security context is nil", tt.name)
 			assert.True(t, reflect.DeepEqual(tt.expected, actual),
-				fmt.Sprintf("%s: pod security context does not match expected value:\n expected: %+v\n actual: %+v", tt.name, tt.expected, actual))
+				"%s: pod security context does not match expected value:\n expected: %+v\n actual: %+v", tt.name, tt.expected, actual)
 		}
 	}
 }
@@ -673,7 +673,7 @@ func Test_newStatefulSetForCassandraDatacenter_dcNameOverride(t *testing.T) {
 	statefulset, newStatefulSetForCassandraDatacenterError := newStatefulSetForCassandraDatacenter(nil,
 		"rack1", dc, 1, imageRegistry)
 
-	assert.NoError(t, newStatefulSetForCassandraDatacenterError,
+	require.NoError(t, newStatefulSetForCassandraDatacenterError,
 		"should not have gotten error when creating the new statefulset")
 
 	assert.Equal(t, expectedStatefulsetLabels, statefulset.Labels)
@@ -704,7 +704,7 @@ func TestPodTemplateSpecHashAnnotationChanges(t *testing.T) {
 	}
 
 	sts, err := newStatefulSetForCassandraDatacenter(nil, dc.Spec.Racks[0].Name, dc, 3, imageRegistry)
-	assert.NoError(err, "failed to build statefulset")
+	require.NoError(t, err, "failed to build statefulset")
 
 	// Test that the hash annotation is set
 	assert.Contains(sts.Annotations, utils.ResourceHashAnnotationKey)
@@ -713,7 +713,7 @@ func TestPodTemplateSpecHashAnnotationChanges(t *testing.T) {
 	// Add PodTemplateSpec labels
 	dc.Spec.PodTemplateSpec.Labels = map[string]string{"abc": "123"}
 	sts, err = newStatefulSetForCassandraDatacenter(nil, dc.Spec.Racks[0].Name, dc, 3, imageRegistry)
-	assert.NoError(err)
+	require.NoError(t, err)
 	updatedHash := sts.Annotations[utils.ResourceHashAnnotationKey]
 	assert.NotEqual(currentHash, updatedHash, "expected hash to change when PodTemplateSpec labels change")
 
@@ -721,7 +721,7 @@ func TestPodTemplateSpecHashAnnotationChanges(t *testing.T) {
 	dc.Spec.PodTemplateSpec.Labels["more"] = "labels"
 	sts, err = newStatefulSetForCassandraDatacenter(nil, dc.Spec.Racks[0].Name, dc, 3, imageRegistry)
 	// spec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false)
-	assert.NoError(err)
+	require.NoError(t, err)
 	updatedHash = sts.Annotations[utils.ResourceHashAnnotationKey]
 	assert.NotEqual(currentHash, updatedHash, "expected hash to change when PodTemplateSpec labels change")
 }
@@ -746,14 +746,14 @@ func TestMinReadySecondsChange(t *testing.T) {
 	}
 
 	sts, err := newStatefulSetForCassandraDatacenter(nil, dc.Spec.Racks[0].Name, dc, 3, imageRegistry)
-	assert.NoError(err, "failed to build statefulset")
+	require.NoError(t, err, "failed to build statefulset")
 
 	assert.Equal(int32(5), sts.Spec.MinReadySeconds)
 
 	dc.Spec.MinReadySeconds = ptr.To[int32](10)
 
 	sts, err = newStatefulSetForCassandraDatacenter(nil, dc.Spec.Racks[0].Name, dc, 3, imageRegistry)
-	assert.NoError(err, "failed to build statefulset")
+	require.NoError(t, err, "failed to build statefulset")
 
 	assert.Equal(int32(10), sts.Spec.MinReadySeconds)
 }
@@ -905,7 +905,7 @@ func TestAddManagementApiServerSecurity(t *testing.T) {
 
 	for _, c := range podTemplateSpec.Spec.Containers {
 		foundServerCertsMount := false
-		require.True(len(c.VolumeMounts) >= 1, "expected at least one volume mount in container %s", c.Name)
+		require.GreaterOrEqual(len(c.VolumeMounts), 1, "expected at least one volume mount in container %s", c.Name)
 		for _, vm := range c.VolumeMounts {
 			if vm.Name == "management-api-server-certs-volume" {
 				require.Equal("/management-api-certs", vm.MountPath, "unexpected mount path for management api server certs")

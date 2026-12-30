@@ -26,6 +26,7 @@ linters:
     # - prealloc
     # - revive
     - staticcheck
+    - testifylint
     - unconvert
     - unparam
     - unused

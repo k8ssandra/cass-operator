@@ -723,7 +723,7 @@ func TestNewEndpointSlicesForAdditionalSeeds(t *testing.T) {
 			}
 
 			slices := newEndpointSlicesForAdditionalSeeds(dc)
-			assert.Equal(t, len(expectedTypes), len(slices), "Number of slices should match expected types")
+			assert.Len(t, slices, len(expectedTypes), "Number of slices should match expected types")
 
 			// Check that we have the expected types of slices
 			foundTypes := make([]discoveryv1.AddressType, 0, len(slices))
@@ -732,9 +732,9 @@ func TestNewEndpointSlicesForAdditionalSeeds(t *testing.T) {
 
 				// Check the count of addresses for each type
 				if count, exists := tc.expectedCounts[slice.AddressType]; exists {
-					assert.Equal(t, 1, len(slice.Endpoints), "Should have one endpoint")
+					assert.Len(t, slice.Endpoints, 1, "Should have one endpoint")
 					if len(slice.Endpoints) > 0 {
-						assert.Equal(t, count, len(slice.Endpoints[0].Addresses),
+						assert.Len(t, slice.Endpoints[0].Addresses, count,
 							"Address count mismatch for type %s", slice.AddressType)
 					}
 				}
@@ -775,7 +775,7 @@ func TestCreateEndpointSlice(t *testing.T) {
 	assert.Equal(t, discoveryv1.AddressTypeIPv4, slice.AddressType)
 	assert.Equal(t, "test", slice.Namespace)
 	assert.Equal(t, fmt.Sprintf("%s-ipv4", dc.GetAdditionalSeedsServiceName()), slice.Name)
-	assert.Equal(t, 1, len(slice.Endpoints))
+	assert.Len(t, slice.Endpoints, 1)
 	assert.Equal(t, addresses, slice.Endpoints[0].Addresses)
 	assert.Equal(t, dc.GetAdditionalSeedsServiceName(), slice.Labels[discoveryv1.LabelServiceName])
 
@@ -800,7 +800,7 @@ func TestEndpointSlicesCorrectAddressSlice(t *testing.T) {
 
 	assert := assert.New(t)
 	endpointSlices := newEndpointSlicesForAdditionalSeeds(dc)
-	assert.Equal(3, len(endpointSlices), "Should create 3 EndpointSlices for 3 different address types")
+	assert.Len(endpointSlices, 3, "Should create 3 EndpointSlices for 3 different address types")
 
 	addressTypeCounts := map[discoveryv1.AddressType]int{
 		discoveryv1.AddressTypeIPv4: 0,
@@ -811,15 +811,15 @@ func TestEndpointSlicesCorrectAddressSlice(t *testing.T) {
 	for _, slice := range endpointSlices {
 		switch slice.AddressType {
 		case discoveryv1.AddressTypeIPv4:
-			assert.Equal(1, len(slice.Endpoints[0].Addresses))
+			assert.Len(slice.Endpoints[0].Addresses, 1)
 			assert.Equal("192.168.1.1", slice.Endpoints[0].Addresses[0])
 			addressTypeCounts[discoveryv1.AddressTypeIPv4]++
 		case discoveryv1.AddressTypeIPv6:
-			assert.Equal(1, len(slice.Endpoints[0].Addresses))
+			assert.Len(slice.Endpoints[0].Addresses, 1)
 			assert.Equal("2001:db8::1", slice.Endpoints[0].Addresses[0])
 			addressTypeCounts[discoveryv1.AddressTypeIPv6]++
 		case discoveryv1.AddressTypeFQDN:
-			assert.Equal(1, len(slice.Endpoints[0].Addresses))
+			assert.Len(slice.Endpoints[0].Addresses, 1)
 			assert.Equal("seed1.example.com", slice.Endpoints[0].Addresses[0])
 			addressTypeCounts[discoveryv1.AddressTypeFQDN]++
 		}

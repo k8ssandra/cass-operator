@@ -61,11 +61,11 @@ func TestCalculateReconciliationActions(t *testing.T) {
 	rc.Client = fakeClient
 
 	result, err := rc.CalculateReconciliationActions()
-	assert.NoErrorf(t, err, "Should not have returned an error while calculating reconciliation actions")
+	require.NoErrorf(t, err, "Should not have returned an error while calculating reconciliation actions")
 	assert.NotNil(t, result, "Result should not be nil")
 
 	result, err = rc.CalculateReconciliationActions()
-	assert.NoErrorf(t, err, "Should not have returned an error while calculating reconciliation actions")
+	require.NoErrorf(t, err, "Should not have returned an error while calculating reconciliation actions")
 	assert.NotNil(t, result, "Result should not be nil")
 }
 
@@ -141,7 +141,7 @@ func TestProcessDeletion_FailedDelete(t *testing.T) {
 	now := metav1.Now()
 	rc.Datacenter.SetDeletionTimestamp(&now)
 	sts, err := newStatefulSetForCassandraDatacenter(nil, "default", rc.Datacenter, 0, imageRegistry)
-	assert.NoError(err)
+	require.NoError(t, err)
 	pvc := pvcProto(rc)
 	deleteErr := fmt.Errorf("failed to delete pvc")
 	rc.Client = fake.NewClientBuilder().
@@ -161,12 +161,12 @@ func TestProcessDeletion_FailedDelete(t *testing.T) {
 	emptySecretWatcher(rc)
 
 	result, err := rc.CalculateReconciliationActions()
-	assert.Errorf(err, "Should have returned an error while calculating reconciliation actions")
+	require.Errorf(t, err, "Should have returned an error while calculating reconciliation actions")
 	assert.Equal(reconcile.Result{}, result, "Should not requeue request as error does cause requeue")
 
 	storedDC := &api.CassandraDatacenter{}
 	getErr := rc.Client.Get(rc.Ctx, client.ObjectKeyFromObject(rc.Datacenter), storedDC)
-	assert.NoError(getErr)
+	require.NoError(t, getErr)
 	assert.True(controllerutil.ContainsFinalizer(storedDC, api.Finalizer))
 }
 
@@ -180,7 +180,7 @@ func TestProcessDeletion(t *testing.T) {
 	now := metav1.Now()
 	rc.Datacenter.SetDeletionTimestamp(&now)
 	sts, err := newStatefulSetForCassandraDatacenter(nil, "default", rc.Datacenter, 0, imageRegistry)
-	assert.NoError(err)
+	require.NoError(t, err)
 	pvc := pvcProto(rc)
 	rc.Client = fake.NewClientBuilder().
 		WithScheme(setupScheme()).
@@ -191,7 +191,7 @@ func TestProcessDeletion(t *testing.T) {
 	emptySecretWatcher(rc)
 
 	result, err := rc.CalculateReconciliationActions()
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal(reconcile.Result{}, result, "Should not requeue request")
 
 	storedDC := &api.CassandraDatacenter{}
@@ -412,7 +412,7 @@ func TestProcessDeletion_NoFinalizer(t *testing.T) {
 	rc.Datacenter.SetDeletionTimestamp(&now)
 
 	result, err := rc.CalculateReconciliationActions()
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal(reconcile.Result{}, result, "Should not requeue request")
 }
 
@@ -422,7 +422,7 @@ func TestAddFinalizer(t *testing.T) {
 	defer cleanupMockScr()
 
 	err := rc.addFinalizer()
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.True(controllerutil.ContainsFinalizer(rc.Datacenter, api.Finalizer))
 
 	// This should not add the finalizer again
@@ -430,7 +430,7 @@ func TestAddFinalizer(t *testing.T) {
 	rc.Datacenter.Annotations[api.NoFinalizerAnnotation] = "true"
 	controllerutil.RemoveFinalizer(rc.Datacenter, api.Finalizer)
 	err = rc.addFinalizer()
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.False(controllerutil.ContainsFinalizer(rc.Datacenter, api.Finalizer))
 }
 
@@ -450,7 +450,7 @@ func TestConflictingDcNameOverride(t *testing.T) {
 			DatacenterName: new("CassandraDatacenter_example"),
 		},
 	})
-	assert.NoError(err)
+	require.NoError(t, err)
 
 	errs := rc.validateDatacenterNameConflicts()
 	assert.NotEmpty(errs, "validateDatacenterNameConflicts should return an error as the datacenter name is already in use")

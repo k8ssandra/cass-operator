@@ -42,7 +42,7 @@ func TestDefaultRegistryOverride(t *testing.T) {
 	assert.True(strings.HasPrefix(image, "localhost:5000"))
 
 	image, err := registry.GetCassandraImage("cassandra", "4.0.6")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("localhost:5000/k8ssandra/cass-management-api:4.0.6", image)
 }
 
@@ -57,7 +57,7 @@ func TestCassandraOverride(t *testing.T) {
 	imageConfig.DefaultImages = &configv1beta1.DefaultImages{}
 
 	cassImage, err := registry.GetCassandraImage("cassandra", "4.0.0")
-	assert.NoError(err, "getting Cassandra image should succeed")
+	require.NoError(t, err, "getting Cassandra image should succeed")
 	assert.Equal("k8ssandra/cass-management-api:4.0.0", cassImage)
 
 	imageConfig.Images.CassandraVersions = map[string]string{
@@ -65,12 +65,12 @@ func TestCassandraOverride(t *testing.T) {
 	}
 
 	cassImage, err = registry.GetCassandraImage("cassandra", "4.0.0")
-	assert.NoError(err, "getting Cassandra image with override should succeed")
+	require.NoError(t, err, "getting Cassandra image with override should succeed")
 	assert.Equal(customImageName, cassImage)
 
 	imageConfig.ImageRegistry = "ghcr.io"
 	cassImage, err = registry.GetCassandraImage("cassandra", "4.0.0")
-	assert.NoError(err, "getting Cassandra image with overrides should succeed")
+	require.NoError(t, err, "getting Cassandra image with overrides should succeed")
 	assert.Equal(fmt.Sprintf("ghcr.io/%s", customImageName), cassImage)
 
 	customImageNamespace := "modified"
@@ -85,15 +85,15 @@ func TestCassandraOverride(t *testing.T) {
 	}
 
 	cassImage, err = registry.GetCassandraImage("cassandra", "4.0.0")
-	assert.NoError(err, "getting Cassandra image with overrides should succeed")
+	require.NoError(t, err, "getting Cassandra image with overrides should succeed")
 	assert.Equal("ghcr.io/modified/cass-management-api:4.0.0", cassImage)
 
 	cassImage, err = registry.GetCassandraImage("dse", "6.8.0")
-	assert.NoError(err, "getting Cassandra image with overrides should succeed")
+	require.NoError(t, err, "getting Cassandra image with overrides should succeed")
 	assert.Equal("ghcr.io/modified/dse-mgmtapi-6_8:6.8.0", cassImage)
 
 	cassImage, err = registry.GetCassandraImage("hcd", "1.0.0")
-	assert.NoError(err, "getting Cassandra image with overrides should succeed")
+	require.NoError(t, err, "getting Cassandra image with overrides should succeed")
 	assert.Equal("ghcr.io/modified/hcd:1.0.0", cassImage)
 }
 
@@ -109,7 +109,7 @@ func TestImageConfigParsing(t *testing.T) {
 	assert.NotNil(imageConfig.Images)
 	assert.True(strings.HasPrefix(imageConfig.Images.SystemLogger, "k8ssandra/system-logger:"))
 	assert.True(strings.HasPrefix(imageConfig.Images.ConfigBuilder, "datastax/cass-config-builder:"))
-	assert.True(strings.Contains(imageConfig.Images.Client, "k8ssandra/k8ssandra-client:"))
+	assert.Contains(imageConfig.Images.Client, "k8ssandra/k8ssandra-client:")
 
 	assert.Equal("docker.io/k8ssandra/cass-management-api", imageConfig.DefaultImages.ImageComponents[configv1beta1.CassandraImageComponent].Repository)
 	assert.Equal("docker.io/datastax/dse-mgmtapi-6_8", imageConfig.DefaultImages.ImageComponents[configv1beta1.DSEImageComponent].Repository)
@@ -159,11 +159,11 @@ func TestDefaultRepositories(t *testing.T) {
 	imageConfig.DefaultImages = &configv1beta1.DefaultImages{}
 
 	path, err := registry.GetCassandraImage("cassandra", "4.0.1")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("k8ssandra/cass-management-api:4.0.1", path)
 
 	path, err = registry.GetCassandraImage("dse", "6.8.17")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("datastax/dse-mgmtapi-6_8:6.8.17", path)
 }
 
@@ -174,7 +174,7 @@ func TestPullPolicyOverride(t *testing.T) {
 	assert.NoError(err, "imageConfig parsing should succeed")
 
 	secrets := registry.GetImagePullSecrets()
-	assert.Equal(1, len(secrets))
+	assert.Len(secrets, 1)
 	assert.Equal("my-secret-pull-registry", secrets[0])
 }
 
@@ -186,17 +186,17 @@ func TestRepositoryAndNamespaceOverride(t *testing.T) {
 	imageConfig.DefaultImages = &configv1beta1.DefaultImages{}
 
 	path, err := registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("datastax/dse-mgmtapi-6_8:6.8.44", path)
 
 	imageConfig.ImageRegistry = "ghcr.io"
 	path, err = registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("ghcr.io/datastax/dse-mgmtapi-6_8:6.8.44", path)
 
 	imageConfig.ImageNamespace = new("enterprise")
 	path, err = registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("ghcr.io/enterprise/dse-mgmtapi-6_8:6.8.44", path)
 
 	registry = newTestImageRegistry()
@@ -205,7 +205,7 @@ func TestRepositoryAndNamespaceOverride(t *testing.T) {
 	imageConfig.DefaultImages = &configv1beta1.DefaultImages{}
 	imageConfig.ImageNamespace = new("enterprise")
 	path, err = registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("enterprise/dse-mgmtapi-6_8:6.8.44", path)
 
 	registry = newTestImageRegistry()
@@ -219,17 +219,17 @@ func TestRepositoryAndNamespaceOverride(t *testing.T) {
 		},
 	}
 	path, err = registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("docker.io/datastax/dse-mgmtapi-6_8:6.8.44", path)
 
 	imageConfig.ImageNamespace = new("internal")
 	path, err = registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("docker.io/internal/dse-mgmtapi-6_8:6.8.44", path)
 
 	imageConfig.ImageNamespace = new("")
 	path, err = registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("docker.io/dse-mgmtapi-6_8:6.8.44", path)
 }
 
@@ -253,7 +253,7 @@ func TestImageConfigByteParsing(t *testing.T) {
 
 	b, err := json.Marshal(imageConfig)
 	require.NoError(err)
-	require.True(len(b) > 1)
+	require.Greater(len(b), 1)
 
 	parsedImageConfig, err := registry.(*imageRegistry).loadImageConfig(b)
 	require.NoError(err)

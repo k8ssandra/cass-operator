@@ -11,7 +11,6 @@ import (
 	"reflect"
 	"slices"
 	"strconv"
-	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -213,7 +212,7 @@ func TestReconcileRacks_ReconcilePods(t *testing.T) {
 		rc.Datacenter,
 		1,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	desiredStatefulSet.Spec.Replicas = ptr.To[int32](1)
 	desiredStatefulSet.Status.ReadyReplicas = 1
@@ -257,7 +256,7 @@ func TestReconcileRacks_ReconcilePods(t *testing.T) {
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
 	result, err := rc.ReconcileAllRacks()
-	assert.NoErrorf(t, err, "Should not have returned an error")
+	require.NoErrorf(t, err, "Should not have returned an error")
 	assert.NotNil(t, result, "Result should not be nil")
 }
 
@@ -353,7 +352,7 @@ func TestCheckRackPodTemplate_CanaryUpgrade(t *testing.T) {
 	rc.statefulSets[0].Status.ObservedGeneration = 1
 
 	assert.True(t, result.Completed())
-	assert.Nil(t, err)
+	require.NoError(t, err)
 
 	rc.Datacenter.Spec.CanaryUpgrade = true
 	rc.Datacenter.Spec.CanaryUpgradeCount = 1
@@ -364,9 +363,9 @@ func TestCheckRackPodTemplate_CanaryUpgrade(t *testing.T) {
 	_, err = result.Output()
 
 	assert.True(t, result.Completed())
-	assert.Nil(t, err)
+	require.NoError(t, err)
 
-	assert.Equal(t, rc.Datacenter.Status.CassandraOperatorProgress, api.ProgressUpdating)
+	assert.Equal(t, api.ProgressUpdating, rc.Datacenter.Status.CassandraOperatorProgress)
 
 	expectedStrategy := appsv1.StatefulSetUpdateStrategy{
 		Type: appsv1.RollingUpdateStatefulSetStrategyType,
@@ -516,7 +515,7 @@ func TestReconcilePods(t *testing.T) {
 		rc.Datacenter,
 		2,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 	statefulSet.Status.Replicas = int32(1)
 
 	pod := &corev1.Pod{
@@ -546,7 +545,7 @@ func TestReconcilePods_WithVolumes(t *testing.T) {
 		rc.Datacenter,
 		1,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 	statefulSet.Status.Replicas = int32(1)
 
 	pod := &corev1.Pod{
@@ -595,7 +594,7 @@ func TestReconcileNextRack(t *testing.T) {
 		rc.Datacenter,
 		2,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	err = rc.ReconcileNextRack(statefulSet)
 	assert.NoErrorf(t, err, "Should not have returned an error")
@@ -619,7 +618,7 @@ func TestReconcileNextRack_CreateError(t *testing.T) {
 		rc.Datacenter,
 		2,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	rc.Client = fake.NewClientBuilder().
 		WithScheme(setupScheme()).
@@ -646,7 +645,7 @@ func TestCalculateRackInformation(t *testing.T) {
 	defer cleanupMockScr()
 
 	err := rc.CalculateRackInformation()
-	assert.NoErrorf(t, err, "Should not have returned an error")
+	require.NoErrorf(t, err, "Should not have returned an error")
 
 	rackInfo := rc.desiredRackInformation[0]
 
@@ -677,7 +676,7 @@ func TestCalculateRackInformation_MultiRack(t *testing.T) {
 	rc.Datacenter.Spec.Size = 3
 
 	err := rc.CalculateRackInformation()
-	assert.NoErrorf(t, err, "Should not have returned an error")
+	require.NoErrorf(t, err, "Should not have returned an error")
 
 	rackInfo := rc.desiredRackInformation[0]
 
@@ -703,7 +702,7 @@ func TestReconcileRacks(t *testing.T) {
 		rc.Datacenter,
 		2,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	trackObjects := []runtime.Object{
 		desiredStatefulSet,
@@ -731,7 +730,7 @@ func TestReconcileRacks(t *testing.T) {
 
 	result, err := rc.ReconcileAllRacks()
 
-	assert.NoErrorf(t, err, "Should not have returned an error")
+	require.NoErrorf(t, err, "Should not have returned an error")
 	assert.NotNil(t, result, "Result should not be nil")
 }
 
@@ -767,11 +766,11 @@ func TestReconcileRacks_GetStatefulsetError(t *testing.T) {
 
 	result, err := rc.ReconcileAllRacks()
 
-	assert.Errorf(t, err, "Should have returned an error")
+	require.Errorf(t, err, "Should have returned an error")
 
 	t.Skip("FIXME - Skipping assertion")
 
-	assert.True(t, result.RequeueAfter > 0, "Should requeue request")
+	assert.Positive(t, result.RequeueAfter, "Should requeue request")
 }
 
 func TestReconcileRacks_WaitingForReplicas(t *testing.T) {
@@ -785,7 +784,7 @@ func TestReconcileRacks_WaitingForReplicas(t *testing.T) {
 		rc.Datacenter,
 		2,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	trackObjects := []runtime.Object{
 		desiredStatefulSet,
@@ -812,8 +811,8 @@ func TestReconcileRacks_WaitingForReplicas(t *testing.T) {
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
 	result, err := rc.ReconcileAllRacks()
-	assert.NoErrorf(t, err, "Should not have returned an error")
-	assert.True(t, result.RequeueAfter > 0, "Should requeue request")
+	require.NoErrorf(t, err, "Should not have returned an error")
+	assert.Positive(t, result.RequeueAfter, "Should requeue request")
 }
 
 func TestReconcileRacks_NeedMoreReplicas(t *testing.T) {
@@ -828,7 +827,7 @@ func TestReconcileRacks_NeedMoreReplicas(t *testing.T) {
 		rc.Datacenter,
 		2,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	trackObjects := []runtime.Object{
 		preExistingStatefulSet,
@@ -849,8 +848,8 @@ func TestReconcileRacks_NeedMoreReplicas(t *testing.T) {
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
 	result, err := rc.ReconcileAllRacks()
-	assert.NoErrorf(t, err, "Should not have returned an error")
-	assert.True(t, result.RequeueAfter > 0, "Should requeue request")
+	require.NoErrorf(t, err, "Should not have returned an error")
+	assert.Positive(t, result.RequeueAfter, "Should requeue request")
 }
 
 func TestReconcileRacks_DoesntScaleDown(t *testing.T) {
@@ -864,7 +863,7 @@ func TestReconcileRacks_DoesntScaleDown(t *testing.T) {
 		rc.Datacenter,
 		2,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	trackObjects := []runtime.Object{
 		preExistingStatefulSet,
@@ -891,8 +890,8 @@ func TestReconcileRacks_DoesntScaleDown(t *testing.T) {
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
 	result, err := rc.ReconcileAllRacks()
-	assert.NoErrorf(t, err, "Should not have returned an error")
-	assert.True(t, result.RequeueAfter > 0, "Should requeue request")
+	require.NoErrorf(t, err, "Should not have returned an error")
+	assert.Positive(t, result.RequeueAfter, "Should requeue request")
 }
 
 func TestReconcileRacks_NeedToPark(t *testing.T) {
@@ -906,7 +905,7 @@ func TestReconcileRacks_NeedToPark(t *testing.T) {
 		rc.Datacenter,
 		3,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	trackObjects := []runtime.Object{
 		preExistingStatefulSet,
@@ -929,13 +928,13 @@ func TestReconcileRacks_NeedToPark(t *testing.T) {
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
 	result, err := rc.ReconcileAllRacks()
-	assert.NoErrorf(t, err, "Apply() should not have returned an error")
-	assert.False(t, result.RequeueAfter > 0, "Should not requeue request")
+	require.NoErrorf(t, err, "Apply() should not have returned an error")
+	assert.LessOrEqual(t, result.RequeueAfter, time.Duration(0), "Should not requeue request")
 
 	currentStatefulSet := &appsv1.StatefulSet{}
 	nsName := types.NamespacedName{Name: preExistingStatefulSet.Name, Namespace: preExistingStatefulSet.Namespace}
 	err = rc.Client.Get(rc.Ctx, nsName, currentStatefulSet)
-	assert.NoErrorf(t, err, "Client.Get() should not have returned an error")
+	require.NoErrorf(t, err, "Client.Get() should not have returned an error")
 
 	assert.Equal(t, int32(0), *currentStatefulSet.Spec.Replicas, "The statefulset should be set to zero replicas")
 }
@@ -952,7 +951,7 @@ func TestReconcileRacks_AlreadyReconciled(t *testing.T) {
 		rc.Datacenter,
 		2,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	desiredStatefulSet.Status.ReadyReplicas = 2
 
@@ -979,7 +978,7 @@ func TestReconcileRacks_AlreadyReconciled(t *testing.T) {
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
 	result, err := rc.ReconcileAllRacks()
-	assert.NoErrorf(t, err, "Should not have returned an error")
+	require.NoErrorf(t, err, "Should not have returned an error")
 	assert.Equal(t, reconcile.Result{}, result, "Should not requeue request")
 }
 
@@ -994,7 +993,7 @@ func TestReconcileStatefulSet_ImmutableSpec(t *testing.T) {
 		rc.Datacenter,
 		2,
 		imageRegistry)
-	assert.NoErrorf(err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	assert.NotEqual("immutable-service", origStatefulSet.Spec.ServiceName)
 	origStatefulSet.Spec.ServiceName = "immutable-service"
@@ -1005,7 +1004,7 @@ func TestReconcileStatefulSet_ImmutableSpec(t *testing.T) {
 		rc.Datacenter,
 		2,
 		imageRegistry)
-	assert.NoErrorf(err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	assert.Equal("immutable-service", modifiedStatefulSet.Spec.ServiceName)
 }
@@ -1022,7 +1021,7 @@ func TestReconcileRacks_FirstRackAlreadyReconciled(t *testing.T) {
 		rc.Datacenter,
 		2,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	desiredStatefulSet.Status.ReadyReplicas = 2
 
@@ -1032,7 +1031,7 @@ func TestReconcileRacks_FirstRackAlreadyReconciled(t *testing.T) {
 		rc.Datacenter,
 		1,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 	secondDesiredStatefulSet.Status.ReadyReplicas = 1
 
 	trackObjects := []runtime.Object{
@@ -1061,13 +1060,13 @@ func TestReconcileRacks_FirstRackAlreadyReconciled(t *testing.T) {
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
 	result, err := rc.ReconcileAllRacks()
-	assert.NoErrorf(t, err, "Should not have returned an error")
-	assert.True(t, result.RequeueAfter > 0, "Should requeue request")
+	require.NoErrorf(t, err, "Should not have returned an error")
+	assert.Positive(t, result.RequeueAfter, "Should requeue request")
 
 	currentStatefulSet := &appsv1.StatefulSet{}
 	nsName := types.NamespacedName{Name: secondDesiredStatefulSet.Name, Namespace: secondDesiredStatefulSet.Namespace}
 	err = rc.Client.Get(rc.Ctx, nsName, currentStatefulSet)
-	assert.NoErrorf(t, err, "Client.Get() should not have returned an error")
+	require.NoErrorf(t, err, "Client.Get() should not have returned an error")
 
 	assert.Equal(t, int32(2), *currentStatefulSet.Spec.Replicas, "The statefulset should be set to 2 replicas")
 }
@@ -1135,7 +1134,7 @@ func TestReconcileRacks_UpdateConfig(t *testing.T) {
 		rc.Datacenter,
 		2,
 		imageRegistry)
-	assert.NoErrorf(t, err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	desiredStatefulSet.Status.ReadyReplicas = 2
 
@@ -1167,15 +1166,15 @@ func TestReconcileRacks_UpdateConfig(t *testing.T) {
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
 	result, err := rc.ReconcileAllRacks()
-	assert.NoErrorf(t, err, "Should not have returned an error")
+	require.NoErrorf(t, err, "Should not have returned an error")
 	assert.Equal(t, reconcile.Result{}, result, "Should not requeue request")
 
 	currentStatefulSet := &appsv1.StatefulSet{}
 	nsName := types.NamespacedName{Name: desiredStatefulSet.Name, Namespace: desiredStatefulSet.Namespace}
 	err = rc.Client.Get(rc.Ctx, nsName, currentStatefulSet)
-	assert.NoErrorf(t, err, "Client.Get() should not have returned an error")
+	require.NoErrorf(t, err, "Client.Get() should not have returned an error")
 
-	assert.Equal(t,
+	assert.Equal(t, //nolint:testifylint // the exact bytes are in the pod template, a change in them restarts the pods
 		"{\"cluster-info\":{\"name\":\"cassandradatacenter-example-cluster\",\"seeds\":\"cassandradatacenter-example-cluster-seed-service\"},\"datacenter-info\":{\"name\":\"cassandradatacenter-example\"}}",
 		currentStatefulSet.Spec.Template.Spec.InitContainers[0].Env[0].Value,
 		"The statefulset env config should not contain a cassandra-yaml entry.")
@@ -1190,15 +1189,15 @@ func TestReconcileRacks_UpdateConfig(t *testing.T) {
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
 	result, err = rc.ReconcileAllRacks()
-	assert.NoErrorf(t, err, "Should not have returned an error")
-	assert.True(t, result.RequeueAfter > 0, "Should requeue request")
+	require.NoErrorf(t, err, "Should not have returned an error")
+	assert.Positive(t, result.RequeueAfter, "Should requeue request")
 
 	currentStatefulSet = &appsv1.StatefulSet{}
 	nsName = types.NamespacedName{Name: desiredStatefulSet.Name, Namespace: desiredStatefulSet.Namespace}
 	err = rc.Client.Get(rc.Ctx, nsName, currentStatefulSet)
-	assert.NoErrorf(t, err, "Client.Get() should not have returned an error")
+	require.NoErrorf(t, err, "Client.Get() should not have returned an error")
 
-	assert.Equal(t,
+	assert.Equal(t, //nolint:testifylint // the exact bytes are in the pod template, a change in them restarts the pods
 		"{\"cassandra-yaml\":{\"authenticator\":\"AllowAllAuthenticator\"},\"cluster-info\":{\"name\":\"cassandradatacenter-example-cluster\",\"seeds\":\"cassandradatacenter-example-cluster-seed-service\"},\"datacenter-info\":{\"name\":\"cassandradatacenter-example\"}}",
 		currentStatefulSet.Spec.Template.Spec.InitContainers[0].Env[0].Value,
 		"The statefulset should contain a cassandra-yaml entry.")
@@ -1809,7 +1808,7 @@ func TestCleanupAfterScaling(t *testing.T) {
 	task := taskList.Items[0]
 	assert.Equal(result.Continue(), r, "expected result of result.Continue()")
 	assert.Equal(taskapi.CommandCleanup, task.Spec.Jobs[0].Command)
-	assert.Equal(0, len(rc.Datacenter.Status.TrackedTasks))
+	assert.Empty(rc.Datacenter.Status.TrackedTasks)
 	assert.Nil(task.Spec.MaxConcurrentPods)
 }
 
@@ -1834,7 +1833,7 @@ func TestCleanupAfterScalingWithTracker(t *testing.T) {
 	require.NoError(t, rc.Client.Get(rc.Ctx, taskKey, task))
 	assert.Equal(taskapi.CommandCleanup, task.Spec.Jobs[0].Command)
 	assert.Equal(result.RequeueSoon(10), r, "expected result of result.RequeueSoon(10)")
-	assert.Equal(1, len(rc.Datacenter.Status.TrackedTasks))
+	assert.Len(rc.Datacenter.Status.TrackedTasks, 1)
 
 	timeNow := metav1.Now()
 	task.Status.CompletionTime = &timeNow
@@ -1842,7 +1841,7 @@ func TestCleanupAfterScalingWithTracker(t *testing.T) {
 
 	r = rc.cleanupAfterScaling()
 	assert.Equal(result.Continue(), r, "expected result of result.Continue()")
-	assert.Equal(0, len(rc.Datacenter.Status.TrackedTasks))
+	assert.Empty(rc.Datacenter.Status.TrackedTasks)
 	assert.Nil(task.Spec.MaxConcurrentPods)
 }
 
@@ -1867,7 +1866,7 @@ func TestCleanupAfterScalingWithParallelAnnotation(t *testing.T) {
 	task := taskList.Items[0]
 	assert.Equal(result.Continue(), r, "expected result of result.Continue()")
 	assert.Equal(taskapi.CommandCleanup, task.Spec.Jobs[0].Command)
-	assert.Equal(0, len(rc.Datacenter.Status.TrackedTasks))
+	assert.Empty(rc.Datacenter.Status.TrackedTasks)
 	assert.Equal(*task.Spec.MaxConcurrentPods, rc.desiredRackInformation[0].NodeCount)
 }
 
@@ -1893,7 +1892,7 @@ func TestStripPassword(t *testing.T) {
 		assert.Fail(t, "Should have returned error")
 	}
 
-	assert.False(t, strings.Contains(err.Error(), password))
+	assert.NotContains(t, err.Error(), password)
 	require.Len(t, requestURIs, 1)
 	assert.Contains(t, requestURIs[0], "/api/v0/ops/auth/role")
 }
@@ -1943,26 +1942,26 @@ func TestNodereplacements(t *testing.T) {
 	}
 
 	err := rc.startReplacePodsIfReplacePodsSpecified()
-	assert.NoError(err)
-	assert.Equal(0, len(rc.Datacenter.Status.NodeReplacements))
+	require.NoError(t, err)
+	assert.Empty(rc.Datacenter.Status.NodeReplacements)
 
 	rc.Datacenter.Spec.DeprecatedReplaceNodes = []string{""}
 	err = rc.startReplacePodsIfReplacePodsSpecified()
-	assert.NoError(err)
-	assert.Equal(0, len(rc.Datacenter.Status.NodeReplacements))
-	assert.Equal(0, len(rc.Datacenter.Spec.DeprecatedReplaceNodes))
+	require.NoError(t, err)
+	assert.Empty(rc.Datacenter.Status.NodeReplacements)
+	assert.Empty(rc.Datacenter.Spec.DeprecatedReplaceNodes)
 
 	rc.Datacenter.Spec.DeprecatedReplaceNodes = []string{"dc1-default-sts-3"} // Does not exist
 	err = rc.startReplacePodsIfReplacePodsSpecified()
-	assert.NoError(err)
-	assert.Equal(0, len(rc.Datacenter.Status.NodeReplacements))
-	assert.Equal(0, len(rc.Datacenter.Spec.DeprecatedReplaceNodes))
+	require.NoError(t, err)
+	assert.Empty(rc.Datacenter.Status.NodeReplacements)
+	assert.Empty(rc.Datacenter.Spec.DeprecatedReplaceNodes)
 
 	rc.Datacenter.Spec.DeprecatedReplaceNodes = []string{"dc1-default-sts-0"}
 	err = rc.startReplacePodsIfReplacePodsSpecified()
-	assert.NoError(err)
-	assert.Equal(1, len(rc.Datacenter.Status.NodeReplacements))
-	assert.Equal(0, len(rc.Datacenter.Spec.DeprecatedReplaceNodes))
+	require.NoError(t, err)
+	assert.Len(rc.Datacenter.Status.NodeReplacements, 1)
+	assert.Empty(rc.Datacenter.Spec.DeprecatedReplaceNodes)
 }
 
 // TestFailedStart verifies the pod is deleted and recorded in FailedStarts if nodeMgmtClient start fails,
@@ -2056,7 +2055,7 @@ func TestFailedStart(t *testing.T) {
 
 	err := rc.startCassandra(epData, pod)
 	// The start is async method, so the error is not returned here
-	assert.Nil(t, err)
+	require.NoError(t, err)
 
 	// controller-runtime cancels the reconcile context when Reconcile returns
 	cancelReconcile()
@@ -2076,7 +2075,7 @@ func TestFailedStart(t *testing.T) {
 
 	close(fakeRecorder.Events)
 	// Should have 2 events, one to indicate Cassandra is starting, one to indicate it failed to start
-	assert.Equal(t, 2, len(fakeRecorder.Events))
+	assert.Len(t, fakeRecorder.Events, 2)
 	server.assertCallCount(t, "/api/v0/lifecycle/start", 1)
 }
 
@@ -2339,7 +2338,7 @@ func TestStartBootstrappedNodes(t *testing.T) {
 
 			gotNotReady, err := rc.startBootstrappedNodes(epData)
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			assert.Equalf(t, tt.wantNotReady, gotNotReady, "expected not ready to be %v", tt.wantNotReady)
 
 			if tt.wantNotReady {
@@ -2798,7 +2797,7 @@ func TestReconciliationContext_startAllNodes(t *testing.T) {
 
 			gotNotReady, err := rc.startAllNodes(epData)
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			assert.Equalf(t, tt.wantNotReady, gotNotReady, "expected not ready to be %v", tt.wantNotReady)
 
 			if tt.wantNotReady {
@@ -2939,7 +2938,7 @@ func TestReconciliationContext_startAllNodes_onlyRackInformation(t *testing.T) {
 
 			gotNotReady, err := rc.startAllNodes(epData)
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			assert.Equalf(t, tt.wantNotReady, gotNotReady, "expected not ready to be %v", tt.wantNotReady)
 			if tt.wantNotReady {
 				select {
@@ -3121,7 +3120,7 @@ func TestStartOneNodePerRack(t *testing.T) {
 				}
 			}
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			assert.Equalf(t, tt.wantNotReady, gotNotReady, "expected not ready to be %v", tt.wantNotReady)
 			expectedStartingCount := 0
 			if tt.wantNotReady {
@@ -3197,7 +3196,7 @@ func TestStartOneNodePerRackFailed(t *testing.T) {
 
 			gotNotReady, err := rc.startOneNodePerRack(epData, tt.seedCount)
 			assert.True(t, gotNotReady)
-			assert.Error(t, err)
+			require.Error(t, err)
 			assert.EqualError(t, err, tt.expectedError)
 		})
 	}
@@ -3401,8 +3400,8 @@ func TestVolumeClaimSizesExpansion(t *testing.T) {
 	pvcs, err := rc.listPVCs(originalStatefulSet.Spec.VolumeClaimTemplates[0].Labels)
 	require.NoError(err)
 	for _, pvc := range pvcs {
-		require.Equal(*rc.Datacenter.Spec.StorageConfig.CassandraDataVolumeClaimSpec.Resources.Requests.Storage(), pvc.Spec.Resources.Requests[corev1.ResourceStorage], fmt.Sprintf("PVC %s should have been resized", pvc.Name))
-		require.Equal(resource.MustParse("2Gi"), pvc.Spec.Resources.Requests[corev1.ResourceStorage], fmt.Sprintf("PVC %s should have been resized to 2Gi", pvc.Name))
+		require.Equal(*rc.Datacenter.Spec.StorageConfig.CassandraDataVolumeClaimSpec.Resources.Requests.Storage(), pvc.Spec.Resources.Requests[corev1.ResourceStorage], "PVC %s should have been resized", pvc.Name)
+		require.Equal(resource.MustParse("2Gi"), pvc.Spec.Resources.Requests[corev1.ResourceStorage], "PVC %s should have been resized to 2Gi", pvc.Name)
 	}
 }
 
@@ -3567,7 +3566,7 @@ func TestDatacenterPods(t *testing.T) {
 		rc.Datacenter,
 		3,
 		imageRegistry)
-	assert.NoErrorf(err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	desiredStatefulSet.Status.ReadyReplicas = *desiredStatefulSet.Spec.Replicas
 
@@ -3595,7 +3594,7 @@ func TestDatacenterPods(t *testing.T) {
 	rc.statefulSets = make([]*appsv1.StatefulSet, len(rackInfo))
 
 	rc.clusterPods = mockPods
-	assert.Equal(int(*desiredStatefulSet.Spec.Replicas), len(rc.datacenterPods()))
+	assert.Len(rc.datacenterPods(), int(*desiredStatefulSet.Spec.Replicas))
 }
 
 func TestDatacenterPodsOldLabels(t *testing.T) {
@@ -3612,7 +3611,7 @@ func TestDatacenterPodsOldLabels(t *testing.T) {
 		rc.Datacenter,
 		3,
 		imageRegistry)
-	assert.NoErrorf(err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	desiredStatefulSet.Status.ReadyReplicas = *desiredStatefulSet.Spec.Replicas
 
@@ -3649,7 +3648,7 @@ func TestDatacenterPodsOldLabels(t *testing.T) {
 	rc.Datacenter.Status.ObservedGeneration = rc.Datacenter.Generation
 
 	// We should still find the pods
-	assert.Equal(int(*desiredStatefulSet.Spec.Replicas), len(rc.datacenterPods()))
+	assert.Len(rc.datacenterPods(), int(*desiredStatefulSet.Spec.Replicas))
 }
 
 func TestDatacenterPodsNoDualFetch(t *testing.T) {
@@ -3666,7 +3665,7 @@ func TestDatacenterPodsNoDualFetch(t *testing.T) {
 		rc.Datacenter,
 		3,
 		imageRegistry)
-	assert.NoErrorf(err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	desiredStatefulSet.Status.ReadyReplicas = *desiredStatefulSet.Spec.Replicas
 
@@ -3703,7 +3702,7 @@ func TestDatacenterPodsNoDualFetch(t *testing.T) {
 	rc.Datacenter.Status.ObservedGeneration = rc.Datacenter.Generation
 
 	// We should still find the pods
-	assert.Equal(int(*desiredStatefulSet.Spec.Replicas), len(rc.datacenterPods()))
+	assert.Len(rc.datacenterPods(), int(*desiredStatefulSet.Spec.Replicas))
 }
 
 func TestCheckRackLabels(t *testing.T) {
@@ -3753,7 +3752,7 @@ func TestCheckPodsReadyAllStarted(t *testing.T) {
 		rc.Datacenter,
 		3,
 		imageRegistry)
-	assert.NoErrorf(err, "error occurred creating statefulset")
+	require.NoErrorf(t, err, "error occurred creating statefulset")
 
 	desiredStatefulSet.Status.ReadyReplicas = *desiredStatefulSet.Spec.Replicas
 
@@ -3946,7 +3945,7 @@ func TestUpdateCassandraNodeStatus_HostIDExtraction(t *testing.T) {
 
 			err := rc.UpdateCassandraNodeStatus(false)
 
-			assert.NoError(t, err, "Unexpected error")
+			require.NoError(t, err, "Unexpected error")
 			assert.Contains(t, rc.Datacenter.Status.NodeStatuses, podName, "Node status not added")
 			assert.Equal(t, tc.expectedHostID, rc.Datacenter.Status.NodeStatuses[podName].HostID, "Host ID not correctly set")
 			server.assertCallCount(t, "/api/v0/metadata/versions/features", 1)
@@ -4440,7 +4439,7 @@ func TestCheckDcPodDisruptionBudget(t *testing.T) {
 
 	pdb = &policyv1.PodDisruptionBudget{}
 	require.NoError(rc.Client.Get(rc.Ctx, pdbName, pdb))
-	require.NotEqual(pdb.Annotations[utils.ResourceHashAnnotationKey], "incorrect")
+	require.NotEqual("incorrect", pdb.Annotations[utils.ResourceHashAnnotationKey])
 
 	// PDB exists, annotation is added -> PDB is deleted.
 	metav1.SetMetaDataAnnotation(&rc.Datacenter.ObjectMeta, api.DisablePodDisruptionBudgetAnnotation, "true")

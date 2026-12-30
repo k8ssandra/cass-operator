@@ -4,7 +4,6 @@
 package reconciliation
 
 import (
-	"fmt"
 	"reflect"
 	"slices"
 	"testing"
@@ -175,7 +174,7 @@ func TestCassandraDatacenter_buildInitContainer_resources_set(t *testing.T) {
 	err := buildInitContainers(dc, "testRack", &podTemplateSpec, imageRegistry)
 	initContainers := podTemplateSpec.Spec.InitContainers
 	assert.NotNil(t, initContainers, "Unexpected init containers received")
-	assert.Nil(t, err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(t, initContainers, 1, "Unexpected number of init containers returned")
 	if !reflect.DeepEqual(dc.Spec.ConfigBuilderResources, initContainers[0].Resources) {
@@ -197,7 +196,7 @@ func TestCassandraDatacenter_buildInitContainer_resources_set_when_not_specified
 	err := buildInitContainers(dc, "testRack", &podTemplateSpec, imageRegistry)
 	initContainers := podTemplateSpec.Spec.InitContainers
 	assert.NotNil(t, initContainers, "Unexpected init containers received")
-	assert.Nil(t, err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(t, initContainers, 1, "Unexpected number of init containers returned")
 	if !reflect.DeepEqual(initContainers[0].Resources, DefaultsConfigInitContainer) {
@@ -233,7 +232,7 @@ func TestCassandraDatacenter_buildInitContainer_with_overrides(t *testing.T) {
 	err := buildInitContainers(dc, "testRack", podTemplateSpec, imageRegistry)
 	initContainers := podTemplateSpec.Spec.InitContainers
 	assert.NotNil(t, initContainers, "Unexpected init containers received")
-	assert.Nil(t, err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(t, initContainers, 1, "Unexpected number of init containers returned")
 	if !reflect.DeepEqual(initContainers[0].Resources, DefaultsConfigInitContainer) {
@@ -241,10 +240,10 @@ func TestCassandraDatacenter_buildInitContainer_with_overrides(t *testing.T) {
 	}
 
 	assert.Contains(t, initContainers[0].Env, corev1.EnvVar{Name: "k1", Value: "v1"},
-		fmt.Sprintf("Unexpected env vars allocated for the init container: %v", initContainers[0].Env))
+		"Unexpected env vars allocated for the init container: %v", initContainers[0].Env)
 
 	assert.Contains(t, initContainers[0].Env, corev1.EnvVar{Name: "USE_HOST_IP_FOR_BROADCAST", Value: "false"},
-		fmt.Sprintf("Unexpected env vars allocated for the init container: %v", initContainers[0].Env))
+		"Unexpected env vars allocated for the init container: %v", initContainers[0].Env)
 }
 
 func TestCassandraDatacenter_buildContainers_systemlogger_resources_set(t *testing.T) {
@@ -270,7 +269,7 @@ func TestCassandraDatacenter_buildContainers_systemlogger_resources_set(t *testi
 	err := buildContainers(dc, podTemplateSpec, imageRegistry)
 	containers := podTemplateSpec.Spec.Containers
 	assert.NotNil(t, containers, "Unexpected containers containers received")
-	assert.Nil(t, err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(t, containers, 2, "Unexpected number of containers containers returned")
 	assert.Equal(t, containers[1].Resources, dc.Spec.SystemLoggerResources,
@@ -290,7 +289,7 @@ func TestCassandraDatacenter_buildContainers_systemlogger_resources_set_when_not
 	err := buildContainers(dc, podTemplateSpec, imageRegistry)
 	containers := podTemplateSpec.Spec.Containers
 	assert.NotNil(t, containers, "Unexpected containers containers received")
-	assert.Nil(t, err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(t, containers, 2, "Unexpected number of containers containers returned")
 	if !reflect.DeepEqual(containers[1].Resources, DefaultsLoggerContainer) {
@@ -323,7 +322,7 @@ func TestCassandraDatacenter_buildContainers_use_cassandra_settings(t *testing.T
 	err := buildContainers(dc, podTemplateSpec, imageRegistry)
 	containers := podTemplateSpec.Spec.Containers
 	assert.NotNil(t, containers, "Unexpected containers containers received")
-	assert.Nil(t, err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(t, containers, 2, "Unexpected number of containers containers returned")
 
@@ -415,17 +414,17 @@ func TestServerConfigInitContainerEnvVars(t *testing.T) {
 		}
 
 		configEnVars, err := getConfigDataEnVars(dc)
-		assert.NoError(t, err, "failed to get config env vars")
+		require.NoError(t, err, "failed to get config env vars")
 
 		tt.want = append(tt.want, configEnVars...)
 
 		if err := buildInitContainers(dc, rack, templateSpec, imageRegistry); err == nil {
-			assert.Equal(t, 1, len(templateSpec.Spec.InitContainers), fmt.Sprintf("%s: expected to find 1 init container", tt.name))
+			assert.Len(t, templateSpec.Spec.InitContainers, 1, "%s: expected to find 1 init container", tt.name)
 
 			initContainer := templateSpec.Spec.InitContainers[0]
-			assert.Equal(t, ServerConfigContainerName, initContainer.Name, fmt.Sprintf("%s: expected to find %s init container", tt.name, ServerConfigContainerName))
+			assert.Equal(t, ServerConfigContainerName, initContainer.Name, "%s: expected to find %s init container", tt.name, ServerConfigContainerName)
 
-			assert.True(t, envVarsMatch(tt.want, initContainer.Env), fmt.Sprintf("%s: wanted %+v, got %+v", tt.name, tt.want, initContainer.Env))
+			assert.True(t, envVarsMatch(tt.want, initContainer.Env), "%s: wanted %+v, got %+v", tt.name, tt.want, initContainer.Env)
 		} else {
 			t.Errorf("%s: failed to build init containers: %s", tt.name, err)
 		}
@@ -454,7 +453,7 @@ func TestCassandraContainerEnvVars(t *testing.T) {
 
 	err := buildContainers(dc, templateSpec, imageRegistry)
 	require.NoError(t, err)
-	assert.Equal(2, len(templateSpec.Spec.Containers), "expected to find 2 containers, cassandra and server-system-logger")
+	assert.Len(templateSpec.Spec.Containers, 2, "expected to find 2 containers, cassandra and server-system-logger")
 
 	cassContainer := findContainer(templateSpec.Spec.Containers, CassandraContainerName)
 	assert.Equal(CassandraContainerName, cassContainer.Name)
@@ -538,7 +537,7 @@ func TestHCDContainerEnvVars(t *testing.T) {
 
 	err := buildContainers(dc, templateSpec, imageRegistry)
 	require.NoError(t, err)
-	assert.Equal(2, len(templateSpec.Spec.Containers), "expected to find 2 containers, cassandra and server-system-logger")
+	assert.Len(templateSpec.Spec.Containers, 2, "expected to find 2 containers, cassandra and server-system-logger")
 
 	cassContainer := findContainer(templateSpec.Spec.Containers, CassandraContainerName)
 	assert.Equal(CassandraContainerName, cassContainer.Name)
@@ -575,7 +574,7 @@ func TestDSEContainerEnvVars(t *testing.T) {
 
 	err := buildContainers(dc, templateSpec, imageRegistry)
 	require.NoError(t, err)
-	assert.Equal(2, len(templateSpec.Spec.Containers), "expected to find 2 containers, cassandra and server-system-logger")
+	assert.Len(templateSpec.Spec.Containers, 2, "expected to find 2 containers, cassandra and server-system-logger")
 
 	cassContainer := findContainer(templateSpec.Spec.Containers, CassandraContainerName)
 	assert.Equal(CassandraContainerName, cassContainer.Name)
@@ -611,12 +610,12 @@ func TestLoggerContainerEnvVars(t *testing.T) {
 
 	err := buildContainers(dc, templateSpec, imageRegistry)
 	require.NoError(t, err)
-	assert.Equal(2, len(templateSpec.Spec.Containers), "expected to find 2 containers, cassandra and server-system-logger")
+	assert.Len(templateSpec.Spec.Containers, 2, "expected to find 2 containers, cassandra and server-system-logger")
 
 	loggerContainer := findContainer(templateSpec.Spec.Containers, SystemLoggerContainerName)
 	assert.Equal(SystemLoggerContainerName, loggerContainer.Name)
 
-	assert.Equal(6, len(loggerContainer.Env))
+	assert.Len(loggerContainer.Env, 6)
 
 	assert.True(envVarsContains(loggerContainer.Env, podNameEnvVar))
 	assert.True(envVarsContains(loggerContainer.Env, nodeNameEnvVar))
@@ -654,7 +653,7 @@ func TestCassandraDatacenter_buildContainers_override_other_containers(t *testin
 	err := buildContainers(dc, podTemplateSpec, imageRegistry)
 	containers := podTemplateSpec.Spec.Containers
 	assert.NotNil(t, containers, "Unexpected containers containers received")
-	assert.Nil(t, err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(t, containers, 2, "Unexpected number of containers containers returned")
 
@@ -704,8 +703,8 @@ func TestCassandraDatacenter_buildPodTemplateSpec_containers_merge(t *testing.T)
 	}
 	got, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
 
-	assert.NoError(t, err, "should not have gotten error when building podTemplateSpec")
-	assert.Equal(t, 3, len(got.Spec.Containers))
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
+	assert.Len(t, got.Spec.Containers, 3)
 	if !reflect.DeepEqual(testContainer, got.Spec.Containers[0]) {
 		t.Errorf("third container = %v, want %v", got, testContainer)
 	}
@@ -740,8 +739,8 @@ func TestCassandraDatacenter_buildPodTemplateSpec_initcontainers_merge(t *testin
 	}
 	got, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
 
-	assert.NoError(t, err, "should not have gotten error when building podTemplateSpec")
-	assert.Equal(t, 2, len(got.Spec.InitContainers))
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
+	assert.Len(t, got.Spec.InitContainers, 2)
 	if !reflect.DeepEqual(testContainer, got.Spec.InitContainers[0]) {
 		t.Errorf("second init container = %+v\n, want %+v", got.Spec.InitContainers[0], testContainer)
 	}
@@ -783,11 +782,11 @@ func TestCassandraDatacenter_buildPodTemplateSpec_add_initContainer_after_config
 
 	podTemplateSpec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
 
-	assert.NoError(t, err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 
 	initContainers := podTemplateSpec.Spec.InitContainers
-	assert.Equal(t, 2, len(initContainers))
-	assert.Equal(t, initContainers[0].Name, ServerConfigContainerName)
+	assert.Len(t, initContainers, 2)
+	assert.Equal(t, ServerConfigContainerName, initContainers[0].Name)
 	assert.Equal(t, initContainers[1].Name, initContainer.Name)
 }
 
@@ -842,25 +841,25 @@ func TestCassandraDatacenter_buildPodTemplateSpec_add_initContainer_with_volumes
 
 	podTemplateSpec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], true, imageRegistry)
 
-	assert.NoError(t, err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 
 	initContainers := podTemplateSpec.Spec.InitContainers
 
-	assert.Equal(t, 2, len(initContainers))
+	assert.Len(t, initContainers, 2)
 	assert.Equal(t, "test", initContainers[0].Name)
-	assert.Equal(t, 3, len(initContainers[0].VolumeMounts))
+	assert.Len(t, initContainers[0].VolumeMounts, 3)
 	// We use a contains check here because the ordering is not important
 	assert.True(t, volumeMountsContains(initContainers[0].VolumeMounts, volumeMountNameMatcher(PvcName)))
 	assert.True(t, volumeMountsContains(initContainers[0].VolumeMounts, volumeMountNameMatcher("test-data")))
 	assert.True(t, volumeMountsContains(initContainers[0].VolumeMounts, volumeMountNameMatcher("server-config")))
 
 	assert.Equal(t, ServerConfigContainerName, initContainers[1].Name)
-	assert.Equal(t, 1, len(initContainers[1].VolumeMounts))
+	assert.Len(t, initContainers[1].VolumeMounts, 1)
 	// We use a contains check here because the ordering is not important
 	assert.True(t, volumeMountsContains(initContainers[1].VolumeMounts, volumeMountNameMatcher("server-config")))
 
 	volumes := podTemplateSpec.Spec.Volumes
-	assert.Equal(t, 6, len(volumes))
+	assert.Len(t, volumes, 6)
 	// We use a contains check here because the ordering is not important
 	assert.True(t, volumesContains(volumes, volumeNameMatcher("server-config")))
 	assert.True(t, volumesContains(volumes, volumeNameMatcher("test-data")))
@@ -869,13 +868,13 @@ func TestCassandraDatacenter_buildPodTemplateSpec_add_initContainer_with_volumes
 	assert.True(t, volumesContains(volumes, volumeNameMatcher("tmp")))
 
 	containers := podTemplateSpec.Spec.Containers
-	assert.Equal(t, 2, len(containers))
+	assert.Len(t, containers, 2)
 
 	cassandraContainer := findContainer(containers, CassandraContainerName)
 	assert.NotNil(t, cassandraContainer)
 
 	cassandraVolumeMounts := cassandraContainer.VolumeMounts
-	assert.Equal(t, 5, len(cassandraVolumeMounts))
+	assert.Len(t, cassandraVolumeMounts, 5)
 	assert.True(t, volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("server-config")))
 	assert.True(t, volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("server-logs")))
 	assert.True(t, volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("encryption-cred-storage")))
@@ -886,7 +885,7 @@ func TestCassandraDatacenter_buildPodTemplateSpec_add_initContainer_with_volumes
 	assert.NotNil(t, loggerContainer)
 
 	loggerVolumeMounts := loggerContainer.VolumeMounts
-	assert.Equal(t, 2, len(loggerVolumeMounts))
+	assert.Len(t, loggerVolumeMounts, 2)
 	assert.True(t, volumeMountsContains(loggerVolumeMounts, volumeMountNameMatcher("server-logs")))
 	assert.True(t, volumeMountsContains(loggerVolumeMounts, volumeMountNameMatcher("vector-lib")))
 }
@@ -952,20 +951,20 @@ func TestCassandraDatacenter_buildPodTemplateSpec_add_container_with_volumes(t *
 
 	podTemplateSpec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], true, imageRegistry)
 
-	assert.NoError(t, err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 
 	initContainers := podTemplateSpec.Spec.InitContainers
 
-	assert.Equal(t, 1, len(initContainers))
+	assert.Len(t, initContainers, 1)
 	assert.Equal(t, ServerConfigContainerName, initContainers[0].Name)
 
 	serverConfigInitContainer := initContainers[0]
-	assert.Equal(t, 1, len(serverConfigInitContainer.VolumeMounts))
+	assert.Len(t, serverConfigInitContainer.VolumeMounts, 1)
 	// We use a contains check here because the ordering is not important
 	assert.True(t, volumeMountsContains(serverConfigInitContainer.VolumeMounts, volumeMountNameMatcher("server-config")))
 
 	volumes := podTemplateSpec.Spec.Volumes
-	assert.Equal(t, 6, len(volumes))
+	assert.Len(t, volumes, 6)
 	// We use a contains check here because the ordering is not important
 	assert.True(t, volumesContains(volumes, volumeNameMatcher("server-config")))
 	assert.True(t, volumesContains(volumes, volumeNameMatcher("test-data")))
@@ -974,12 +973,12 @@ func TestCassandraDatacenter_buildPodTemplateSpec_add_container_with_volumes(t *
 	assert.True(t, volumesContains(volumes, volumeNameMatcher("tmp")))
 
 	containers := podTemplateSpec.Spec.Containers
-	assert.Equal(t, 3, len(containers))
+	assert.Len(t, containers, 3)
 
 	testContainer := findContainer(containers, "test")
 	assert.NotNil(t, testContainer)
 
-	assert.Equal(t, 3, len(testContainer.VolumeMounts))
+	assert.Len(t, testContainer.VolumeMounts, 3)
 	// We use a contains check here because the ordering is not important
 	assert.True(t, volumeMountsContains(testContainer.VolumeMounts, volumeMountNameMatcher(PvcName)))
 	assert.True(t, volumeMountsContains(testContainer.VolumeMounts, volumeMountNameMatcher("test-data")))
@@ -989,7 +988,7 @@ func TestCassandraDatacenter_buildPodTemplateSpec_add_container_with_volumes(t *
 	assert.NotNil(t, cassandraContainer)
 
 	cassandraVolumeMounts := cassandraContainer.VolumeMounts
-	assert.Equal(t, 6, len(cassandraVolumeMounts))
+	assert.Len(t, cassandraVolumeMounts, 6)
 	assert.True(t, volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("server-config")))
 	assert.True(t, volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("server-logs")))
 	assert.True(t, volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("encryption-cred-storage")))
@@ -1001,7 +1000,7 @@ func TestCassandraDatacenter_buildPodTemplateSpec_add_container_with_volumes(t *
 	assert.NotNil(t, loggerContainer)
 
 	loggerVolumeMounts := loggerContainer.VolumeMounts
-	assert.Equal(t, 2, len(loggerVolumeMounts))
+	assert.Len(t, loggerVolumeMounts, 2)
 	assert.True(t, volumeMountsContains(loggerVolumeMounts, volumeMountNameMatcher("server-logs")))
 	assert.True(t, volumeMountsContains(loggerVolumeMounts, volumeMountNameMatcher("vector-lib")))
 
@@ -1010,20 +1009,20 @@ func TestCassandraDatacenter_buildPodTemplateSpec_add_container_with_volumes(t *
 	testZoneRack.NodeAffinityLabels = map[string]string{zoneLabel: "testzone"}
 	dc.Spec.Racks[0] = testZoneRack
 	podTemplateSpec, err = buildPodTemplateSpec(dc, testZoneRack, false, imageRegistry)
-	assert.NoError(t, err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 
 	volumes = podTemplateSpec.Spec.Volumes
-	assert.Equal(t, 5, len(volumes))
+	assert.Len(t, volumes, 5)
 	assert.False(t, volumesContains(volumes, volumeNameMatcher("encryption-cred-storage")))
 
 	containers = podTemplateSpec.Spec.Containers
-	assert.Equal(t, 3, len(containers))
+	assert.Len(t, containers, 3)
 
 	cassandraContainer = findContainer(containers, CassandraContainerName)
 	assert.NotNil(t, cassandraContainer)
 
 	cassandraVolumeMounts = cassandraContainer.VolumeMounts
-	assert.Equal(t, 5, len(cassandraVolumeMounts))
+	assert.Len(t, cassandraVolumeMounts, 5)
 	assert.False(t, volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("encryption-cred-storage")))
 }
 
@@ -1108,7 +1107,7 @@ func TestCassandraDatacenter_buildPodTemplateSpec_labels_merge(t *testing.T) {
 	expected["app.kubernetes.io/managed-by"] = oplabels.ManagedByLabelValue
 	expected["abc"] = "123"
 
-	assert.NoError(t, err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 	if !reflect.DeepEqual(expected, got) {
 		t.Errorf("labels = %v, want %v", got, expected)
 	}
@@ -1146,7 +1145,7 @@ func TestCassandraDatacenter_buildContainers_additional_labels(t *testing.T) {
 	expectedLabels["abc"] = "123"
 	expectedLabels["Add"] = "Label"
 
-	assert.NoError(t, err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 	if !reflect.DeepEqual(expectedLabels, gotLabels) {
 		t.Errorf("labels = %v, want %v", gotLabels, expectedLabels)
 	}
@@ -1185,7 +1184,7 @@ func TestCassandraDatacenter_buildPodTemplateSpec_overrideSecurityContext(t *tes
 
 	spec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
 
-	assert.NoError(t, err, "should not have gotten an error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten an error when building podTemplateSpec")
 	assert.NotNil(t, spec)
 
 	expected := &corev1.PodSecurityContext{
@@ -1234,15 +1233,15 @@ func TestCassandraDatacenter_buildPodTemplateSpec_do_not_propagate_volumes(t *te
 	}
 
 	spec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], true, imageRegistry)
-	assert.NoError(t, err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 
 	initContainers := spec.Spec.InitContainers
 
-	assert.Equal(t, 1, len(initContainers))
+	assert.Len(t, initContainers, 1)
 	assert.Equal(t, ServerConfigContainerName, initContainers[0].Name)
 
 	serverConfigInitContainer := initContainers[0]
-	assert.Equal(t, 2, len(serverConfigInitContainer.VolumeMounts))
+	assert.Len(t, serverConfigInitContainer.VolumeMounts, 2)
 	// We use a contains check here because the ordering is not important
 	assert.True(t, volumeMountsContains(serverConfigInitContainer.VolumeMounts, volumeMountNameMatcher("server-config")))
 	assert.True(t, volumeMountsContains(serverConfigInitContainer.VolumeMounts, volumeMountNameMatcher("extra")))
@@ -1252,7 +1251,7 @@ func TestCassandraDatacenter_buildPodTemplateSpec_do_not_propagate_volumes(t *te
 	assert.NotNil(t, cassandraContainer)
 
 	cassandraVolumeMounts := cassandraContainer.VolumeMounts
-	assert.Equal(t, 5, len(cassandraVolumeMounts))
+	assert.Len(t, cassandraVolumeMounts, 5)
 	assert.True(t, volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("server-config")))
 	assert.True(t, volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("server-logs")))
 	assert.True(t, volumeMountsContains(cassandraVolumeMounts, volumeMountNameMatcher("encryption-cred-storage")))
@@ -1263,7 +1262,7 @@ func TestCassandraDatacenter_buildPodTemplateSpec_do_not_propagate_volumes(t *te
 	assert.NotNil(t, systemLoggerContainer)
 
 	systemLoggerVolumeMounts := systemLoggerContainer.VolumeMounts
-	assert.Equal(t, 2, len(systemLoggerVolumeMounts))
+	assert.Len(t, systemLoggerVolumeMounts, 2)
 	assert.True(t, volumeMountsContains(systemLoggerVolumeMounts, volumeMountNameMatcher("server-logs")))
 	assert.True(t, volumeMountsContains(systemLoggerVolumeMounts, volumeMountNameMatcher("vector-lib")))
 }
@@ -1302,15 +1301,15 @@ func TestCassandraDatacenter_buildPodTemplateSpec_clientImage(t *testing.T) {
 	// 4.0 should not have the client image or new config builder, 4.1 should
 
 	spec40, err := buildPodTemplateSpec(dc40, dc40.Spec.Racks[0], false, imageRegistry)
-	assert.NoError(err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 
 	initContainers := spec40.Spec.InitContainers
 
-	assert.Equal(1, len(initContainers))
+	assert.Len(initContainers, 1)
 	assert.Equal(ServerConfigContainerName, initContainers[0].Name)
 
 	volumes := spec40.Spec.Volumes
-	assert.Equal(4, len(volumes))
+	assert.Len(volumes, 4)
 	// We use a contains check here because the ordering is not important
 	assert.True(volumesContains(volumes, volumeNameMatcher("server-config")))
 	assert.True(volumesContains(volumes, volumeNameMatcher("server-logs")))
@@ -1318,27 +1317,27 @@ func TestCassandraDatacenter_buildPodTemplateSpec_clientImage(t *testing.T) {
 	assert.True(volumesContains(volumes, volumeNameMatcher("tmp")))
 
 	spec41, err := buildPodTemplateSpec(dc41, dc41.Spec.Racks[0], false, imageRegistry)
-	assert.NoError(err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 
 	initContainers = spec41.Spec.InitContainers
 
-	assert.Equal(2, len(initContainers))
+	assert.Len(initContainers, 2)
 
 	serverBaseConfigInitContainer := initContainers[0]
 	assert.Equal(ServerBaseConfigContainerName, serverBaseConfigInitContainer.Name)
-	assert.Equal(1, len(serverBaseConfigInitContainer.VolumeMounts))
+	assert.Len(serverBaseConfigInitContainer.VolumeMounts, 1)
 	// We use a contains check here because the ordering is not important
 	assert.True(volumeMountsContains(serverBaseConfigInitContainer.VolumeMounts, volumeMountNameMatcher("server-config-base")))
 
 	serverConfigInitContainer := initContainers[1]
 	assert.Equal(ServerConfigContainerName, serverConfigInitContainer.Name)
-	assert.Equal(2, len(serverConfigInitContainer.VolumeMounts))
+	assert.Len(serverConfigInitContainer.VolumeMounts, 2)
 	// We use a contains check here because the ordering is not important
 	assert.True(volumeMountsContains(serverConfigInitContainer.VolumeMounts, volumeMountNameMatcher("server-config")))
 	assert.True(volumeMountsContains(serverConfigInitContainer.VolumeMounts, volumeMountNameMatcher("server-config-base")))
 
 	volumes = spec41.Spec.Volumes
-	assert.Equal(5, len(volumes))
+	assert.Len(volumes, 5)
 	// We use a contains check here because the ordering is not important
 	assert.True(volumesContains(volumes, volumeNameMatcher("server-config")))
 	assert.True(volumesContains(volumes, volumeNameMatcher("server-logs")))
@@ -1376,27 +1375,27 @@ func TestCassandraDatacenter_buildPodTemplateSpec_clientImage_withContainerOverr
 	}
 
 	spec41, err := buildPodTemplateSpec(dc41, dc41.Spec.Racks[0], false, imageRegistry)
-	assert.NoError(err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 
 	initContainers := spec41.Spec.InitContainers
 
-	assert.Equal(2, len(initContainers))
+	assert.Len(initContainers, 2)
 
 	serverBaseConfigInitContainer := initContainers[0]
 	assert.Equal(ServerBaseConfigContainerName, serverBaseConfigInitContainer.Name)
-	assert.Equal(1, len(serverBaseConfigInitContainer.VolumeMounts))
+	assert.Len(serverBaseConfigInitContainer.VolumeMounts, 1)
 	// We use a contains check here because the ordering is not important
 	assert.True(volumeMountsContains(serverBaseConfigInitContainer.VolumeMounts, volumeMountNameMatcher("server-config-base")))
 
 	serverConfigInitContainer := initContainers[1]
 	assert.Equal(ServerConfigContainerName, serverConfigInitContainer.Name)
-	assert.Equal(2, len(serverConfigInitContainer.VolumeMounts))
+	assert.Len(serverConfigInitContainer.VolumeMounts, 2)
 	// We use a contains check here because the ordering is not important
 	assert.True(volumeMountsContains(serverConfigInitContainer.VolumeMounts, volumeMountNameMatcher("server-config")))
 	assert.True(volumeMountsContains(serverConfigInitContainer.VolumeMounts, volumeMountNameMatcher("server-config-base")))
 
 	volumes := spec41.Spec.Volumes
-	assert.Equal(5, len(volumes))
+	assert.Len(volumes, 5)
 	// We use a contains check here because the ordering is not important
 	assert.True(volumesContains(volumes, volumeNameMatcher("server-config")))
 	assert.True(volumesContains(volumes, volumeNameMatcher("server-logs")))
@@ -1433,9 +1432,9 @@ func TestCassandraDatacenter_buildPodTemplateSpec_clientImage_withContainerOverr
 	}
 
 	spec41, err = buildPodTemplateSpec(dc41, dc41.Spec.Racks[0], false, imageRegistry)
-	assert.NoError(err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 	initContainers = spec41.Spec.InitContainers
-	assert.Equal(3, len(initContainers))
+	assert.Len(initContainers, 3)
 
 	assert.Equal(ServerBaseConfigContainerName, initContainers[1].Name)
 	assert.Equal(ServerConfigContainerName, initContainers[2].Name)
@@ -1469,9 +1468,9 @@ func TestCassandraDatacenter_buildPodTemplateSpec_clientImage_withContainerOverr
 	}
 
 	spec41, err = buildPodTemplateSpec(dc41, dc41.Spec.Racks[0], false, imageRegistry)
-	assert.NoError(err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 	initContainers = spec41.Spec.InitContainers
-	assert.Equal(3, len(initContainers))
+	assert.Len(initContainers, 3)
 
 	assert.Equal(ServerBaseConfigContainerName, initContainers[0].Name)
 	assert.Equal("my-own-init-container", initContainers[1].Name)
@@ -1506,9 +1505,9 @@ func TestCassandraDatacenter_buildPodTemplateSpec_clientImage_withContainerOverr
 	}
 
 	spec41, err = buildPodTemplateSpec(dc41, dc41.Spec.Racks[0], false, imageRegistry)
-	assert.NoError(err, "should not have gotten error when building podTemplateSpec")
+	require.NoError(t, err, "should not have gotten error when building podTemplateSpec")
 	initContainers = spec41.Spec.InitContainers
-	assert.Equal(3, len(initContainers))
+	assert.Len(initContainers, 3)
 
 	assert.Equal(ServerBaseConfigContainerName, initContainers[0].Name)
 	assert.Equal(ServerConfigContainerName, initContainers[1].Name)
@@ -1531,7 +1530,7 @@ func TestCassandraDatacenter_buildContainers_DisableSystemLoggerSidecar(t *testi
 
 	err := buildContainers(dc, podTemplateSpec, imageRegistry)
 
-	assert.NoError(t, err, "should not have gotten error from calling buildContainers()")
+	require.NoError(t, err, "should not have gotten error from calling buildContainers()")
 
 	assert.Len(t, podTemplateSpec.Spec.Containers, 1, "should have one container in the podTemplateSpec")
 	assert.Equal(t, "cassandra", podTemplateSpec.Spec.Containers[0].Name)
@@ -1553,7 +1552,7 @@ func TestCassandraDatacenter_buildContainers_EnableSystemLoggerSidecar_CustomIma
 
 	err := buildContainers(dc, podTemplateSpec, imageRegistry)
 
-	assert.NoError(t, err, "should not have gotten error from calling buildContainers()")
+	require.NoError(t, err, "should not have gotten error from calling buildContainers()")
 
 	assert.Len(t, podTemplateSpec.Spec.Containers, 2, "should have two containers in the podTemplateSpec")
 	assert.Equal(t, "cassandra", podTemplateSpec.Spec.Containers[0].Name)
@@ -1685,7 +1684,7 @@ func TestTolerations(t *testing.T) {
 
 	spec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
 
-	assert.NoError(t, err, "failed to build PodTemplateSpec")
+	require.NoError(t, err, "failed to build PodTemplateSpec")
 	// using ElementsMatch instead of Equal because we do not really care about ordering.
 	assert.ElementsMatch(t, tolerations, spec.Spec.Tolerations, "tolerations do not match")
 
@@ -1720,7 +1719,7 @@ func TestTolerations(t *testing.T) {
 
 	spec, err = buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
 
-	assert.NoError(t, err, "failed to build PodTemplateSpec")
+	require.NoError(t, err, "failed to build PodTemplateSpec")
 	// using ElementsMatch instead of Equal because we do not really care about ordering.
 	assert.ElementsMatch(t, tolerations, spec.Spec.Tolerations, "tolerations do not match")
 }
@@ -1922,7 +1921,7 @@ func TestPorts(t *testing.T) {
 		if podTemplateSpec == nil {
 			podTemplateSpec = &corev1.PodTemplateSpec{}
 		}
-		assert.NoError(buildContainers(test.dc, podTemplateSpec, imageRegistry))
+		require.NoError(t, buildContainers(test.dc, podTemplateSpec, imageRegistry))
 		cassandraContainer := findContainer(podTemplateSpec.Spec.Containers, CassandraContainerName)
 		assert.NotNil(cassandraContainer)
 		containerPorts := make([]int32, len(cassandraContainer.Ports))
@@ -2063,7 +2062,7 @@ func TestServiceAccountPrecedence(t *testing.T) {
 
 	for _, test := range tests {
 		pds, err := buildPodTemplateSpec(test.dc, test.dc.Spec.Racks[0], false, imageRegistry)
-		assert.NoError(err)
+		require.NoError(t, err)
 		assert.Equal(test.accountName, pds.Spec.ServiceAccountName)
 	}
 }
@@ -2085,11 +2084,11 @@ func TestReadOnlyRootFilesystemVolumeChanges(t *testing.T) {
 	}
 
 	podTemplateSpec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
-	assert.NoError(err, "failed to build PodTemplateSpec")
+	require.NoError(t, err, "failed to build PodTemplateSpec")
 
 	initContainers := podTemplateSpec.Spec.InitContainers
 	assert.NotNil(initContainers, "No init containers were found")
-	assert.NoError(err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(initContainers, 2, "Unexpected number of init containers returned")
 	assert.Equal(ServerBaseConfigContainerName, initContainers[0].Name)
@@ -2101,9 +2100,9 @@ func TestReadOnlyRootFilesystemVolumeChanges(t *testing.T) {
 				Name:      "server-config-base",
 				MountPath: "/cassandra-base-config",
 			},
-		}), fmt.Sprintf("Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts))
+		}), "Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts)
 
-	assert.Equal(initContainers[0].Args[1], "cp -rf /etc/cassandra/* /cassandra-base-config/")
+	assert.Equal("cp -rf /etc/cassandra/* /cassandra-base-config/", initContainers[0].Args[1])
 
 	assert.True(reflect.DeepEqual(initContainers[1].VolumeMounts,
 		[]corev1.VolumeMount{
@@ -2115,11 +2114,11 @@ func TestReadOnlyRootFilesystemVolumeChanges(t *testing.T) {
 				Name:      "server-config-base",
 				MountPath: "/cassandra-base-config",
 			},
-		}), fmt.Sprintf("Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts))
+		}), "Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts)
 
 	containers := podTemplateSpec.Spec.Containers
 	assert.NotNil(containers, "No containers were found")
-	assert.NoError(err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(containers, 2, "Unexpected number of containers containers returned")
 	assert.Equal("cassandra", containers[0].Name)
@@ -2147,7 +2146,7 @@ func TestReadOnlyRootFilesystemVolumeChanges(t *testing.T) {
 				Name:      "server-config",
 				MountPath: "/config",
 			},
-		}), fmt.Sprintf("Unexpected volume mounts for the cassandra container: %v", containers[0].VolumeMounts))
+		}), "Unexpected volume mounts for the cassandra container: %v", containers[0].VolumeMounts)
 
 	// TODO Verify MCAC is disabled since it will fail with ReadOnlyRootFilesystem
 	mcacDisabled := corev1.EnvVar{Name: "MGMT_API_DISABLE_MCAC", Value: "true"}
@@ -2171,11 +2170,11 @@ func TestReadOnlyRootFilesystemVolumeChangesHCD(t *testing.T) {
 	}
 
 	podTemplateSpec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
-	assert.NoError(err, "failed to build PodTemplateSpec")
+	require.NoError(t, err, "failed to build PodTemplateSpec")
 
 	initContainers := podTemplateSpec.Spec.InitContainers
 	assert.NotNil(initContainers, "No init containers were found")
-	assert.NoError(err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(initContainers, 2, "Unexpected number of init containers returned")
 	assert.Equal(ServerBaseConfigContainerName, initContainers[0].Name)
@@ -2187,9 +2186,9 @@ func TestReadOnlyRootFilesystemVolumeChangesHCD(t *testing.T) {
 				Name:      "server-config-base",
 				MountPath: "/cassandra-base-config",
 			},
-		}), fmt.Sprintf("Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts))
+		}), "Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts)
 
-	assert.Equal(initContainers[0].Args[1], "cp -rf /opt/hcd/resources/cassandra/conf/* /cassandra-base-config/")
+	assert.Equal("cp -rf /opt/hcd/resources/cassandra/conf/* /cassandra-base-config/", initContainers[0].Args[1])
 
 	assert.True(reflect.DeepEqual(initContainers[1].VolumeMounts,
 		[]corev1.VolumeMount{
@@ -2201,11 +2200,11 @@ func TestReadOnlyRootFilesystemVolumeChangesHCD(t *testing.T) {
 				Name:      "server-config-base",
 				MountPath: "/cassandra-base-config",
 			},
-		}), fmt.Sprintf("Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts))
+		}), "Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts)
 
 	containers := podTemplateSpec.Spec.Containers
 	assert.NotNil(containers, "No containers were found")
-	assert.NoError(err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(containers, 2, "Unexpected number of containers containers returned")
 	assert.Equal("cassandra", containers[0].Name)
@@ -2233,7 +2232,7 @@ func TestReadOnlyRootFilesystemVolumeChangesHCD(t *testing.T) {
 				Name:      "server-config",
 				MountPath: "/config",
 			},
-		}), fmt.Sprintf("Unexpected volume mounts for the cassandra container: %v", containers[0].VolumeMounts))
+		}), "Unexpected volume mounts for the cassandra container: %v", containers[0].VolumeMounts)
 
 	mcacDisabled := corev1.EnvVar{Name: "MGMT_API_DISABLE_MCAC", Value: "true"}
 	assert.True(envVarsContains(containers[0].Env, mcacDisabled))
@@ -2256,11 +2255,11 @@ func TestReadOnlyRootFilesystemVolumeChangesDSE(t *testing.T) {
 	}
 
 	podTemplateSpec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
-	assert.NoError(err, "failed to build PodTemplateSpec")
+	require.NoError(t, err, "failed to build PodTemplateSpec")
 
 	initContainers := podTemplateSpec.Spec.InitContainers
 	assert.NotNil(initContainers, "No init containers were found")
-	assert.NoError(err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(initContainers, 2, "Unexpected number of init containers returned")
 	assert.Equal(ServerBaseConfigContainerName, initContainers[0].Name)
@@ -2272,7 +2271,7 @@ func TestReadOnlyRootFilesystemVolumeChangesDSE(t *testing.T) {
 				Name:      "server-config",
 				MountPath: "/config",
 			},
-		}), fmt.Sprintf("Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts))
+		}), "Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts)
 
 	assert.True(reflect.DeepEqual(initContainers[1].VolumeMounts,
 		[]corev1.VolumeMount{
@@ -2280,11 +2279,11 @@ func TestReadOnlyRootFilesystemVolumeChangesDSE(t *testing.T) {
 				Name:      "server-config",
 				MountPath: "/config",
 			},
-		}), fmt.Sprintf("Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts))
+		}), "Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts)
 
 	containers := podTemplateSpec.Spec.Containers
 	assert.NotNil(containers, "No containers were found")
-	assert.NoError(err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(containers, 2, "Unexpected number of containers containers returned")
 	assert.Equal("cassandra", containers[0].Name)
@@ -2324,7 +2323,7 @@ func TestReadOnlyRootFilesystemVolumeChangesDSE(t *testing.T) {
 				Name:      "server-config",
 				MountPath: "/config",
 			},
-		}), fmt.Sprintf("Unexpected volume mounts for the cassandra container: %v", containers[0].VolumeMounts))
+		}), "Unexpected volume mounts for the cassandra container: %v", containers[0].VolumeMounts)
 
 	// Test that cassandra-base-config isn't here
 
@@ -2352,11 +2351,11 @@ func TestReadOnlyRootFilesystemVolumeChangesDSEWithClient(t *testing.T) {
 	}
 
 	podTemplateSpec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
-	assert.NoError(err, "failed to build PodTemplateSpec")
+	require.NoError(t, err, "failed to build PodTemplateSpec")
 
 	initContainers := podTemplateSpec.Spec.InitContainers
 	assert.NotNil(initContainers, "No init containers were found")
-	assert.NoError(err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(initContainers, 2, "Unexpected number of init containers returned")
 	assert.Equal(ServerBaseConfigContainerName, initContainers[0].Name)
@@ -2368,9 +2367,9 @@ func TestReadOnlyRootFilesystemVolumeChangesDSEWithClient(t *testing.T) {
 				Name:      "server-config-base",
 				MountPath: "/cassandra-base-config",
 			},
-		}), fmt.Sprintf("Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts))
+		}), "Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts)
 
-	assert.Equal(initContainers[0].Args[1], "cp -rf /opt/dse/resources/cassandra/conf/* /cassandra-base-config/")
+	assert.Equal("cp -rf /opt/dse/resources/cassandra/conf/* /cassandra-base-config/", initContainers[0].Args[1])
 
 	assert.True(reflect.DeepEqual(initContainers[1].VolumeMounts,
 		[]corev1.VolumeMount{
@@ -2382,11 +2381,11 @@ func TestReadOnlyRootFilesystemVolumeChangesDSEWithClient(t *testing.T) {
 				Name:      "server-config-base",
 				MountPath: "/cassandra-base-config",
 			},
-		}), fmt.Sprintf("Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts))
+		}), "Unexpected volume mounts for the base config container: %v", initContainers[0].VolumeMounts)
 
 	containers := podTemplateSpec.Spec.Containers
 	assert.NotNil(containers, "No containers were found")
-	assert.NoError(err, "Unexpected error encountered")
+	require.NoError(t, err, "Unexpected error encountered")
 
 	assert.Len(containers, 2, "Unexpected number of containers containers returned")
 	assert.Equal("cassandra", containers[0].Name)
@@ -2418,7 +2417,7 @@ func TestReadOnlyRootFilesystemVolumeChangesDSEWithClient(t *testing.T) {
 				Name:      "server-config",
 				MountPath: "/config",
 			},
-		}), fmt.Sprintf("Unexpected volume mounts for the cassandra container: %v", containers[0].VolumeMounts))
+		}), "Unexpected volume mounts for the cassandra container: %v", containers[0].VolumeMounts)
 
 	// Test that cassandra-base-config isn't here
 
@@ -2478,7 +2477,7 @@ func TestReadOnlyRootFilesystemWithSecurityContext(t *testing.T) {
 	}
 
 	podTemplateSpec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
-	assert.NoError(err, "failed to build PodTemplateSpec")
+	require.NoError(t, err, "failed to build PodTemplateSpec")
 
 	initContainers := podTemplateSpec.Spec.InitContainers
 	assert.Len(initContainers, 2, "Unexpected number of init containers returned")
@@ -2489,33 +2488,33 @@ func TestReadOnlyRootFilesystemWithSecurityContext(t *testing.T) {
 	// The cassandra container should get readOnlyRootFilesystem from the top-level field, but also retain the
 	// capabilities from the podTemplateSpec.
 	assert.Equal(CassandraContainerName, containers[0].Name)
-	assert.Equal(containers[0].SecurityContext, &corev1.SecurityContext{
+	assert.Equal(&corev1.SecurityContext{
 		ReadOnlyRootFilesystem:   new(true),
 		AllowPrivilegeEscalation: new(false),
 		Capabilities:             &corev1.Capabilities{Drop: []corev1.Capability{"ALL"}},
-	})
+	}, containers[0].SecurityContext)
 
 	// Other containers should just get the podTemplateSpec contents.
 	assert.Equal(ServerBaseConfigContainerName, initContainers[0].Name)
-	assert.Equal(initContainers[0].SecurityContext, &corev1.SecurityContext{
+	assert.Equal(&corev1.SecurityContext{
 		ReadOnlyRootFilesystem:   new(true),
 		AllowPrivilegeEscalation: new(false),
 		Capabilities:             &corev1.Capabilities{Drop: []corev1.Capability{"ALL"}},
-	})
+	}, initContainers[0].SecurityContext)
 
 	assert.Equal(ServerConfigContainerName, initContainers[1].Name)
-	assert.Equal(initContainers[1].SecurityContext, &corev1.SecurityContext{
+	assert.Equal(&corev1.SecurityContext{
 		ReadOnlyRootFilesystem:   new(true),
 		AllowPrivilegeEscalation: new(false),
 		Capabilities:             &corev1.Capabilities{Drop: []corev1.Capability{"ALL"}},
-	})
+	}, initContainers[1].SecurityContext)
 
 	assert.Equal(SystemLoggerContainerName, containers[1].Name)
-	assert.Equal(containers[1].SecurityContext, &corev1.SecurityContext{
+	assert.Equal(&corev1.SecurityContext{
 		ReadOnlyRootFilesystem:   new(true),
 		AllowPrivilegeEscalation: new(false),
 		Capabilities:             &corev1.Capabilities{Drop: []corev1.Capability{"ALL"}},
-	})
+	}, containers[1].SecurityContext)
 }
 
 func TestPodTemplateSpecAdditionalVolumeMount(t *testing.T) {
@@ -2567,7 +2566,7 @@ func TestPodTemplateSpecAdditionalVolumeMount(t *testing.T) {
 	}
 
 	podTemplateSpec, err := buildPodTemplateSpec(dc, dc.Spec.Racks[0], false, imageRegistry)
-	assert.NoError(err, "failed to build PodTemplateSpec")
+	require.NoError(t, err, "failed to build PodTemplateSpec")
 
 	assert.Equal("management-api-client-certs", podTemplateSpec.Spec.Containers[0].VolumeMounts[0].Name)
 	assert.Equal("management-api-client-certs", podTemplateSpec.Spec.Containers[1].VolumeMounts[0].Name)

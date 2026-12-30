@@ -4,6 +4,8 @@
 # - Adds the label review/human when all CI passed on the PR's current
 #   commit, the ai-review/* checks have finished and no Important thread from
 #   the bot is open. Removes it when that stops being true, e.g. on a push.
+#   A PR whose author a rule with `withoutReview` lists needs no ai-review/*
+#   check, so Dependabot's PRs that the rule cannot merge get the label too.
 # - Approves and merges (squash) a PR that a rule with `mode: act` in
 #   .review/automerge.yaml allows. The approval is by github-actions[bot],
 #   for exactly the commit that was checked. If the PR stops qualifying
@@ -62,10 +64,10 @@ jobs:
       actions: read
     steps:
       - name: Hand over to people, or approve and merge under a rule
-        uses: burmanm/bobbie-bot/action@fa987d0128e6d74d97a0205cb3487d9c7dbbe54c # review-bot fa987d0
+        uses: burmanm/bobbie-bot/action@4ca1c3c343eb36045ac8a67cc8b296a096497b46 # review-bot 4ca1c3c
         with:
           command: pr-state
           token: ${{ github.token }}
           pr: ${{ inputs.pr }}
           dry-run: ${{ inputs.dry-run }}
-          image: ghcr.io/burmanm/review-bot-action@sha256:a02f507d165e469fcfd2380ed37e524afd0531b9b4ef7b15e952aafe5ef8fa63
+          image: ghcr.io/burmanm/review-bot-action@sha256:9cc901a0e02f87a3d0c45a65b9a4e5431098ac7007898b5ee659b8fa729df9cf

@@ -57,6 +57,14 @@ runs:
       shell: bash
       # Ubuntu 26.04 runners don't apply the image's sysctl.conf: https://github.com/actions/runner-images/issues/15108
       run: sudo sysctl -w fs.inotify.max_user_instances=1280 fs.inotify.max_user_watches=655360
+    - name: Pull the registry image
+      shell: bash
+      # Downloads from Docker Hub fail now and then, and hack/cluster.sh doesn't retry
+      run: |
+        for attempt in 1 2 3; do
+          docker pull registry:3 && break
+          sleep 10
+        done
     - name: Create kind cluster
       id: cluster
       shell: bash

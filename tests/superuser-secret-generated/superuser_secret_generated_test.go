@@ -79,7 +79,7 @@ var _ = Describe(testName, func() {
 			k = kubectl.ExecOnPod(
 				"cluster2-dc2-r1-sts-0", "--", "cqlsh",
 				"--user", string(usernameDecoded),
-				"--password", string(passwordDecoded),
+				"--password="+string(passwordDecoded),
 				"-e", "select * from system_schema.keyspaces;").
 				WithFlag("container", "cassandra")
 			ns.ExecAndLog(step, k)

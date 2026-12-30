@@ -1,0 +1,19 @@
+# Pull requests that .github/workflows/review-bot-state.yml approves and
+# merges without a person. A PR that changes this file, .github/ or .review/
+# never qualifies.
+#
+# mode: act approves and merges; mode: shadow only reports in the run's
+# summary.
+rules:
+  # Dependabot's Go module updates, once every check on the commit passed.
+  # withoutReview: no automated review is needed. Instead, every commit must
+  # be Dependabot's own and signed, only go.mod and go.sum may change, and in
+  # go.mod only require, go and toolchain lines (a changed replace goes to
+  # people).
+  - id: dependabot-go-modules
+    mode: act
+    withoutReview: true
+    dependencyBump: true
+    paths: ["go.mod", "go.sum"]
+    authors: ["dependabot[bot]"]
+    outsideContributors: true

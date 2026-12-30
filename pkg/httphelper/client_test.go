@@ -22,7 +22,6 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/metrics"
 
 	api "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
@@ -30,13 +29,11 @@ import (
 
 func Test_BuildPodHostFromPod(t *testing.T) {
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "pod-foo",
-			Namespace: "somenamespace",
-			Labels: map[string]string{
-				api.DatacenterLabel: "dc-bar",
-				api.ClusterLabel:    "the-foobar-cluster",
-			},
+		Name:      "pod-foo",
+		Namespace: "somenamespace",
+		Labels: map[string]string{
+			api.DatacenterLabel: "dc-bar",
+			api.ClusterLabel:    "the-foobar-cluster",
 		},
 		Status: corev1.PodStatus{
 			PodIP: "1.2.3.4",
@@ -752,18 +749,14 @@ func newHttpResponseMarshalled(responseBody any, status int) *http.Response {
 }
 
 var goodPod = &corev1.Pod{
-	ObjectMeta: metav1.ObjectMeta{
-		Name: "pod1",
-	},
+	Name: "pod1",
 	Status: corev1.PodStatus{
 		PodIP: "1.2.3.4",
 	},
 }
 
 var badPod = &corev1.Pod{
-	ObjectMeta: metav1.ObjectMeta{
-		Name: "pod1",
-	},
+	Name: "pod1",
 }
 
 func TestCustomTransport(t *testing.T) {

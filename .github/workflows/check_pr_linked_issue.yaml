@@ -13,15 +13,18 @@
 # limitations under the License.
 on:
   pull_request_target:
-    types: [opened, edited, reopened, synchronize]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
 
 jobs:
   check_pull_requests:
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     name: Check linked issues
+    permissions:
+        issues: read
+        pull-requests: write
     steps:
-      - uses: nearform/github-action-check-linked-issues@v1
+      - uses: nearform-actions/github-action-check-linked-issues@v1
         id: check-linked-issues
         with:
-          exclude-branches: "dependabot/**"
-          comment: true
+          exclude-branches: "release/**, dependabot/**"          

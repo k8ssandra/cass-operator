@@ -15,7 +15,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	corev1 "k8s.io/api/core/v1"
 	discoveryv1 "k8s.io/api/discovery/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/intstr"
 
 	api "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
@@ -41,9 +40,7 @@ func TestCassandraDatacenter_buildLabelSelectorForSeedService(t *testing.T) {
 
 func TestCassandraDatacenter_allPodsServiceLabels(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "bob",
 			ServerVersion: "4.0.1",
@@ -69,9 +66,7 @@ func TestCassandraDatacenter_allPodsServiceLabels(t *testing.T) {
 
 func TestServiceNameGeneration(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName: "NotCool_Bob",
 		},
@@ -83,9 +78,7 @@ func TestServiceNameGeneration(t *testing.T) {
 
 func TestLabelsWithNewSeedServiceForCassandraDatacenter(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "piclem",
 			ServerVersion: "4.0.1",
@@ -150,9 +143,7 @@ func TestLabelsWithNewSeedServiceForCassandraDatacenter(t *testing.T) {
 
 func TestLabelsWithNewNodePortServiceForCassandraDatacenter(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "piclem",
 			ServerVersion: "4.0.1",
@@ -221,9 +212,7 @@ func TestLabelsWithNewNodePortServiceForCassandraDatacenter(t *testing.T) {
 
 func TestLabelsWithNewAllPodsServiceForCassandraDatacenter(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "piclem",
 			ServerVersion: "4.0.1",
@@ -289,9 +278,7 @@ func TestLabelsWithNewAllPodsServiceForCassandraDatacenter(t *testing.T) {
 
 func TestLabelsWithNewServiceForCassandraDatacenter(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "piclem",
 			ServerVersion: "4.0.1",
@@ -356,9 +343,7 @@ func TestLabelsWithNewServiceForCassandraDatacenter(t *testing.T) {
 
 func TestLabelsWithNewAdditionalSeedServiceForCassandraDatacenter(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "piclem",
 			ServerVersion: "4.0.1",
@@ -424,9 +409,7 @@ func TestLabelsWithNewAdditionalSeedServiceForCassandraDatacenter(t *testing.T) 
 
 func TestAddingAdditionalLabels(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "piclem",
 			ServerVersion: "4.0.1",
@@ -455,9 +438,7 @@ func TestAddingAdditionalLabels(t *testing.T) {
 
 func TestAddingAdditionalAnnotations(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "piclem",
 			ServerVersion: "4.0.1",
@@ -733,10 +714,8 @@ func TestNewEndpointSlicesForAdditionalSeeds(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			dc := &api.CassandraDatacenter{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "dc1",
-					Namespace: "test",
-				},
+				Name:      "dc1",
+				Namespace: "test",
 				Spec: api.CassandraDatacenterSpec{
 					ClusterName:     "test-cluster",
 					AdditionalSeeds: tc.additionalSeeds,
@@ -783,10 +762,8 @@ func TestNewEndpointSlicesForAdditionalSeeds(t *testing.T) {
 
 func TestCreateEndpointSlice(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "dc1",
-			Namespace: "test",
-		},
+		Name:      "dc1",
+		Namespace: "test",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName: "test-cluster",
 		},
@@ -809,10 +786,8 @@ func TestCreateEndpointSlice(t *testing.T) {
 
 func TestEndpointSlicesCorrectAddressSlice(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "dc1",
-			Namespace: "test",
-		},
+		Name:      "dc1",
+		Namespace: "test",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName: "test-cluster",
 			AdditionalSeeds: []string{

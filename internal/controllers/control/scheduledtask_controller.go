@@ -72,7 +72,7 @@ func (r *ScheduledTaskReconciler) Reconcile(ctx context.Context, req ctrl.Reques
 
 	dcKey := types.NamespacedName{Namespace: scheduledtask.Namespace, Name: scheduledtask.Spec.TaskDetails.Datacenter.Name}
 	dc := &api.CassandraDatacenter{}
-	if err := r.Get(ctx, dcKey, dc); err != nil {
+	if err = r.Get(ctx, dcKey, dc); err != nil {
 		r.Log.Error(err, "failed to get cassandradatacenter", "CassandraDatacenter", dcKey)
 		return ctrl.Result{}, err
 	}

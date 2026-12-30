@@ -533,12 +533,12 @@ var _ = Describe("CassandraTask controller tests", func() {
 			When("In a datacenter", func() {
 				It("If retryPolicy is not set, should use OnFailure by default", func() {
 					By("Creating fake mgmt-api server")
-					callDetails := httphelper.NewCallDetails()
-					mockServer, err := httphelper.FakeExecutorServerWithDetailsFails(callDetails)
+					failDetails := httphelper.NewCallDetails()
+					failServer, err := httphelper.FakeExecutorServerWithDetailsFails(failDetails)
 					testFailedNamespaceName := fmt.Sprintf("test-task-failed-%d", rand.Int31())
 					Expect(err).ToNot(HaveOccurred())
-					mockServer.Start()
-					defer mockServer.Close()
+					failServer.Start()
+					defer failServer.Close()
 
 					By("create datacenter", createDatacenter("dc1", testFailedNamespaceName))
 					By("Creating a task for cleanup")
@@ -547,9 +547,9 @@ var _ = Describe("CassandraTask controller tests", func() {
 					completedTask := waitForTaskCompletion(taskKey)
 
 					// Due to retry, we try twice and then bail out
-					Expect(callDetails.URLCounts["/api/v1/ops/keyspace/cleanup"]).To(Equal(2 * nodeCount))
-					Expect(callDetails.URLCounts["/api/v0/ops/executor/job"]).To(BeNumerically(">=", 2*nodeCount))
-					Expect(callDetails.URLCounts["/api/v0/metadata/versions/features"]).To(BeNumerically(">=", 2*nodeCount))
+					Expect(failDetails.URLCounts["/api/v1/ops/keyspace/cleanup"]).To(Equal(2 * nodeCount))
+					Expect(failDetails.URLCounts["/api/v0/ops/executor/job"]).To(BeNumerically(">=", 2*nodeCount))
+					Expect(failDetails.URLCounts["/api/v0/metadata/versions/features"]).To(BeNumerically(">=", 2*nodeCount))
 
 					Expect(completedTask.Status.Failed).To(BeNumerically("==", nodeCount))
 					Expect(completedTask.Status.Conditions[2].Type).To(Equal(string(api.JobFailed)))
@@ -557,12 +557,12 @@ var _ = Describe("CassandraTask controller tests", func() {
 				})
 				It("Should run once when retryPolicy is Never", func() {
 					By("Creating fake mgmt-api server")
-					callDetails := httphelper.NewCallDetails()
-					mockServer, err := httphelper.FakeExecutorServerWithDetailsFails(callDetails)
+					failDetails := httphelper.NewCallDetails()
+					failServer, err := httphelper.FakeExecutorServerWithDetailsFails(failDetails)
 					testFailedNamespaceName := fmt.Sprintf("test-task-failed-%d", rand.Int31())
 					Expect(err).ToNot(HaveOccurred())
-					mockServer.Start()
-					defer mockServer.Close()
+					failServer.Start()
+					defer failServer.Close()
 
 					By("create datacenter", createDatacenter("dc1", testFailedNamespaceName))
 					By("Create a task for cleanup")
@@ -572,9 +572,9 @@ var _ = Describe("CassandraTask controller tests", func() {
 
 					completedTask := waitForTaskCompletion(taskKey)
 
-					Expect(callDetails.URLCounts["/api/v1/ops/keyspace/cleanup"]).To(Equal(nodeCount))
-					Expect(callDetails.URLCounts["/api/v0/ops/executor/job"]).To(BeNumerically(">=", nodeCount))
-					Expect(callDetails.URLCounts["/api/v0/metadata/versions/features"]).To(BeNumerically(">=", nodeCount))
+					Expect(failDetails.URLCounts["/api/v1/ops/keyspace/cleanup"]).To(Equal(nodeCount))
+					Expect(failDetails.URLCounts["/api/v0/ops/executor/job"]).To(BeNumerically(">=", nodeCount))
+					Expect(failDetails.URLCounts["/api/v0/metadata/versions/features"]).To(BeNumerically(">=", nodeCount))
 
 					Expect(completedTask.Status.Failed).To(BeNumerically("==", nodeCount))
 					Expect(completedTask.Status.Conditions[2].Type).To(Equal(string(api.JobFailed)))
@@ -582,12 +582,12 @@ var _ = Describe("CassandraTask controller tests", func() {
 				})
 				It("If retryPolicy is set with retryCount, we should see a retry N times", func() {
 					By("Creating fake mgmt-api server with retry support")
-					callDetails := httphelper.NewCallDetails()
-					mockServer, err := httphelper.FakeExecutorServerWithRetry(callDetails, 2)
+					failDetails := httphelper.NewCallDetails()
+					failServer, err := httphelper.FakeExecutorServerWithRetry(failDetails, 2)
 					testRetryNamespaceName := fmt.Sprintf("test-retry-task-%d", rand.Int31())
 					Expect(err).ToNot(HaveOccurred())
-					mockServer.Start()
-					defer mockServer.Close()
+					failServer.Start()
+					defer failServer.Close()
 
 					By("create datacenter", createDatacenter("dc1", testRetryNamespaceName))
 					// defer deleteDatacenter(testRetryNamespaceName)
@@ -607,9 +607,9 @@ var _ = Describe("CassandraTask controller tests", func() {
 					for _, status := range completedTask.Status.PodStatuses {
 						Expect(status.Retries).To(BeNumerically("==", 2))
 					}
-					Expect(callDetails.URLCounts["/api/v1/ops/keyspace/cleanup"]).To(Equal(3 * nodeCount))
-					Expect(callDetails.URLCounts["/api/v0/ops/executor/job"]).To(BeNumerically(">=", 3*nodeCount))
-					Expect(callDetails.URLCounts["/api/v0/metadata/versions/features"]).To(BeNumerically(">=", 3*nodeCount))
+					Expect(failDetails.URLCounts["/api/v1/ops/keyspace/cleanup"]).To(Equal(3 * nodeCount))
+					Expect(failDetails.URLCounts["/api/v0/ops/executor/job"]).To(BeNumerically(">=", 3*nodeCount))
+					Expect(failDetails.URLCounts["/api/v0/metadata/versions/features"]).To(BeNumerically(">=", 3*nodeCount))
 				})
 				It("Replace a node in the datacenter without specifying the pod or rack", func() {
 					testFailedNamespaceName := fmt.Sprintf("test-task-failed-%d", rand.Int31())

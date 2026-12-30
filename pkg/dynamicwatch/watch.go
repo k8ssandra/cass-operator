@@ -268,19 +268,17 @@ func (impl *DynamicWatchesAnnotationImpl) UpdateWatch(watcher types.NamespacedNa
 
 	itemsToUpdate := []toUpdate{}
 
-	if err == nil {
-		watchedAsStrings := namespacedNamesToStringArray(watched)
-		for i := range items {
-			watchedItem := &items[i]
-			patch := client.MergeFrom(watchedItem.DeepCopy())
-			namespacedNameAsString := namespacedNameString(watchedItem)
-			if utils.IndexOfString(watchedAsStrings, namespacedNameAsString) == -1 {
-				// This is not a resource that `watcher` is watching. Make sure
-				// `watcher` is not recorded as watching this resource in its
-				// annotation.
-				if impl.removeWatcher(watchedItem, watcherAsString) {
-					itemsToUpdate = append(itemsToUpdate, toUpdate{watchedItem: watchedItem, patch: patch})
-				}
+	watchedAsStrings := namespacedNamesToStringArray(watched)
+	for i := range items {
+		watchedItem := &items[i]
+		patch := client.MergeFrom(watchedItem.DeepCopy())
+		namespacedNameAsString := namespacedNameString(watchedItem)
+		if utils.IndexOfString(watchedAsStrings, namespacedNameAsString) == -1 {
+			// This is not a resource that `watcher` is watching. Make sure
+			// `watcher` is not recorded as watching this resource in its
+			// annotation.
+			if impl.removeWatcher(watchedItem, watcherAsString) {
+				itemsToUpdate = append(itemsToUpdate, toUpdate{watchedItem: watchedItem, patch: patch})
 			}
 		}
 	}

@@ -856,9 +856,9 @@ func (rc *ReconciliationContext) CheckPodsReady(endpointData httphelper.CassMeta
 
 	// step 0 - fastpath
 	if shouldUseFastPath(rc.Datacenter, seedCount) {
-		notReadyPods, err := rc.startBootstrappedNodes(endpointData)
-		if err != nil {
-			return result.Error(err)
+		notReadyPods, errStart := rc.startBootstrappedNodes(endpointData)
+		if errStart != nil {
+			return result.Error(errStart)
 		}
 
 		// Technically this is checked in the next part, but there could be cache issues
@@ -890,7 +890,7 @@ func (rc *ReconciliationContext) CheckPodsReady(endpointData httphelper.CassMeta
 	// step 3 - if the cluster isn't healthy, that's ok, but go back to step 1
 
 	clusterHealthy := rc.isClusterHealthy()
-	if err := rc.updateHealth(clusterHealthy); err != nil {
+	if err = rc.updateHealth(clusterHealthy); err != nil {
 		return result.Error(err)
 	}
 
@@ -1148,7 +1148,7 @@ func (rc *ReconciliationContext) CreateUsers() result.ReconcileResult {
 	users := rc.GetUsers()
 
 	for _, user := range users {
-		err := rc.upsertUser(user)
+		err = rc.upsertUser(user)
 		if err != nil {
 			rc.ReqLogger.Error(err, "error updating user", "secretName", user.SecretName)
 			return result.Error(err)
@@ -1843,7 +1843,7 @@ func (rc *ReconciliationContext) ReconcilePods(statefulSet *appsv1.StatefulSet) 
 
 			pod.SetLabels(updatedLabels)
 
-			if err := rc.Client.Patch(rc.Ctx, pod, podPatch); err != nil {
+			if err = rc.Client.Patch(rc.Ctx, pod, podPatch); err != nil {
 				rc.ReqLogger.Error(
 					err,
 					"Unable to update pod with label",
@@ -2165,8 +2165,8 @@ func (rc *ReconciliationContext) recordFailedStart(dc *api.CassandraDatacenter, 
 
 	err = retry.RetryOnConflict(retry.DefaultBackoff, func() error {
 		current := &api.CassandraDatacenter{}
-		if err := rc.APIReader.Get(ctx, client.ObjectKeyFromObject(dc), current); err != nil {
-			return err
+		if errGet := rc.APIReader.Get(ctx, client.ObjectKeyFromObject(dc), current); errGet != nil {
+			return errGet
 		}
 		if utils.IndexOfString(current.Status.FailedStarts, pod.Name) > -1 {
 			return nil

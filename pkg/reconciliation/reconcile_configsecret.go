@@ -38,7 +38,7 @@ func (rc *ReconciliationContext) CheckConfigSecret() result.ReconcileResult {
 		return result.Error(err)
 	}
 
-	if err := rc.checkDatacenterNameAnnotation(secret); err != nil {
+	if err = rc.checkDatacenterNameAnnotation(secret); err != nil {
 		rc.ReqLogger.Error(err, "annotation check for config secret failed", "ConfigSecret", secret.Name)
 	}
 

@@ -1377,9 +1377,8 @@ func callNodeMgmtEndpoint(client *NodeMgmtClient, request nodeMgmtRequest, conte
 	}
 
 	defer func() {
-		err := res.Body.Close()
-		if err != nil {
-			client.Log.Error(err, "unable to close response body")
+		if errClose := res.Body.Close(); errClose != nil {
+			client.Log.Error(errClose, "unable to close response body")
 		}
 	}()
 
@@ -1459,13 +1458,11 @@ func (client *NodeMgmtClient) CallIsFullQueryLogEnabledEndpoint(pod *corev1.Pod)
 	}
 	fqlIsEnabled, ok := parsedResponse["entity"]
 	if !ok {
-		err := errors.New("failed to retrieve Entity key from /api/v0/ops/node/fullquerylogging")
-		return false, err
+		return false, errors.New("failed to retrieve Entity key from /api/v0/ops/node/fullquerylogging")
 	}
 	fqlIsEnabledBool, err := strconv.ParseBool(fmt.Sprintf("%v", fqlIsEnabled))
 	if err != nil {
-		err := errors.New("failed to cast response from /api/v0/ops/node/fullquerylogging to bool")
-		return false, err
+		return false, errors.New("failed to cast response from /api/v0/ops/node/fullquerylogging to bool")
 	}
 	return fqlIsEnabledBool, err
 }

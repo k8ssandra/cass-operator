@@ -14,7 +14,7 @@ linters:
     - ginkgolinter
     # - goconst
     - gocyclo
-    # - govet
+    - govet
     - ineffassign
     # - lll
     - misspell

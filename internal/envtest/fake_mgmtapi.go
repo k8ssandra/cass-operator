@@ -58,14 +58,14 @@ func FakeServer(cli client.Client, logger logr.Logger, podKey types.NamespacedNa
 				logger.Info(fmt.Sprintf("Received call to start the pod.. %v", podKey))
 
 				pod := &corev1.Pod{}
-				if err := cli.Get(context.TODO(), podKey, pod); err != nil {
+				if errGet := cli.Get(context.TODO(), podKey, pod); errGet != nil {
 					w.WriteHeader(http.StatusInternalServerError)
 					return
 				}
 
 				patchPod := client.MergeFrom(pod.DeepCopy())
 				pod.Status.ContainerStatuses[0].Ready = true
-				if err := cli.Status().Patch(context.TODO(), pod, patchPod); err != nil {
+				if errPatch := cli.Status().Patch(context.TODO(), pod, patchPod); errPatch != nil {
 					w.WriteHeader(http.StatusInternalServerError)
 					return
 				}
@@ -101,8 +101,8 @@ func FakeServer(cli client.Client, logger logr.Logger, podKey types.NamespacedNa
 				}
 				w.WriteHeader(http.StatusOK)
 			case "/api/v0/metadata/endpoints":
-				b, err := json.Marshal(&epData)
-				if err != nil {
+				b, errMarshal := json.Marshal(&epData)
+				if errMarshal != nil {
 					w.WriteHeader(http.StatusInternalServerError)
 					break
 				}

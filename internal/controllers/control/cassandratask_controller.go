@@ -272,8 +272,8 @@ func (r *CassandraTaskReconciler) Reconcile(ctx context.Context, req ctrl.Reques
 	}
 
 	// Since we do patch/update calls on the processJobs, re-fetch the cassTask
-	if err := r.Get(ctx, req.NamespacedName, &cassTask); err != nil {
-		return res, err
+	if errGet := r.Get(ctx, req.NamespacedName, &cassTask); errGet != nil {
+		return res, errGet
 	}
 
 	if res.RequeueAfter == 0 {
@@ -555,9 +555,9 @@ JobDefinition:
 			cleanup(taskConfig)
 		case api.CommandRestart:
 			// This job is targeting StatefulSets and not Pods
-			sts, err := r.getDatacenterStatefulSets(ctx, dc)
-			if err != nil {
-				return ctrl.Result{}, failed, completed, err
+			sts, errSts := r.getDatacenterStatefulSets(ctx, dc)
+			if errSts != nil {
+				return ctrl.Result{}, failed, completed, errSts
 			}
 
 			var restartRes ctrl.Result
@@ -613,7 +613,7 @@ JobDefinition:
 				break
 			}
 
-			if err := taskConfig.PreProcess(); err != nil {
+			if err = taskConfig.PreProcess(); err != nil {
 				return ctrl.Result{}, failed, completed, err
 			}
 		}
@@ -810,19 +810,19 @@ func (r *CassandraTaskReconciler) startPodTask(
 						}
 					}
 
-					cassTask := &api.CassandraTask{}
-					if err := r.Get(taskCtx, taskKey, cassTask); err != nil {
+					currentTask := &api.CassandraTask{}
+					if err := r.Get(taskCtx, taskKey, currentTask); err != nil {
 						logger.Error(err, "Failed to get task for status update", "CassandraTask", taskKey)
 						return
 					}
 
-					taskPatch := client.MergeFrom(cassTask.DeepCopy())
-					if cassTask.Status.PodStatuses == nil {
-						cassTask.Status.PodStatuses = make(map[string]api.PodProcessingStatus)
+					taskPatch := client.MergeFrom(currentTask.DeepCopy())
+					if currentTask.Status.PodStatuses == nil {
+						currentTask.Status.PodStatuses = make(map[string]api.PodProcessingStatus)
 					}
-					cassTask.Status.PodStatuses[pod.Name] = syncStatus
+					currentTask.Status.PodStatuses[pod.Name] = syncStatus
 
-					if err := r.Status().Patch(taskCtx, cassTask, taskPatch); err != nil {
+					if err := r.Status().Patch(taskCtx, currentTask, taskPatch); err != nil {
 						logger.Error(err, "Failed to update cassandraTask's status", "CassandraTask", taskKey)
 					}
 				}()

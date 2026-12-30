@@ -118,8 +118,8 @@ var _ = Describe(testName, func() {
 				k = kubectl.Logs("-f").
 					WithLabel(fmt.Sprintf("statefulset.kubernetes.io/pod-name=cluster1-%s-r1-sts-0", dcName)).
 					WithFlag("container", "cassandra")
-				output, err := ns.Output(k)
-				Expect(err).ToNot(HaveOccurred())
+				output, errLogs := ns.Output(k)
+				Expect(errLogs).ToNot(HaveOccurred())
 				logOutput = output
 				defer wg.Done()
 			}()

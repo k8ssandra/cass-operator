@@ -368,8 +368,8 @@ func storeOutput(path, objectType, ext, output string) {
 		panic("Failed to create log file")
 	}
 	defer func() {
-		if err := outputFile.Close(); err != nil {
-			panic(fmt.Sprintf("Failed to close output file: %v", err))
+		if errClose := outputFile.Close(); errClose != nil {
+			panic(fmt.Sprintf("Failed to close output file: %v", errClose))
 		}
 	}()
 	_, err = outputFile.WriteString(output)

@@ -86,7 +86,7 @@ func ReconcileEndpointSlices(ctx context.Context, client client.Client, logger l
 		if err != nil && errors.IsNotFound(err) {
 			if hasAddresses {
 				logger.Info("Additional seed endpoint slice not found, creating it", "slice", nsName)
-				if err := client.Create(ctx, slice); err != nil {
+				if err = client.Create(ctx, slice); err != nil {
 					logger.Error(err, "Could not create additional seed endpoint slice",
 						"slice", nsName,
 					)

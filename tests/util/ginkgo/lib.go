@@ -97,7 +97,7 @@ func CollectSupportBundle(t *testing.T, ns NsWrapper, additionalNamespaces ...st
 	}
 
 	specPath := filepath.Join(outputDir, "support-bundle.yaml")
-	if err := os.WriteFile(specPath, spec, os.ModePerm); err != nil {
+	if err = os.WriteFile(specPath, spec, os.ModePerm); err != nil {
 		t.Logf("Failed to write support bundle spec: %v", err)
 		return
 	}
@@ -194,7 +194,7 @@ func CreateTestFile(dcYaml string) (string, error) {
 		return "", err
 	}
 
-	if err := yaml.Unmarshal(d, &data); err != nil {
+	if err = yaml.Unmarshal(d, &data); err != nil {
 		return "", err
 	}
 

@@ -54,9 +54,6 @@ var _ = Describe(testName, func() {
 				FormatOutput(json)
 			ns.WaitForOutputAndLog(step, k, "Starting", 1200)
 
-			// give the cassandra container some time to get created
-			time.Sleep(10 * time.Second)
-
 			step = "finding name of the pod"
 			json = "jsonpath={.items[0].metadata.name}"
 			k = kubectl.Get("pods").
@@ -71,7 +68,13 @@ var _ = Describe(testName, func() {
 				"ps aux | grep [m]anagement-api",
 			}
 			k = kubectl.ExecOnPod(podName, execArgs...)
-			ps := ns.OutputAndLog(step, k)
+			By(step)
+			var ps string
+			Eventually(func() error {
+				var err error
+				ps, err = ns.Output(k)
+				return err
+			}).WithTimeout(time.Minute).WithPolling(2 * time.Second).Should(Succeed())
 			pid := strings.Fields(ps)[1]
 
 			step = "killing mgmt api process on the pod"

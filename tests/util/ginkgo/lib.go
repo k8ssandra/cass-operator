@@ -57,9 +57,9 @@ func RunTestLifecycleWithCleanup(t *testing.T, testName string, ns NsWrapper, cl
 			t.Logf("Failed to dump all the logs: %v", err)
 		}
 
-		fmt.Printf("\n\tPost-run logs dumped at: %s\n\n", logPath)
+		t.Logf("Post-run logs dumped at: %s", logPath)
 		if ShouldSkipCleanup() {
-			fmt.Printf("Skipping cleanup and deletion because %s is set.\n", EnvNoCleanup)
+			t.Logf("Skipping cleanup and deletion because %s is set.", EnvNoCleanup)
 			return
 		}
 
@@ -116,7 +116,7 @@ func CollectSupportBundle(t *testing.T, ns NsWrapper, additionalNamespaces ...st
 		return
 	}
 
-	fmt.Printf("\n\tSupport bundle dumped at: %s\n\n", outputPath)
+	t.Logf("Support bundle dumped at: %s", outputPath)
 }
 
 func SupportBundleSpec(primaryNamespace string, additionalNamespaces ...string) ([]byte, error) {
@@ -402,11 +402,11 @@ func (k *NsWrapper) countStep() int {
 
 func (ns NsWrapper) Terminate() {
 	if ShouldSkipCleanup() {
-		fmt.Println("Skipping namespace cleanup and deletion.")
+		ginkgo.GinkgoWriter.Println("Skipping namespace cleanup and deletion.")
 		return
 	}
 
-	fmt.Println("Cleaning up and deleting namespace.")
+	ginkgo.GinkgoWriter.Println("Cleaning up and deleting namespace.")
 	// Always try to delete the dc that was used in the test
 	// incase the test failed out before a delete step.
 	//
@@ -718,21 +718,24 @@ func (ns NsWrapper) ExpectKeyValues(actual map[string]any, expected map[string]s
 
 func (ns NsWrapper) ExpectDoneReconciling(dcName string) {
 	ginkgo.By(fmt.Sprintf("ensure %s is done reconciling", dcName))
-	time.Sleep(1 * time.Minute)
 
 	json := `jsonpath={.metadata.resourceVersion}`
 	k := kubectl.Get("CassandraDatacenter", dcName).
 		FormatOutput(json)
-	resourceVersion := ns.OutputPanic(k)
 
-	time.Sleep(1 * time.Minute)
-
-	json = `jsonpath={.metadata.resourceVersion}`
-	k = kubectl.Get("CassandraDatacenter", dcName).
-		FormatOutput(json)
-	newResourceVersion := ns.OutputPanic(k)
-
-	Expect(newResourceVersion).To(Equal(resourceVersion),
+	var resourceVersion string
+	var lastChange time.Time
+	Eventually(func() (time.Duration, error) {
+		current, err := ns.Output(k)
+		if err != nil {
+			return 0, err
+		}
+		if current != resourceVersion {
+			resourceVersion = current
+			lastChange = time.Now()
+		}
+		return time.Since(lastChange), nil
+	}).WithTimeout(5*time.Minute).WithPolling(5*time.Second).Should(BeNumerically(">=", 2*time.Minute),
 		"CassandraDatacenter %s is still being reconciled as the resource version is changing", dcName)
 }
 
@@ -744,10 +747,12 @@ type NodetoolNodeInfo struct {
 	Rack    string
 }
 
-func (ns NsWrapper) RetrieveStatusFromNodetool(podName string) []NodetoolNodeInfo {
+func (ns NsWrapper) RetrieveStatusFromNodetool(podName string) ([]NodetoolNodeInfo, error) {
 	k := kubectl.KCmd{Command: "exec", Args: []string{podName, "-i", "-c", "cassandra", "--namespace", ns.Namespace, "--", "nodetool", "status"}}
 	output, err := k.Output()
-	Expect(err).ToNot(HaveOccurred())
+	if err != nil {
+		return nil, err
+	}
 
 	getFullName := func(s string) string {
 		status, ok := map[string]string{
@@ -779,7 +784,7 @@ func (ns NsWrapper) RetrieveStatusFromNodetool(podName string) []NodetoolNodeInf
 				Rack:    comps[len(comps)-1],
 			})
 	}
-	return nodeInfo
+	return nodeInfo, nil
 }
 
 func (ns NsWrapper) RetrieveSuperuserCreds(clusterName string) (string, string) {

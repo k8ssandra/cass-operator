@@ -59,8 +59,17 @@ var _ = Describe(testName, func() {
 
 			ns.WaitForDatacenterOperatorProgress(dcName, "Updating", 30)
 
-			time.Sleep(time.Minute * 6)
 			ns.WaitForDatacenterReadyPodCount(dcName, 2)
+
+			step = "check that the bad image is not rolled out to the other racks"
+			By(step)
+			k = kubectl.Get("pods").
+				WithLabel(dcLabel).
+				WithFlag("field-selector", "status.phase=Running").
+				FormatOutput("jsonpath={.items[*].status.containerStatuses[0].ready}")
+			Consistently(func() (string, error) {
+				return ns.Output(k)
+			}).WithTimeout(6 * time.Minute).WithPolling(10 * time.Second).Should(Equal("true true"))
 
 			step = "apply a good image"
 			json = "{\"spec\": {\"serverImage\": \"\"}}"

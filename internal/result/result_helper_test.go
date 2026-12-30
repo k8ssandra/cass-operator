@@ -20,9 +20,7 @@ func TestContinue(t *testing.T) {
 		assert.Panics(
 			t,
 			func() {
-				res, err := c.Output()
-				fmt.Println(res)
-				fmt.Println(err)
+				_, _ = c.Output()
 			}, "Output() should panic for Continue()")
 	})
 }

@@ -245,10 +245,10 @@ func Patch(resource string, data string) KCmd {
 
 func erasePreviousLine() {
 	// cursor up one line
-	fmt.Print("\033[A")
+	_, _ = fmt.Fprint(os.Stdout, "\033[A")
 
 	// erase line
-	fmt.Print("\033[K")
+	_, _ = fmt.Fprint(os.Stdout, "\033[K")
 }
 
 func waitForOutputPattern(k KCmd, pattern string, seconds int) error {
@@ -268,7 +268,6 @@ func waitForOutputPattern(k KCmd, pattern string, seconds int) error {
 		for !re.MatchString(actual) {
 			select {
 			case <-cquit:
-				fmt.Println("")
 				return
 			default:
 				actual, err = k.Output()
@@ -281,12 +280,16 @@ func waitForOutputPattern(k KCmd, pattern string, seconds int) error {
 						erasePreviousLine()
 					}
 
-					fmt.Printf("Rerunning previous command (%v)\n", counter)
+					_, _ = fmt.Fprintf(os.Stdout, "Rerunning previous command (%v)\n", counter)
 					printedRerunMsg = true
 				}
 				counter++
 				// Execute at most once every two seconds
-				time.Sleep(time.Second * 2)
+				select {
+				case <-cquit:
+					return
+				case <-time.After(2 * time.Second):
+				}
 			}
 		}
 		c <- actual

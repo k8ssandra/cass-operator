@@ -109,9 +109,6 @@ var _ = Describe(testName, func() {
 			k = kubectl.ApplyFiles(secretChangedYaml)
 			ns.ExecAndLog(step, k)
 
-			// Give the operator a few seconds to respond to the change
-			time.Sleep(30 * time.Second)
-
 			step = "verify new credentials work"
 			k = kubectl.ExecOnPod(
 				podNames[0], "--", "cqlsh",
@@ -119,7 +116,10 @@ var _ = Describe(testName, func() {
 				"--password", superuserNewPass,
 				"-e", "select * from system_schema.keyspaces;").
 				WithFlag("container", "cassandra")
-			ns.ExecAndLog(step, k)
+			By(step)
+			Eventually(func() error {
+				return ns.ExecV(k)
+			}).WithTimeout(2 * time.Minute).WithPolling(5 * time.Second).Should(Succeed())
 
 			step = "delete the provided superuser secret"
 			k = kubectl.Delete("secret", superuserSecretName)

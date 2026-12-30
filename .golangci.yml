@@ -11,6 +11,7 @@ linters:
     # - dupl
     - errcheck
     - errorlint
+    - forbidigo
     - ginkgolinter
     # - goconst
     - gocritic
@@ -32,6 +33,12 @@ linters:
     # - wrapcheck
     - whitespace
   settings:
+    forbidigo:
+      forbid:
+        - pattern: ^time\.Sleep$
+          msg: poll for the expected state instead, with Eventually or Consistently in tests
+        - pattern: ^fmt\.Print(|f|ln)$
+          msg: use the logger, or GinkgoWriter in tests
     ginkgolinter:
       forbid-focus-container: true
       forbid-spec-pollution: true

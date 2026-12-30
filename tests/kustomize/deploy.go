@@ -49,8 +49,7 @@ func createDockerRegistrySecret(namespace string) error {
 	cmd.Stdout = &out
 	cmd.Stderr = &out
 	if err := cmd.Run(); err != nil {
-		fmt.Printf("createDockerRegistrySecret error output:\n%s\n", out.String())
-		return err
+		return fmt.Errorf("failed to create the docker registry secret: %w\n%s", err, out.String())
 	}
 	return nil
 }
@@ -65,13 +64,11 @@ func runMake(namespace, command, dir string) error {
 
 	path, err := os.Getwd()
 	if err != nil {
-		fmt.Printf("Getwd error output:\n%s\n", out.String())
 		return err
 	}
 
 	makeDir, err := os.Open(filepath.Join(path, "..", ".."))
 	if err != nil {
-		fmt.Printf("os.Open error output:\n%s\n", out.String())
 		return err
 	}
 
@@ -79,8 +76,7 @@ func runMake(namespace, command, dir string) error {
 
 	err = deploy.Run()
 	if err != nil {
-		fmt.Printf("Run error output:\n%s\n", out.String())
-		return err
+		return fmt.Errorf("make %s failed: %w\n%s", command, err, out.String())
 	}
 
 	return nil

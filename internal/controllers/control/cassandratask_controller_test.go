@@ -638,7 +638,6 @@ var _ = Describe("CassandraTask controller tests", func() {
 				Expect(err).ToNot(HaveOccurred())
 				mockServer.Start()
 				By("create datacenter", createDatacenter(testDatacenterName, testNamespaceName))
-				time.Sleep(1 * time.Second) // wait for datacenter to be ready
 			})
 
 			AfterEach(func() {

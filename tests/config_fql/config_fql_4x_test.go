@@ -54,10 +54,7 @@ var _ = Describe(testName, func() {
 			}
 			Eventually(func() bool {
 				res, _, err := ns.ExecVCapture(lsCmd)
-				if err != nil {
-					fmt.Println(err)
-					Fail("error running ls on Cassandra container")
-				}
+				Expect(err).ToNot(HaveOccurred(), "error running ls on Cassandra container")
 				return (strings.Contains(res, ".cq4") && strings.Contains(res, "metadata.cq4t"))
 			}, time.Second*60).Should(BeTrue())
 

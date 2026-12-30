@@ -104,7 +104,7 @@ func ValidateSingleDatacenter(dc *api.CassandraDatacenter) error {
 	var c map[string]any
 	if dc.Spec.Config != nil {
 		if err := json.Unmarshal(dc.Spec.Config, &c); err != nil {
-			return fmt.Errorf("unable to parse config json: %v", err)
+			return fmt.Errorf("unable to parse config json: %w", err)
 		}
 	}
 

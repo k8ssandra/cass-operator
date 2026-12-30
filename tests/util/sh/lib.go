@@ -5,6 +5,7 @@ package shutil
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -174,7 +175,7 @@ func Exec(env map[string]string, stdout, stderr io.Writer, cmd string, args ...s
 	if ran {
 		return ran, fmt.Errorf(`running "%s %s" failed with exit code %d`, cmd, strings.Join(args, " "), code)
 	}
-	return ran, fmt.Errorf(`failed to run "%s %s: %v"`, cmd, strings.Join(args, " "), err)
+	return ran, fmt.Errorf(`failed to run "%s %s: %w"`, cmd, strings.Join(args, " "), err)
 }
 
 func run(env map[string]string, stdout, stderr io.Writer, cmd string, args ...string) (bool, int, error) {
@@ -195,7 +196,7 @@ func CmdRan(err error) bool {
 	if err == nil {
 		return true
 	}
-	ee, ok := err.(*exec.ExitError)
+	ee, ok := errors.AsType[*exec.ExitError](err)
 	if ok {
 		return ee.Exited()
 	}
@@ -213,10 +214,11 @@ func ExitStatus(err error) int {
 	if err == nil {
 		return 0
 	}
-	if e, ok := err.(exitStatus); ok {
-		return e.ExitStatus()
+	var status exitStatus
+	if errors.As(err, &status) {
+		return status.ExitStatus()
 	}
-	if e, ok := err.(*exec.ExitError); ok {
+	if e, ok := errors.AsType[*exec.ExitError](err); ok {
 		if ex, ok := e.Sys().(exitStatus); ok {
 			return ex.ExitStatus()
 		}

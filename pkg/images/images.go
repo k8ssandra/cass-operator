@@ -61,7 +61,7 @@ func (i *imageRegistry) loadImageConfig(content []byte) (*configv1beta1.ImageCon
 
 	parsedImageConfig := &configv1beta1.ImageConfig{}
 	if err := runtime.DecodeInto(codecs.UniversalDecoder(), content, parsedImageConfig); err != nil {
-		return nil, fmt.Errorf("could not decode file into runtime.Object: %v", err)
+		return nil, fmt.Errorf("could not decode file into runtime.Object: %w", err)
 	}
 
 	i.imageConfig = *parsedImageConfig

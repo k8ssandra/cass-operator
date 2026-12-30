@@ -1251,7 +1251,7 @@ func (client *NodeMgmtClient) FeatureSet(pod *corev1.Pod) (*FeatureSet, error) {
 
 	data, err := callNodeMgmtEndpoint(client, request, "")
 	if err != nil {
-		if re, ok := err.(*RequestError); ok {
+		if re, ok := errors.AsType[*RequestError](err); ok {
 			// There's no supported new features on this endpoint
 			if re.NotFound() {
 				return &FeatureSet{}, nil
@@ -1290,7 +1290,7 @@ func (client *NodeMgmtClient) JobDetails(pod *corev1.Pod, jobId string) (*JobDet
 	job := &JobDetails{}
 	data, err := callNodeMgmtEndpoint(client, request, "")
 	if err != nil {
-		if re, ok := err.(*RequestError); ok && re.NotFound() {
+		if re, ok := errors.AsType[*RequestError](err); ok && re.NotFound() {
 			// Job was not found, the request did succeed
 			return job, nil
 		}

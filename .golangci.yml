@@ -10,6 +10,7 @@ linters:
     - copyloopvar
     # - dupl
     - errcheck
+    - errorlint
     - ginkgolinter
     # - goconst
     - gocyclo

@@ -62,10 +62,10 @@ jobs:
       actions: read
     steps:
       - name: Hand over to people, or approve and merge under a rule
-        uses: burmanm/bobbie-bot/action@13e1fcef6769adbeb6ea724cc971012844946345 # review-bot 13e1fce
+        uses: burmanm/bobbie-bot/action@fa987d0128e6d74d97a0205cb3487d9c7dbbe54c # review-bot fa987d0
         with:
           command: pr-state
           token: ${{ github.token }}
           pr: ${{ inputs.pr }}
           dry-run: ${{ inputs.dry-run }}
-          image: ghcr.io/burmanm/review-bot-action@sha256:e5c20d4e8f28c4611240ca24844f3093aab31c4ab8fee8d50143833cc56a6581
+          image: ghcr.io/burmanm/review-bot-action@sha256:a02f507d165e469fcfd2380ed37e524afd0531b9b4ef7b15e952aafe5ef8fa63

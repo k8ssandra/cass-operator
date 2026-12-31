@@ -548,7 +548,7 @@ func (ns *NsWrapper) WaitForDatacenterReadyPodCount(dcName string, count int) {
 func (ns *NsWrapper) WaitForDatacenterReadyPodCountWithTimeout(dcName string, count int, podCountTimeout int) {
 	timeout := count * podCountTimeout
 	step := "waiting for the node to become ready"
-	json := "jsonpath={.items[*].status.containerStatuses[0].ready}"
+	json := "jsonpath={.items[*].status.containerStatuses[?(@.name=='cassandra')].ready}"
 	k := kubectl.Get("pods").
 		WithLabel(fmt.Sprintf("cassandra.datastax.com/datacenter=%s", api.CleanLabelValue(dcName))).
 		WithFlag("field-selector", "status.phase=Running").
@@ -573,6 +573,14 @@ func (ns *NsWrapper) WaitForDatacenterReadyWithTimeouts(dcName string, podCountT
 
 	ns.WaitForDatacenterReadyPodCountWithTimeout(dcName, size, podCountTimeout)
 	ns.WaitForDatacenterOperatorProgress(dcName, "Ready", dcReadyTimeout)
+}
+
+func (ns *NsWrapper) WaitForPodReadiness(podName string, ready bool, timeout int) {
+	step := fmt.Sprintf("waiting for cassandra readiness of pod %s to be %t", podName, ready)
+	json := "jsonpath={.status.containerStatuses[?(@.name=='cassandra')].ready}"
+	k := kubectl.Get("pod", podName).
+		FormatOutput(json)
+	ns.WaitForOutputAndLog(step, k, strconv.FormatBool(ready), timeout)
 }
 
 func (ns *NsWrapper) WaitForPodNotStarted(podName string) {
@@ -657,13 +665,17 @@ func (ns *NsWrapper) GetDatacenterPodNames(dcName string) []string {
 }
 
 func (ns *NsWrapper) GetDatacenterReadyPodNames(dcName string) []string {
-	json := "jsonpath={.items[?(@.status.containerStatuses[0].ready==true)].metadata.name}"
+	json := `jsonpath={range .items[*]}{.status.containerStatuses[?(@.name=='cassandra')].ready}={.metadata.name}{"\n"}{end}`
 	k := kubectl.Get("pods").
 		WithFlag("selector", fmt.Sprintf("cassandra.datastax.com/datacenter=%s", api.CleanLabelValue(dcName))).
 		FormatOutput(json)
 
-	output := ns.OutputPanic(k)
-	podNames := strings.Split(output, " ")
+	var podNames []string
+	for _, pod := range strings.Fields(ns.OutputPanic(k)) {
+		if podName, ready := strings.CutPrefix(pod, "true="); ready {
+			podNames = append(podNames, podName)
+		}
+	}
 	sort.Strings(podNames)
 
 	return podNames
@@ -684,12 +696,12 @@ func (ns *NsWrapper) GetCassandraContainerImages(dcName string) []string {
 
 func (ns *NsWrapper) WaitForOperatorReady() {
 	step := "waiting for the operator to become ready"
-	json := "jsonpath={.items[0].status.containerStatuses[0].ready}"
+	json := "jsonpath={.items[0].status.conditions[?(@.type=='Ready')].status}"
 	k := kubectl.Get("pods").
 		WithLabel("name=cass-operator").
 		WithFlag("field-selector", "status.phase=Running").
 		FormatOutput(json)
-	ns.WaitForOutputAndLog(step, k, "true", 300)
+	ns.WaitForOutputAndLog(step, k, "True", 360)
 }
 
 // Note that the actual value will be cast to a string before the comparison with the expectedValue

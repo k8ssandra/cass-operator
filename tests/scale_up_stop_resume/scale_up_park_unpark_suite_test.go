@@ -52,13 +52,7 @@ var _ = Describe(testName, func() {
 			k = kubectl.PatchMerge(dcResource, json)
 			ns.ExecAndLog(step, k)
 
-			step = "waiting for the 4th node to become ready"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
-			k = kubectl.Get("pods").
-				WithLabel(dcLabel).
-				WithFlag("field-selector", "status.phase=Running").
-				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true true true true", 1200)
+			ns.WaitForDatacenterReadyPodCountWithTimeout(dcName, 4, 300)
 
 			ns.WaitForDatacenterReady(dcName)
 
@@ -67,13 +61,7 @@ var _ = Describe(testName, func() {
 			k = kubectl.PatchMerge(dcResource, json)
 			ns.ExecAndLog(step, k)
 
-			step = "waiting for the 5th node to become ready"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
-			k = kubectl.Get("pods").
-				WithLabel(dcLabel).
-				WithFlag("field-selector", "status.phase=Running").
-				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true true true true true", 1200)
+			ns.WaitForDatacenterReadyPodCountWithTimeout(dcName, 5, 240)
 
 			ns.WaitForDatacenterReady(dcName)
 
@@ -95,13 +83,7 @@ var _ = Describe(testName, func() {
 			k = kubectl.PatchMerge(dcResource, json)
 			ns.ExecAndLog(step, k)
 
-			step = "waiting for the nodes to become ready"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
-			k = kubectl.Get("pods").
-				WithLabel(dcLabel).
-				WithFlag("field-selector", "status.phase=Running").
-				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true true true true true", 1200)
+			ns.WaitForDatacenterReadyPodCountWithTimeout(dcName, 5, 240)
 
 			step = "check recorded host IDs"
 			ns.Log(step)

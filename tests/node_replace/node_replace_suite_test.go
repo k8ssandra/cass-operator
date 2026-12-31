@@ -182,11 +182,7 @@ var _ = Describe(testName, func() {
 			ns.WaitForDatacenterCondition(dcName, "ReplacingNodes", string(corev1.ConditionFalse))
 			Expect(ns.GetDatacenterReadyPodNames(dcName)).To(HaveLen(6))
 
-			step = "wait for the pod to return to life"
-			json = "jsonpath={.status.containerStatuses[?(.name=='cassandra')].ready}"
-			k = kubectl.Get("pod", podNameToReplace).
-				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true", 1200)
+			ns.WaitForPodReadiness(podNameToReplace, true, 1200)
 
 			// If we do this wrong and start the node we replaced normally (instead of setting the replace
 			// flag), we will end up with an additional node in our cluster. This issue should be caught by
@@ -220,11 +216,7 @@ var _ = Describe(testName, func() {
 			ns.WaitForDatacenterCondition(dcName, "ReplacingNodes", string(corev1.ConditionFalse))
 			Expect(ns.GetDatacenterReadyPodNames(dcName)).To(HaveLen(6))
 
-			step = "wait for the pod to return to life"
-			json = "jsonpath={.status.containerStatuses[?(.name=='cassandra')].ready}"
-			k = kubectl.Get("pod", podNameToReplace).
-				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true", 1200)
+			ns.WaitForPodReadiness(podNameToReplace, true, 1200)
 
 			verifyAllPodsAreCorrect()
 

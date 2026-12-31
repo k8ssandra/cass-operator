@@ -81,12 +81,7 @@ var _ = Describe(testName, func() {
 			k = kubectl.PatchMerge(dcResource, json)
 			ns.ExecAndLog(step, k)
 
-			step = "wait for cluster1-dc1-r1-sts-0 to be ready again"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
-			k = kubectl.Get("pod").
-				WithFlag("field-selector", fmt.Sprintf("metadata.name=%s", "cluster1-dc1-r1-sts-0")).
-				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true", 600)
+			ns.WaitForPodReadiness("cluster1-dc1-r1-sts-0", true, 600)
 
 			expectedRemainingPods := []string{
 				"cluster1-dc1-r1-sts-0", "cluster1-dc1-r1-sts-1",

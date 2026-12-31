@@ -42,19 +42,13 @@ var _ = Describe(testName, func() {
 			err := kustomize.Deploy(namespace)
 			Expect(err).ToNot(HaveOccurred())
 
-			step := "waiting for the operator to become ready"
-			json := "jsonpath={.items[0].status.containerStatuses[0].ready}"
-			k := kubectl.Get("pods").
-				WithLabel("name=cass-operator").
-				WithFlag("field-selector", "status.phase=Running").
-				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true", 120)
+			ns.WaitForOperatorReady()
 
-			step = "creating a datacenter resource with 3 racks/3 nodes"
+			step := "creating a datacenter resource with 3 racks/3 nodes"
 			testFile1, err := ginkgo_util.CreateTestFile(dcYamls[0])
 			Expect(err).ToNot(HaveOccurred())
 
-			k = kubectl.ApplyFiles(testFile1)
+			k := kubectl.ApplyFiles(testFile1)
 			ns.ExecAndLog(step, k)
 
 			step = "creating another datacenter resource with 1 rack/1 node"
@@ -64,27 +58,15 @@ var _ = Describe(testName, func() {
 			k = kubectl.ApplyFiles(testFile2)
 			ns.ExecAndLog(step, k)
 
-			step = "waiting for the node to become ready"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
-			k = kubectl.Get("pods").
-				WithLabel(dcLabelForName(dcNames[0])).
-				WithFlag("field-selector", "status.phase=Running").
-				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true true true", 1200)
+			ns.WaitForDatacenterReadyPodCountWithTimeout(dcNames[0], 3, 400)
 
 			step = "checking the cassandra operator progress status is set to Ready for first dc"
-			json = "jsonpath={.status.cassandraOperatorProgress}"
+			json := "jsonpath={.status.cassandraOperatorProgress}"
 			k = kubectl.Get(dcResourceForName(dcNames[0])).
 				FormatOutput(json)
 			ns.WaitForOutputAndLog(step, k, "Ready", 30)
 
-			step = "waiting for the nodes to become ready"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
-			k = kubectl.Get("Pods").
-				WithLabel(dcLabelForName(dcNames[1])).
-				WithFlag("field-selector", "status.phase=Running").
-				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true", 1200)
+			ns.WaitForDatacenterReadyPodCountWithTimeout(dcNames[1], 1, 1200)
 
 			step = "checking the cassandra operator progress status is set to Ready for second dc"
 			json = "jsonpath={.status.cassandraOperatorProgress}"

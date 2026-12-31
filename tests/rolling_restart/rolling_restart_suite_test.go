@@ -64,14 +64,7 @@ var _ = Describe(testName, func() {
 
 			// Once the RollingRestart condition becomes true, all the pods in the cluster
 			// _should_ be ready
-			step = "get ready pods"
-			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"
-			k = kubectl.Get("pods").
-				WithLabel(fmt.Sprintf("cassandra.datastax.com/datacenter=%s", dcName)).
-				WithFlag("field-selector", "status.phase=Running").
-				FormatOutput(json)
-
-			Expect(ns.OutputAndLog(step, k)).To(Equal("true true"))
+			Expect(ns.GetDatacenterReadyPodNames(dcName)).To(HaveLen(2))
 
 			ns.WaitForDatacenterReady(dcName)
 		})

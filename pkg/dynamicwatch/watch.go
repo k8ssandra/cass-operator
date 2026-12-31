@@ -291,7 +291,7 @@ func (impl *DynamicWatchesAnnotationImpl) UpdateWatch(watcher types.NamespacedNa
 		if err != nil {
 			if errors.IsNotFound(err) {
 				// we are attempting to watch a resource that does not exist...
-				impl.Logger.Error(err, "Watched resource not found", "watched", namespacedNameString(watchedItem))
+				impl.Logger.Error(err, "Watched resource not found", "watched", namespacedNameToString(name))
 				continue
 			} else {
 				return err

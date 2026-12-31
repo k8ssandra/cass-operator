@@ -46,18 +46,28 @@ if [ "${IP_FAMILY}" = "ipv6" ]; then
   fi
 fi
 
-# 1. Create registry container unless it already exists
+# 1. Create registry container unless it already exists and wait until it serves requests
 reg_name='kind-registry'
 reg_port='5001'
-if docker inspect "${reg_name}" >/dev/null 2>&1; then
-  if [ "$(docker inspect -f '{{.State.Running}}' "${reg_name}")" != 'true' ]; then
-    docker start "${reg_name}"
+start_registry() {
+  if docker inspect "${reg_name}" >/dev/null 2>&1; then
+    docker start "${reg_name}" >/dev/null
+  else
+    docker run \
+      -d --restart=always -p "127.0.0.1:${reg_port}:5000" --network bridge --name "${reg_name}" \
+      registry:3
   fi
-else
-  docker run \
-    -d --restart=always -p "127.0.0.1:${reg_port}:5000" --network bridge --name "${reg_name}" \
-    registry:3
-fi
+}
+
+retries=10
+until start_registry && curl -fs -o /dev/null "http://127.0.0.1:${reg_port}/v2/"; do
+  retries=$((retries - 1))
+  if [ "${retries}" -eq 0 ]; then
+    echo "The registry ${reg_name} is not serving requests on port ${reg_port}." >&2
+    exit 1
+  fi
+  sleep 3
+done
 
 # 2. Create kind cluster with containerd registry config dir enabled
 # TODO: kind will eventually enable this by default and this patch will

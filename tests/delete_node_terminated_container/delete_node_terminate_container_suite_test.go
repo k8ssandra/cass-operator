@@ -89,13 +89,7 @@ var _ = Describe(testName, func() {
 				FormatOutput(json)
 			ns.WaitForOutputContainsAndLog(step, k, "-", 700)
 
-			step = "waiting for the terminated pod to come back"
-			json = ginkgo_util.CassandraPodListReadyJSONPath
-			k = kubectl.Get("pods").
-				WithLabel(dcLabel).
-				WithFlag("field-selector", "status.phase=Running").
-				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true", 600)
+			ns.WaitForDatacenterReadyPodCount(dcName, 1)
 
 			step = "deleting the dc"
 			k = kubectl.DeleteFromFiles(testFile)

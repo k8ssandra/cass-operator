@@ -36,30 +36,19 @@ var _ = Describe(testName, func() {
 			err := kustomize.Deploy(namespace)
 			Expect(err).ToNot(HaveOccurred())
 
-			step := "waiting for the operator to become ready"
-			json := ginkgo_util.OperatorPodReadyJSONPath
-			k := kubectl.Get("pods").
-				WithLabel("name=cass-operator").
-				WithFlag("field-selector", "status.phase=Running").
-				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "True", 120)
+			ns.WaitForOperatorReady()
 
-			step = "creating a datacenter resource with 1 racks/1 nodes"
+			step := "creating a datacenter resource with 1 racks/1 nodes"
 			testFile, err := ginkgo_util.CreateTestFile(dcYaml)
 			Expect(err).ToNot(HaveOccurred())
 
-			k = kubectl.ApplyFiles(testFile)
+			k := kubectl.ApplyFiles(testFile)
 			ns.ExecAndLog(step, k)
 
-			step = "waiting for the node to become ready"
-			json = ginkgo_util.CassandraPodListReadyJSONPath
-			k = kubectl.Get("pods").
-				WithLabel(dcLabel).
-				WithFlag("field-selector", "status.phase=Running").FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "true", 1200)
+			ns.WaitForDatacenterReadyPodCountWithTimeout(dcName, 1, 1200)
 
 			step = "checking the cassandra operator progress status is set to Ready"
-			json = "jsonpath={.status.cassandraOperatorProgress}"
+			json := "jsonpath={.status.cassandraOperatorProgress}"
 			k = kubectl.Get(dcResource).
 				FormatOutput(json)
 			ns.WaitForOutputAndLog(step, k, "Ready", 30)

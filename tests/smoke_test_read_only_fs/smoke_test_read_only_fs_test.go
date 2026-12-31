@@ -35,19 +35,13 @@ var _ = Describe(testName, func() {
 			err := kustomize.Deploy(namespace)
 			Expect(err).ToNot(HaveOccurred())
 
-			step := "waiting for the operator to become ready"
-			json := ginkgo_util.OperatorPodReadyJSONPath
-			k := kubectl.Get("pods").
-				WithLabel("name=cass-operator").
-				WithFlag("field-selector", "status.phase=Running").
-				FormatOutput(json)
-			ns.WaitForOutputAndLog(step, k, "True", 360)
+			ns.WaitForOperatorReady()
 
-			step = "creating a datacenter resource with 1 rack/1 node"
+			step := "creating a datacenter resource with 1 rack/1 node"
 
 			testFile, err := ginkgo_util.CreateTestFile(dcYaml)
 			Expect(err).ToNot(HaveOccurred())
-			k = kubectl.ApplyFiles(testFile)
+			k := kubectl.ApplyFiles(testFile)
 			ns.ExecAndLog(step, k)
 
 			ns.WaitForDatacenterReadyWithTimeouts(dcName, 360, 360)
@@ -58,7 +52,7 @@ var _ = Describe(testName, func() {
 			ns.ExecAndLog(step, k)
 
 			step = "checking that the dc no longer exists"
-			json = "jsonpath={.items}"
+			json := "jsonpath={.items}"
 			k = kubectl.Get("CassandraDatacenter").
 				WithLabel(dcLabel).
 				FormatOutput(json)

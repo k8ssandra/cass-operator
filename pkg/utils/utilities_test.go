@@ -34,8 +34,8 @@ func TestFooStruct(t *testing.T) {
 }
 
 func Test_ElementsMatch(t *testing.T) {
-	var aNil []foo = nil
-	var bNil []foo = nil
+	var aNil []foo
+	var bNil []foo
 
 	assert.True(t, ElementsMatch(
 		[]foo{{1, 2}, {3, 4}, {5, 6}},

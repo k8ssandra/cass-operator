@@ -82,10 +82,9 @@ func newTestImageRegistry() images.ImageRegistry {
 func MockSetControllerReference() func() {
 	oldSetControllerReference := setControllerReference
 	setControllerReference = func(
-		owner,
-		object metav1.Object,
-		scheme *runtime.Scheme,
-		opts ...controllerutil.OwnerReferenceOption,
+		_, _ metav1.Object,
+		_ *runtime.Scheme,
+		_ ...controllerutil.OwnerReferenceOption,
 	) error {
 		return nil
 	}

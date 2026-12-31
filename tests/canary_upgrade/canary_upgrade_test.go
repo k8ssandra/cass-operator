@@ -53,8 +53,8 @@ var _ = Describe(testName, func() {
 
 			step = "check recorded host IDs"
 			ns.Log(step)
-			nodeStatusesHostIds := ns.GetNodeStatusesHostIds(dcName)
-			Expect(nodeStatusesHostIds).To(HaveLen(3))
+			nodeStatusesHostIDs := ns.GetNodeStatusesHostIDs(dcName)
+			Expect(nodeStatusesHostIDs).To(HaveLen(3))
 
 			ns.WaitForDatacenterCondition(dcName, "Initialized", string(corev1.ConditionTrue))
 

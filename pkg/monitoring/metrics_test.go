@@ -241,18 +241,18 @@ func TestDatacenterConditionMetrics(t *testing.T) {
 
 	status, err := getCurrentDatacenterCondition("dc1", api.DatacenterReady)
 	require.NoError(err)
-	require.Equal(float64(1), status)
+	require.InDelta(1, status, 0)
 
 	setDatacenterConditionMetric(dc, api.DatacenterInitialized, corev1.ConditionTrue)
 	setDatacenterConditionMetric(dc, api.DatacenterReady, corev1.ConditionFalse)
 
 	status, err = getCurrentDatacenterCondition("dc1", api.DatacenterReady)
 	require.NoError(err)
-	require.Equal(float64(0), status)
+	require.InDelta(0, status, 0)
 
 	status, err = getCurrentDatacenterCondition("dc1", api.DatacenterInitialized)
 	require.NoError(err)
-	require.Equal(float64(1), status)
+	require.InDelta(1, status, 0)
 }
 
 func getCurrentDatacenterCondition(dcName string, conditionType api.DatacenterConditionType) (float64, error) {

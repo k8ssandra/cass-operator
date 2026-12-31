@@ -182,7 +182,6 @@ func main() {
 		setupLog.Info("Initializing metrics certificate watcher using provided certificates",
 			"metrics-cert-path", metricsCertPath, "metrics-cert-name", metricsCertName, "metrics-cert-key", metricsCertKey)
 
-		var err error
 		metricsCertWatcher, err = certwatcher.New(
 			filepath.Join(metricsCertPath, metricsCertName),
 			filepath.Join(metricsCertPath, metricsCertKey),
@@ -298,7 +297,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	if err := setupCacheIndexers(ctx, mgr); err != nil {
+	if err = setupCacheIndexers(ctx, mgr); err != nil {
 		setupLog.Error(err, "unable to set up field indexers")
 		os.Exit(1)
 	}
@@ -439,7 +438,7 @@ func stripHeavyMetadata() toolscache.TransformFunc {
 }
 
 func setupCacheIndexers(ctx context.Context, mgr ctrl.Manager) error {
-	if err := mgr.GetCache().IndexField(ctx, &corev1.Pod{}, "spec.volumes.persistentVolumeClaim.claimName", func(obj client.Object) []string {
+	return mgr.GetCache().IndexField(ctx, &corev1.Pod{}, "spec.volumes.persistentVolumeClaim.claimName", func(obj client.Object) []string {
 		pod, ok := obj.(*corev1.Pod)
 		if !ok {
 			return nil
@@ -452,11 +451,7 @@ func setupCacheIndexers(ctx context.Context, mgr ctrl.Manager) error {
 			}
 		}
 		return pvcNames
-	}); err != nil {
-		return err
-	}
-
-	return nil
+	})
 }
 
 func setupImageRegistry(ctx context.Context, cfg *rest.Config) (images.ImageRegistry, error) {

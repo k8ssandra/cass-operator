@@ -107,11 +107,11 @@ func getAnnotationsOrEmptyMap(meta metav1.Object) map[string]string {
 }
 
 func getLabelsOrEmptyMap(meta metav1.Object) map[string]string {
-	labels := meta.GetLabels()
-	if labels == nil {
-		labels = map[string]string{}
+	objLabels := meta.GetLabels()
+	if objLabels == nil {
+		objLabels = map[string]string{}
 	}
-	return labels
+	return objLabels
 }
 
 //
@@ -151,9 +151,9 @@ func (impl *DynamicWatchesAnnotationImpl) updateWatcherNames(watched metav1.Obje
 		delete(annotations, WatchedByAnnotation)
 		watched.SetAnnotations(annotations)
 
-		labels := getLabelsOrEmptyMap(watched)
-		delete(labels, WatchedLabel)
-		watched.SetLabels(labels)
+		objLabels := getLabelsOrEmptyMap(watched)
+		delete(objLabels, WatchedLabel)
+		watched.SetLabels(objLabels)
 	} else {
 		bytes, err := json.Marshal(watcherNames)
 
@@ -163,9 +163,9 @@ func (impl *DynamicWatchesAnnotationImpl) updateWatcherNames(watched metav1.Obje
 			annotations := getAnnotationsOrEmptyMap(watched)
 			annotations[WatchedByAnnotation] = string(bytes)
 			watched.SetAnnotations(annotations)
-			labels := getLabelsOrEmptyMap(watched)
-			labels[WatchedLabel] = "true"
-			watched.SetLabels(labels)
+			objLabels := getLabelsOrEmptyMap(watched)
+			objLabels[WatchedLabel] = "true"
+			watched.SetLabels(objLabels)
 		}
 	}
 	newWatchers := impl.getWatcherNames(watched)
@@ -192,8 +192,8 @@ func (impl *DynamicWatchesAnnotationImpl) addWatcher(watched metav1.Object, watc
 }
 
 func hasWatchedLabel(meta metav1.Object) bool {
-	labels := getLabelsOrEmptyMap(meta)
-	value, ok := labels[WatchedLabel]
+	objLabels := getLabelsOrEmptyMap(meta)
+	value, ok := objLabels[WatchedLabel]
 	return ok && value == "true"
 }
 
@@ -220,9 +220,8 @@ func (impl *DynamicWatchesAnnotationImpl) listAllWatched(namespace string) ([]un
 	if err != nil {
 		if errors.IsNotFound(err) {
 			return nil, nil
-		} else {
-			return nil, err
 		}
+		return nil, err
 	}
 
 	return watchedList.Items, nil
@@ -268,19 +267,17 @@ func (impl *DynamicWatchesAnnotationImpl) UpdateWatch(watcher types.NamespacedNa
 
 	itemsToUpdate := []toUpdate{}
 
-	if err == nil {
-		watchedAsStrings := namespacedNamesToStringArray(watched)
-		for i := range items {
-			watchedItem := &items[i]
-			patch := client.MergeFrom(watchedItem.DeepCopy())
-			namespacedNameAsString := namespacedNameString(watchedItem)
-			if utils.IndexOfString(watchedAsStrings, namespacedNameAsString) == -1 {
-				// This is not a resource that `watcher` is watching. Make sure
-				// `watcher` is not recorded as watching this resource in its
-				// annotation.
-				if impl.removeWatcher(watchedItem, watcherAsString) {
-					itemsToUpdate = append(itemsToUpdate, toUpdate{watchedItem: watchedItem, patch: patch})
-				}
+	watchedAsStrings := namespacedNamesToStringArray(watched)
+	for i := range items {
+		watchedItem := &items[i]
+		patch := client.MergeFrom(watchedItem.DeepCopy())
+		namespacedNameAsString := namespacedNameString(watchedItem)
+		if utils.IndexOfString(watchedAsStrings, namespacedNameAsString) == -1 {
+			// This is not a resource that `watcher` is watching. Make sure
+			// `watcher` is not recorded as watching this resource in its
+			// annotation.
+			if impl.removeWatcher(watchedItem, watcherAsString) {
+				itemsToUpdate = append(itemsToUpdate, toUpdate{watchedItem: watchedItem, patch: patch})
 			}
 		}
 	}
@@ -293,9 +290,8 @@ func (impl *DynamicWatchesAnnotationImpl) UpdateWatch(watcher types.NamespacedNa
 				// we are attempting to watch a resource that does not exist...
 				impl.Logger.Error(err, "Watched resource not found", "watched", namespacedNameString(watchedItem))
 				continue
-			} else {
-				return err
 			}
+			return err
 		}
 
 		patch := client.MergeFrom(watchedItem.DeepCopy())
@@ -306,20 +302,19 @@ func (impl *DynamicWatchesAnnotationImpl) UpdateWatch(watcher types.NamespacedNa
 	}
 
 	// Persist the watch state
-	errors := []error{}
+	errs := []error{}
 	for _, update := range itemsToUpdate {
 		err := impl.Client.Patch(impl.Ctx, update.watchedItem, update.patch)
 		if err != nil {
 			// make a best effort to update as many resources as possible
-			errors = append(errors, err)
+			errs = append(errs, err)
 		}
 	}
 
-	if len(errors) > 0 {
-		return errors[0]
-	} else {
-		return nil
+	if len(errs) > 0 {
+		return errs[0]
 	}
+	return nil
 }
 
 func (impl *DynamicWatchesAnnotationImpl) RemoveWatcher(watcher types.NamespacedName) error {

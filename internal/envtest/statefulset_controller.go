@@ -29,7 +29,7 @@ type StatefulSetReconciler struct {
 	Scheme *runtime.Scheme
 }
 
-// Kubebuilder rights intentionally omitted - this only works in the envtest without rights restrictions
+// Reconcile has the Kubebuilder rights intentionally omitted - this only works in the envtest without rights restrictions
 func (r *StatefulSetReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
 	logger := log.FromContext(ctx)
 	logger.Info("Processing StatefulSet", "NamespacedName", req.NamespacedName)

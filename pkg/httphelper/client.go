@@ -65,15 +65,15 @@ type nodeMgmtRequest struct {
 
 func buildEndpoint(path string, queryParams ...string) string {
 	params := url.Values{}
-	for i := 0; i < len(queryParams)-1; i = i + 2 {
+	for i := 0; i < len(queryParams)-1; i += 2 {
 		params[queryParams[i]] = []string{queryParams[i+1]}
 	}
 
-	url := &url.URL{
+	endpoint := &url.URL{
 		Path:     path,
 		RawQuery: params.Encode(),
 	}
-	return url.String()
+	return endpoint.String()
 }
 
 type EndpointState struct {
@@ -109,28 +109,28 @@ func (e *EndpointState) HasStatus(status EndpointStateStatus) bool {
 	return strings.HasPrefix(e.Status, string(status)) || strings.HasPrefix(e.StatusWithPort, string(status))
 }
 
-func (x *EndpointState) GetRpcAddress() string {
-	if x.NativeAddressAndPort != "" {
+func (e *EndpointState) GetRpcAddress() string {
+	if e.NativeAddressAndPort != "" {
 		// Cassandra 4.0+
-		ip, _, err := net.SplitHostPort(x.NativeAddressAndPort)
+		ip, _, err := net.SplitHostPort(e.NativeAddressAndPort)
 		if err != nil {
 			return ""
 		}
 		return ip
-	} else if x.NativeTransportAddress != "" {
-		// DSE 6.8+
-		return x.NativeTransportAddress
-	} else {
-		// Cassandra 3.11
-		return x.RpcAddress
 	}
+	if e.NativeTransportAddress != "" {
+		// DSE 6.8+
+		return e.NativeTransportAddress
+	}
+	// Cassandra 3.11
+	return e.RpcAddress
 }
 
-func (x *EndpointState) EndpointAddress() string {
-	if x.EndpointIP != "" {
-		return x.EndpointIP
+func (e *EndpointState) EndpointAddress() string {
+	if e.EndpointIP != "" {
+		return e.EndpointIP
 	}
-	return x.GetRpcAddress()
+	return e.GetRpcAddress()
 }
 
 type CassMetadataEndpoints struct {
@@ -276,17 +276,16 @@ func (client *NodeMgmtClient) CallMetadataEndpointsEndpoint(pod *corev1.Pod) (Ca
 		timeout:  60 * time.Second,
 	}
 
-	bytes, err := callNodeMgmtEndpoint(client, request, "")
+	body, err := callNodeMgmtEndpoint(client, request, "")
 	if err != nil {
 		return CassMetadataEndpoints{}, err
 	}
 
-	endpoints, err := parseMetadataEndpointsResponseBody(bytes)
+	endpoints, err := parseMetadataEndpointsResponseBody(body)
 	if err != nil {
 		return CassMetadataEndpoints{}, err
-	} else {
-		return *endpoints, nil
 	}
+	return *endpoints, nil
 }
 
 // CallSchemaVersionsEndpoint returns a map of all schema versions. Map keys are the schema
@@ -310,13 +309,13 @@ func (client *NodeMgmtClient) CallSchemaVersionsEndpoint(pod *corev1.Pod) (map[s
 		timeout:  60 * time.Second,
 	}
 
-	bytes, err := callNodeMgmtEndpoint(client, request, "")
+	body, err := callNodeMgmtEndpoint(client, request, "")
 	if err != nil {
 		return nil, err
 	}
 
 	result := make(map[string][]string)
-	if err = json.Unmarshal(bytes, &result); err != nil {
+	if err = json.Unmarshal(body, &result); err != nil {
 		return nil, err
 	}
 
@@ -769,7 +768,7 @@ func (client *NodeMgmtClient) CallCompactionEndpoint(pod *corev1.Pod, compactReq
 	return nil
 }
 
-// CallTSReloadEndpoint calls the sync version of TSReload
+// CallinodeTsReloadEndpoint calls the sync version of TSReload
 func (client *NodeMgmtClient) CallinodeTsReloadEndpoint(pod *corev1.Pod) error {
 	client.Log.Info(
 		"calling Management API TS REload endpoint - POST /api/v0/node/encryption/internode/truststore/reload",
@@ -1088,11 +1087,14 @@ func NewStaticColumn(name string, dataType string) *ColumnDefinition {
 func (client *NodeMgmtClient) CreateTable(pod *corev1.Pod, table *TableDefinition) error {
 	if table == nil {
 		return fmt.Errorf("table definition cannot be nil")
-	} else if table.KeyspaceName == "" {
+	}
+	if table.KeyspaceName == "" {
 		return fmt.Errorf("keyspace name cannot be empty")
-	} else if table.TableName == "" {
+	}
+	if table.TableName == "" {
 		return fmt.Errorf("table name cannot be empty")
-	} else if len(table.Columns) == 0 {
+	}
+	if len(table.Columns) == 0 {
 		return fmt.Errorf("columns cannot be empty")
 	}
 	// The rest will be validated server-side
@@ -1251,7 +1253,7 @@ func (client *NodeMgmtClient) FeatureSet(pod *corev1.Pod) (*FeatureSet, error) {
 
 	data, err := callNodeMgmtEndpoint(client, request, "")
 	if err != nil {
-		if re, ok := err.(*RequestError); ok {
+		if re, ok := errors.AsType[*RequestError](err); ok {
 			// There's no supported new features on this endpoint
 			if re.NotFound() {
 				return &FeatureSet{}, nil
@@ -1290,7 +1292,7 @@ func (client *NodeMgmtClient) JobDetails(pod *corev1.Pod, jobId string) (*JobDet
 	job := &JobDetails{}
 	data, err := callNodeMgmtEndpoint(client, request, "")
 	if err != nil {
-		if re, ok := err.(*RequestError); ok && re.NotFound() {
+		if re, ok := errors.AsType[*RequestError](err); ok && re.NotFound() {
 			// Job was not found, the request did succeed
 			return job, nil
 		}
@@ -1348,14 +1350,14 @@ func callNodeMgmtEndpoint(client *NodeMgmtClient, request nodeMgmtRequest, conte
 		port = request.port
 	}
 
-	url := fmt.Sprintf("%s://%s%s", client.Protocol, net.JoinHostPort(request.host, strconv.Itoa(port)), request.endpoint)
+	reqURL := fmt.Sprintf("%s://%s%s", client.Protocol, net.JoinHostPort(request.host, strconv.Itoa(port)), request.endpoint)
 
 	var reqBody io.Reader
 	if len(request.body) > 0 {
 		reqBody = bytes.NewBuffer(request.body)
 	}
 
-	req, err := http.NewRequest(request.method, url, reqBody)
+	req, err := http.NewRequest(request.method, reqURL, reqBody)
 	if err != nil {
 		return nil, err
 	}
@@ -1377,9 +1379,8 @@ func callNodeMgmtEndpoint(client *NodeMgmtClient, request nodeMgmtRequest, conte
 	}
 
 	defer func() {
-		err := res.Body.Close()
-		if err != nil {
-			client.Log.Error(err, "unable to close response body")
+		if errClose := res.Body.Close(); errClose != nil {
+			client.Log.Error(errClose, "unable to close response body")
 		}
 	}()
 
@@ -1459,13 +1460,11 @@ func (client *NodeMgmtClient) CallIsFullQueryLogEnabledEndpoint(pod *corev1.Pod)
 	}
 	fqlIsEnabled, ok := parsedResponse["entity"]
 	if !ok {
-		err := errors.New("failed to retrieve Entity key from /api/v0/ops/node/fullquerylogging")
-		return false, err
+		return false, errors.New("failed to retrieve Entity key from /api/v0/ops/node/fullquerylogging")
 	}
 	fqlIsEnabledBool, err := strconv.ParseBool(fmt.Sprintf("%v", fqlIsEnabled))
 	if err != nil {
-		err := errors.New("failed to cast response from /api/v0/ops/node/fullquerylogging to bool")
-		return false, err
+		return false, errors.New("failed to cast response from /api/v0/ops/node/fullquerylogging to bool")
 	}
 	return fqlIsEnabledBool, err
 }

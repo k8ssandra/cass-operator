@@ -174,10 +174,10 @@ func (rc *ReconciliationContext) validateDatacenterNameOverride() []error {
 	if dc.Status.DatacenterName == nil {
 		// We didn't have a full reconcile yet, we can proceed with the override
 		return errs
-	} else {
-		if *dc.Status.DatacenterName != dc.Spec.DatacenterName {
-			errs = append(errs, fmt.Errorf("datacenter %s name override '%s' cannot be changed after creation to '%s'", dc.Name, dc.Spec.DatacenterName, *dc.Status.DatacenterName))
-		}
+	}
+
+	if *dc.Status.DatacenterName != dc.Spec.DatacenterName {
+		errs = append(errs, fmt.Errorf("datacenter %s name override '%s' cannot be changed after creation to '%s'", dc.Name, dc.Spec.DatacenterName, *dc.Status.DatacenterName))
 	}
 
 	return errs

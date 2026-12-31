@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -38,7 +39,7 @@ func TestReconcileHeadlessService_UpdateLabelsAndAnnotations(t *testing.T) {
 	dcSvcName := rc.Datacenter.GetDatacenterServiceName()
 	dcSvc := &corev1.Service{}
 	err := rc.Client.Get(rc.Ctx, types.NamespacedName{Name: dcSvcName, Namespace: rc.Datacenter.Namespace}, dcSvc)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 
 	dcSvcLabels := dcSvc.GetLabels()
 	dcSvcLabels["AddKey1"] = "Value1"
@@ -49,7 +50,7 @@ func TestReconcileHeadlessService_UpdateLabelsAndAnnotations(t *testing.T) {
 	dcSvcAnnotations["AddAnnotation1"] = "AddValue1"
 	dcSvcAnnotations["AddAnnotation2"] = "AddValue2"
 	dcSvc.SetAnnotations(dcSvcAnnotations)
-	assert.NoError(t, rc.Client.Update(rc.Ctx, dcSvc))
+	require.NoError(t, rc.Client.Update(rc.Ctx, dcSvc))
 
 	rc.Datacenter.Spec.AdditionalServiceConfig.DatacenterService.Labels = map[string]string{"AddKey1": "ChangeValue1", "AddKey3": "Value3"}
 	updatedDcSvcLabels := maps.Clone(dcSvcLabels)
@@ -69,7 +70,7 @@ func TestReconcileHeadlessService_UpdateLabelsAndAnnotations(t *testing.T) {
 
 	updatedSvc := &corev1.Service{}
 	err = rc.Client.Get(rc.Ctx, types.NamespacedName{Name: dcSvcName, Namespace: rc.Datacenter.Namespace}, updatedSvc)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	assert.Equal(t, updatedDcSvcLabels, updatedSvc.GetLabels())
 
 	observedAnnotations := updatedSvc.GetAnnotations()
@@ -143,14 +144,14 @@ func TestEndpointSliceControllerIntegration(t *testing.T) {
 
 	additionalSvc := newAdditionalSeedServiceForCassandraDatacenter(dc)
 	err := fakeClient.Create(context.Background(), additionalSvc)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 
 	endpointSlices := newEndpointSlicesForAdditionalSeeds(dc)
-	assert.Equal(t, 3, len(endpointSlices))
+	assert.Len(t, endpointSlices, 3)
 
 	for _, slice := range endpointSlices {
 		err = fakeClient.Create(context.Background(), slice)
-		assert.NoError(t, err)
+		require.NoError(t, err)
 	}
 
 	res := rc.CheckAdditionalSeedEndpointSlices()
@@ -160,8 +161,8 @@ func TestEndpointSliceControllerIntegration(t *testing.T) {
 	err = fakeClient.List(context.Background(), sliceList,
 		client.InNamespace("default"),
 		client.MatchingLabels{discoveryv1.LabelServiceName: dc.GetAdditionalSeedsServiceName()})
-	assert.NoError(t, err)
-	assert.Equal(t, 3, len(sliceList.Items))
+	require.NoError(t, err)
+	assert.Len(t, sliceList.Items, 3)
 
 	addressTypeCounts := map[discoveryv1.AddressType]int{
 		discoveryv1.AddressTypeIPv4: 0,

@@ -190,7 +190,7 @@ const (
 	JobFailed JobConditionType = "Failed"
 	// JobRunning means the job is currently executing
 	JobRunning JobConditionType = "Running"
-	// DatacenterUpdated
+	// DatacenterUpdated means the datacenter has been updated and the operator has finished the refresh
 	DatacenterUpdated JobConditionType = "DatacenterUpdated"
 )
 
@@ -231,14 +231,14 @@ type PodProcessingStatus struct {
 	CompletionTime *metav1.Time `json:"completionTime,omitempty"`
 }
 
-//+kubebuilder:object:root=true
-//+kubebuilder:subresource:status
-
+// +kubebuilder:object:root=true
+// +kubebuilder:subresource:status
 // +kubebuilder:printcolumn:name="Datacenter",type=string,JSONPath=".spec.datacenter.name",description="Datacenter which the task targets"
 // +kubebuilder:printcolumn:name="Job",type=string,JSONPath=".spec.jobs[0].command",description="The job that is executed"
 // +kubebuilder:printcolumn:name="Scheduled",type="date",JSONPath=".spec.scheduledTime",description="When the execution of the task is allowed at earliest"
 // +kubebuilder:printcolumn:name="Started",type="date",JSONPath=".status.startTime",description="When the execution of the task started"
 // +kubebuilder:printcolumn:name="Completed",type="date",JSONPath=".status.completionTime",description="When the execution of the task finished"
+
 // CassandraTask is the Schema for the cassandrajobs API
 type CassandraTask struct {
 	metav1.TypeMeta   `json:",inline"`
@@ -248,7 +248,7 @@ type CassandraTask struct {
 	Status CassandraTaskStatus `json:"status,omitempty"`
 }
 
-//+kubebuilder:object:root=true
+// +kubebuilder:object:root=true
 
 // CassandraTaskList contains a list of CassandraJob
 type CassandraTaskList struct {

@@ -95,11 +95,11 @@ func (j *cassEnvSh) UnmarshalJSON(data []byte) error {
 }
 
 // We just need this for flattening everything back down.
-func (c cassEnvSh) MarshalJSON() ([]byte, error) {
+func (j cassEnvSh) MarshalJSON() ([]byte, error) {
 	intermediate := make(map[string]any)
-	maps.Copy(intermediate, c.UnknownFields)
-	if c.AddtnlJVMOptions != nil && len(*c.AddtnlJVMOptions) > 0 {
-		intermediate["additional-jvm-opts"] = c.AddtnlJVMOptions
+	maps.Copy(intermediate, j.UnknownFields)
+	if j.AddtnlJVMOptions != nil && len(*j.AddtnlJVMOptions) > 0 {
+		intermediate["additional-jvm-opts"] = j.AddtnlJVMOptions
 	}
 	return json.Marshal(intermediate)
 }

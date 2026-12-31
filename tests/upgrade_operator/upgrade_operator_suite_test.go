@@ -6,7 +6,6 @@ package upgrade_operator
 import (
 	"fmt"
 	"testing"
-	"time"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -98,8 +97,13 @@ var _ = Describe(testName, func() {
 
 			ns.WaitForOperatorReady()
 
-			// Let the new operator get the lock and start reconciling if it's going to
-			time.Sleep(60 * time.Second)
+			step = "wait for the new operator to get the leader election lock"
+			json = "jsonpath={.items[0].metadata.name}"
+			k = kubectl.Get("pods").WithFlag("selector", "name=cass-operator").FormatOutput(json)
+			newOperatorName := ns.OutputAndLog(step, k)
+			k = kubectl.Get("lease", "b569adb7.cassandra.datastax.com").FormatOutput("jsonpath={.spec.holderIdentity}")
+			ns.WaitForOutputContainsAndLog(step, k, newOperatorName, 120)
+
 			ns.WaitForDatacenterCondition(dcName, "Ready", string(corev1.ConditionTrue))
 			ns.ExpectDoneReconciling(dcName)
 

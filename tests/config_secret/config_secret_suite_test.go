@@ -67,8 +67,8 @@ var _ = Describe(testName, func() {
 			ns.WaitForOutputContainsAndLog(step, k, "read_request_timeout: 10000ms", 60)
 
 			step = "stop using config secret"
-			json := ginkgo_util.CreateTestJson(`[{"op": "remove", "path": "/spec/configSecret"}, {"op": "add", "path": "/spec/config", "value": {"cassandra-yaml": {"read_request_timeout": "25000ms"}, "jvm-server-options": {"initial_heap_size": "512M", "max_heap_size": "512M"}}}]`)
-			k = kubectl.PatchJson(dcResource, json)
+			json := ginkgo_util.CreateTestJSON(`[{"op": "remove", "path": "/spec/configSecret"}, {"op": "add", "path": "/spec/config", "value": {"cassandra-yaml": {"read_request_timeout": "25000ms"}, "jvm-server-options": {"initial_heap_size": "512M", "max_heap_size": "512M"}}}]`)
+			k = kubectl.PatchJSON(dcResource, json)
 			ns.ExecAndLog(step, k)
 
 			ns.WaitForDatacenterOperatorProgress(dcName, "Updating", 120)

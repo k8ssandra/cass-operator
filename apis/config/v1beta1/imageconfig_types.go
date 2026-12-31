@@ -23,8 +23,8 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-//+kubebuilder:object:root=true
-//+kubebuilder:subresource:images
+// +kubebuilder:object:root=true
+// +kubebuilder:subresource:images
 
 // ImageConfig is the Schema for the imageconfigs API
 type ImageConfig struct {
@@ -47,7 +47,7 @@ type ImagePolicy struct {
 	ImageNamespace *string `json:"imageNamespace,omitempty"`
 }
 
-//+kubebuilder:object:root=true
+// +kubebuilder:object:root=true
 
 // Images defines (or overrides) the imageComponent:version combination for deployed container images
 type Images struct {

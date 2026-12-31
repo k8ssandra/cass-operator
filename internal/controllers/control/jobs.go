@@ -204,11 +204,7 @@ func (r *CassandraTaskReconciler) replacePod(nodeMgmtClient httphelper.NodeMgmtC
 	}
 
 	// Finally, delete the pod
-	if err := r.Delete(taskConfig.Context, pod); err != nil {
-		return err
-	}
-
-	return nil
+	return r.Delete(taskConfig.Context, pod)
 }
 
 func (r *CassandraTaskReconciler) replaceValidator(taskConfig *TaskConfiguration) (bool, error) {
@@ -482,10 +478,9 @@ func (r *CassandraTaskReconciler) refreshDatacenter(ctx context.Context, dc *cas
 		if val == cassapi.AllowUpdateAlways {
 			// Nothing to do here, the autoupdate is set
 			return ctrl.Result{}, nil
-		} else {
-			// Still waiting for the refresh to happen
-			return ctrl.Result{RequeueAfter: JobRunningRequeue}, nil
 		}
+		// Still waiting for the refresh to happen
+		return ctrl.Result{RequeueAfter: JobRunningRequeue}, nil
 	}
 
 	if r.HasCondition(task, api.DatacenterUpdated, metav1.ConditionTrue) {
@@ -518,7 +513,7 @@ func inodeTsReload(taskConfig *TaskConfiguration) {
 	taskConfig.SyncFeature = httphelper.ReloadInodeTruststore
 }
 
-func inodeTsReloadSync(nodeMgmtClient httphelper.NodeMgmtClient, pod *corev1.Pod, taskConfig *TaskConfiguration) error {
+func inodeTsReloadSync(nodeMgmtClient httphelper.NodeMgmtClient, pod *corev1.Pod, _ *TaskConfiguration) error {
 	return nodeMgmtClient.CallinodeTsReloadEndpoint(pod)
 }
 

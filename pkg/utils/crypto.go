@@ -67,21 +67,24 @@ func GetNewCAandKey(leafdomain, namespace string) (string, string, error) {
 	return "", "", err
 }
 
-func prepare_ca(ca *corev1.Secret) (ca_cert_bytes []byte, ca_certificate *x509.Certificate, ca_key *rsa.PrivateKey, err error) { //nolint:nonamedreturns
-	ca_certificate_pem, _ := pem.Decode(ca.Data["cert"])
-	ca_cert_bytes = ca_certificate_pem.Bytes
-	ca_key_block, _ := pem.Decode(ca.Data["key"])
-	if untyped_ca_key, ca_key_err := x509.ParsePKCS8PrivateKey(ca_key_block.Bytes); ca_key_err != nil {
-		err = ca_key_err
-		return
-	} else {
-		ca_key, _ = untyped_ca_key.(*rsa.PrivateKey)
+// prepareCa returns the DER bytes and the parsed form of the CA certificate, and its private key.
+func prepareCa(ca *corev1.Secret) ([]byte, *x509.Certificate, *rsa.PrivateKey, error) {
+	caCertificatePem, _ := pem.Decode(ca.Data["cert"])
+	caCertBytes := caCertificatePem.Bytes
+	caKeyBlock, _ := pem.Decode(ca.Data["key"])
+	untypedCaKey, err := x509.ParsePKCS8PrivateKey(caKeyBlock.Bytes)
+	if err != nil {
+		return nil, nil, nil, err
 	}
-	ca_certificate, err = x509.ParseCertificate(ca_cert_bytes)
-	return
+	caKey, _ := untypedCaKey.(*rsa.PrivateKey)
+	caCertificate, err := x509.ParseCertificate(caCertBytes)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return caCertBytes, caCertificate, caKey, nil
 }
 
-func GenerateJKS(ca *corev1.Secret, podname, dcname string) (jksblob []byte, err error) { //nolint:nonamedreturns
+func GenerateJKS(ca *corev1.Secret, podname, dcname string) ([]byte, error) {
 	serialNumber, notBefore, priv, _, notAfter, err := setupKey()
 	if err != nil {
 		return nil, err
@@ -102,12 +105,12 @@ func GenerateJKS(ca *corev1.Secret, podname, dcname string) (jksblob []byte, err
 		DNSNames:              []string{fmt.Sprintf("%s.%s.cassdc", podname, ca.Namespace)},
 	}
 	var derBytes []byte
-	ca_cert_bytes, ca_certificate, ca_key, err := prepare_ca(ca)
+	caCertBytes, caCertificate, caKey, err := prepareCa(ca)
 	if err != nil {
 		return nil, err
 	}
 
-	if derBytes, err = x509.CreateCertificate(rand.Reader, &newCert, ca_certificate, &priv.PublicKey, ca_key); err != nil {
+	if derBytes, err = x509.CreateCertificate(rand.Reader, &newCert, caCertificate, &priv.PublicKey, caKey); err != nil {
 		return nil, err
 	}
 
@@ -123,14 +126,14 @@ func GenerateJKS(ca *corev1.Secret, podname, dcname string) (jksblob []byte, err
 		PrivateKey:   pkcs8Key,
 		CertificateChain: []keystore.Certificate{
 			{Type: "X509", Content: derBytes},
-			{Type: "X509", Content: ca_cert_bytes},
+			{Type: "X509", Content: caCertBytes},
 		},
 	}, []byte(dcname)); err != nil {
 		return nil, err
 	}
 	if err = store.SetTrustedCertificateEntry("ca", keystore.TrustedCertificateEntry{
 		CreationTime: now,
-		Certificate:  keystore.Certificate{Type: "X509", Content: ca_cert_bytes},
+		Certificate:  keystore.Certificate{Type: "X509", Content: caCertBytes},
 	}); err != nil {
 		return nil, err
 	}

@@ -65,15 +65,20 @@ func DeleteIgnoreFinalizersAndLog(description string, resourceName string) {
 		ns.ExecAndLog(description, k)
 	})
 
-	// Give the resource a second to get to a terminating state. Note that this
-	// may not be reflected in the resource's status... hence the sleep here as
-	// opposed to checking the status.
-	time.Sleep(5 * time.Second)
+	// Wait for the resource to be terminating, or already gone. Note that this
+	// may not be reflected in the resource's status, but the deletion timestamp
+	// is always set.
+	k := kubectl.Get(resourceName).
+		WithFlag("ignore-not-found", "true").
+		FormatOutput("jsonpath={.metadata.name}/{.metadata.deletionTimestamp}")
+	Eventually(func() (string, error) {
+		return ns.Output(k)
+	}).WithTimeout(30 * time.Second).WithPolling(2 * time.Second).Should(MatchRegexp(`^$|/.+$`))
 
 	// In the case of PVCs at least, finalizers removed before deletion can be
 	// automatically added back. Consequently, we delete the resource first,
 	// then remove any finalizers while it is terminating.
-	k := kubectl.PatchMerge(resourceName, `{"metadata":{"finalizers": null}}`)
+	k = kubectl.PatchMerge(resourceName, `{"metadata":{"finalizers": null}}`)
 
 	// Ignore errors as this may fail due to the resource already having been
 	// deleted (which is what we want).
@@ -88,7 +93,8 @@ func verifyAllPodsAreCorrect() {
 	step := "verify in nodetool that we still have the right number of cassandra nodes and correct HostID is reflected in CRD"
 	By(step)
 	for _, podName := range podNames {
-		nodeInfos := ns.RetrieveStatusFromNodetool(podName)
+		nodeInfos, err := ns.RetrieveStatusFromNodetool(podName)
+		Expect(err).ToNot(HaveOccurred())
 		Expect(nodeInfos).To(HaveLen(len(podNames)), "Expect nodetool to return info on exactly %d nodes", len(podNames))
 
 		for _, nodeInfo := range nodeInfos {
@@ -147,7 +153,14 @@ var _ = Describe(testName, func() {
 			ns.DisableGossipWaitNotReady(podNameToReplace)
 			ns.WaitForPodNotStarted(podNameToReplace)
 
-			time.Sleep(1 * time.Minute)
+			step = "wait for the other nodes to see the node as down"
+			By(step)
+			podIP, err := ns.Output(kubectl.Get("pod", podNameToReplace).FormatOutput("jsonpath={.status.podIP}"))
+			Expect(err).ToNot(HaveOccurred(), "Failed to get pod IP")
+			Eventually(func() ([]ginkgo_util.NodetoolNodeInfo, error) {
+				return ns.RetrieveStatusFromNodetool(podNames[0])
+			}).WithTimeout(3 * time.Minute).WithPolling(5 * time.Second).Should(ContainElement(
+				And(HaveField("Address", podIP), HaveField("Status", "down"))))
 
 			step = "patch CassandraDatacenter with appropriate replaceNodes setting"
 			patch := fmt.Sprintf(`{"spec":{"replaceNodes":["%s"]}}`, podNameToReplace)

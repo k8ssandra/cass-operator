@@ -42,7 +42,7 @@ types:
 	assert.Equal("localhost:5000/config-builder-temp:latest", image)
 
 	image, err = registry.GetCassandraImage("cassandra", "4.0.6")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("localhost:5000/k8ssandra/cass-management-api:4.0.6", image)
 }
 
@@ -155,11 +155,11 @@ types:
 	require.NoError(t, err)
 
 	path, err := registry.GetCassandraImage("cassandra", "4.0.1")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("k8ssandra/cass-management-api:4.0.1", path)
 
 	path, err = registry.GetCassandraImage("dse", "6.8.17")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("datastax/dse-mgmtapi-6_8:6.8.17", path)
 }
 
@@ -173,7 +173,7 @@ func TestPullPolicyOverrideV2(t *testing.T) {
 	assert.NoError(err, "imageConfig parsing should succeed")
 
 	secrets := registry.GetImagePullSecrets()
-	assert.Equal(1, len(secrets))
+	assert.Len(secrets, 1)
 	assert.Equal("my-secret-pull-registry", secrets[0])
 }
 
@@ -191,7 +191,7 @@ types:
 	require.NoError(t, err)
 
 	path, err := registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("datastax/dse-mgmtapi-6_8:6.8.44", path)
 
 	yamlConfig = `
@@ -207,7 +207,7 @@ types:
 	registry, err = newTestImageRegistryV2([]byte(yamlConfig))
 	require.NoError(t, err)
 	path, err = registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("ghcr.io/datastax/dse-mgmtapi-6_8:6.8.44", path)
 
 	yamlConfig = `
@@ -225,7 +225,7 @@ types:
 	registry, err = newTestImageRegistryV2([]byte(yamlConfig))
 	require.NoError(t, err)
 	path, err = registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("ghcr.io/enterprise/dse-mgmtapi-6_8:6.8.44", path)
 
 	yamlConfig = `
@@ -241,7 +241,7 @@ types:
 	registry, err = newTestImageRegistryV2([]byte(yamlConfig))
 	require.NoError(t, err)
 	path, err = registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("datastax/dse-mgmtapi-6_8:6.8.44", path)
 
 	yamlConfig = `
@@ -255,7 +255,7 @@ types:
 	registry, err = newTestImageRegistryV2([]byte(yamlConfig))
 	require.NoError(t, err)
 	path, err = registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("docker.io/datastax/dse-mgmtapi-6_8:6.8.44", path)
 
 	yamlConfig = `
@@ -272,7 +272,7 @@ types:
 	registry, err = newTestImageRegistryV2([]byte(yamlConfig))
 	require.NoError(t, err)
 	path, err = registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("docker.io/internal/dse-mgmtapi-6_8:6.8.44", path)
 
 	yamlConfig = `
@@ -289,7 +289,7 @@ types:
 	registry, err = newTestImageRegistryV2([]byte(yamlConfig))
 	require.NoError(t, err)
 	path, err = registry.GetCassandraImage("dse", "6.8.44")
-	assert.NoError(err)
+	require.NoError(t, err)
 	assert.Equal("docker.io/dse-mgmtapi-6_8:6.8.44", path)
 }
 

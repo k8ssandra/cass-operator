@@ -104,19 +104,19 @@ func TestScheduler(t *testing.T) {
 
 	res, err := r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: nsName})
 	require.NoError(err)
-	require.True(res.RequeueAfter > 0)
+	require.Positive(res.RequeueAfter)
 
 	fClock.currentTime = fClock.currentTime.Add(1 * time.Minute).Add(1 * time.Second)
 
 	res, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: nsName})
 	require.NoError(err)
-	require.True(res.RequeueAfter > 0)
+	require.Positive(res.RequeueAfter)
 
 	// We should have a task now..
 	tasks := taskapi.CassandraTaskList{}
 	err = fakeClient.List(context.TODO(), &tasks)
 	require.NoError(err)
-	require.Equal(1, len(tasks.Items))
+	require.Len(tasks.Items, 1)
 
 	// Ensure the task object is created correctly
 	task := tasks.Items[0]
@@ -136,13 +136,13 @@ func TestScheduler(t *testing.T) {
 
 	res, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: nsName})
 	require.NoError(err)
-	require.True(res.RequeueAfter > 0)
+	require.Positive(res.RequeueAfter)
 
 	// We should not have more than 1, since we never set the previous one as finished
 	taskList := taskapi.CassandraTaskList{}
 	err = fakeClient.List(context.TODO(), &taskList)
 	require.NoError(err)
-	require.Equal(1, len(taskList.Items))
+	require.Len(taskList.Items, 1)
 
 	// Mark the first one as finished and try again
 	currentTime := metav1.NewTime(fClock.currentTime)
@@ -152,16 +152,16 @@ func TestScheduler(t *testing.T) {
 	scheduledTasksLive := &taskapi.ScheduledTaskList{}
 	err = fakeClient.List(context.TODO(), scheduledTasksLive)
 	require.NoError(err)
-	require.Equal(1, len(taskList.Items))
+	require.Len(taskList.Items, 1)
 
 	res, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: nsName})
 	require.NoError(err)
-	require.True(res.RequeueAfter > 0)
+	require.Positive(res.RequeueAfter)
 
 	taskList = taskapi.CassandraTaskList{}
 	err = fakeClient.List(context.TODO(), &taskList)
 	require.NoError(err)
-	require.Equal(2, len(taskList.Items))
+	require.Len(taskList.Items, 2)
 
 	for _, backup := range taskList.Items {
 		currentTime := metav1.NewTime(fClock.currentTime)
@@ -179,12 +179,12 @@ func TestScheduler(t *testing.T) {
 	fClock.currentTime = fClock.currentTime.Add(30 * time.Second)
 	res, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: nsName})
 	require.NoError(err)
-	require.True(res.RequeueAfter > 0)
+	require.Positive(res.RequeueAfter)
 
 	cassandraTasks := taskapi.CassandraTaskList{}
 	err = fakeClient.List(context.TODO(), &cassandraTasks)
 	require.NoError(err)
-	require.Equal(2, len(cassandraTasks.Items))
+	require.Len(cassandraTasks.Items, 2)
 
 	scheduledTaskLive = &taskapi.ScheduledTask{}
 	err = fakeClient.Get(context.TODO(), nsName, scheduledTaskLive)
@@ -311,13 +311,13 @@ func TestSchedulerLabels(t *testing.T) {
 
 	res, err := r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: nsName})
 	require.NoError(err)
-	require.True(res.RequeueAfter > 0)
+	require.Positive(res.RequeueAfter)
 
 	// We should have a task now..
 	tasks := taskapi.CassandraTaskList{}
 	err = fakeClient.List(context.TODO(), &tasks)
 	require.NoError(err)
-	require.Equal(1, len(tasks.Items))
+	require.Len(tasks.Items, 1)
 
 	// Ensure the task object is created correctly
 	task := tasks.Items[0]
@@ -333,7 +333,7 @@ func TestSchedulerWithJsonForm(t *testing.T) {
 	require.NoError(taskapi.AddToScheme(scheme.Scheme))
 
 	// Use JSON form to define the ScheduledTask
-	scheduledTaskJson := `{
+	scheduledTaskJSON := `{
         "apiVersion": "control.k8ssandra.io/v1alpha1",
         "kind": "ScheduledTask",
         "metadata": {
@@ -365,7 +365,7 @@ func TestSchedulerWithJsonForm(t *testing.T) {
 
 	// Parse JSON into an unstructured object
 	scheduledTaskObj := &unstructured.Unstructured{}
-	err := json.Unmarshal([]byte(scheduledTaskJson), scheduledTaskObj)
+	err := json.Unmarshal([]byte(scheduledTaskJSON), scheduledTaskObj)
 	require.NoError(err)
 
 	// Create fake clock for testing
@@ -394,7 +394,7 @@ func TestSchedulerWithJsonForm(t *testing.T) {
 	// Initial reconcile
 	res, err := r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: nsName})
 	require.NoError(err)
-	require.True(res.RequeueAfter > 0)
+	require.Positive(res.RequeueAfter)
 
 	// Advance time to trigger task creation
 	fClock.currentTime = fClock.currentTime.Add(6 * time.Minute)
@@ -402,13 +402,13 @@ func TestSchedulerWithJsonForm(t *testing.T) {
 	// Reconcile again to create the task
 	res, err = r.Reconcile(context.TODO(), reconcile.Request{NamespacedName: nsName})
 	require.NoError(err)
-	require.True(res.RequeueAfter > 0)
+	require.Positive(res.RequeueAfter)
 
 	// Verify task was created
 	tasks := taskapi.CassandraTaskList{}
 	err = fakeClient.List(context.TODO(), &tasks)
 	require.NoError(err)
-	require.Equal(1, len(tasks.Items))
+	require.Len(tasks.Items, 1)
 
 	// Verify task details
 	task := tasks.Items[0]

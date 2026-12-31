@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	// Credentials for creating an ImagePullSecret
+	// EnvDockerUsername and the constants below are the credentials for creating an ImagePullSecret
 	EnvDockerUsername = "M_DOCKER_USERNAME"
 	EnvDockerPassword = "M_DOCKER_PASSWORD"
 	EnvDockerServer   = "M_DOCKER_SERVER"
@@ -36,18 +36,14 @@ func WatchPodsInNs(namespace string) {
 	kCmd.ExecVPanic()
 }
 
-// ==============================================
 // KCmd represents an executable kubectl command
-// ==============================================
 type KCmd struct {
 	Command string
 	Args    []string
 	Flags   map[string]string
 }
 
-// ==============================================
-// Execute KCmd by running kubectl
-// ==============================================
+// ToCliArgs returns the kubectl command line of KCmd
 func (k KCmd) ToCliArgs() []string {
 	var args []string
 	// Write out flags first because we don't know
@@ -61,7 +57,7 @@ func (k KCmd) ToCliArgs() []string {
 	return args
 }
 
-// ExecV runs KCmd via `kubectl`, where KCmd is a struct holding the kubectl command to run (not including `kubectl` itself), the args, and any flags.
+// ExecVCapture runs KCmd via `kubectl`, where KCmd is a struct holding the kubectl command to run (not including `kubectl` itself), the args, and any flags.
 // Returns (stdout, stderr, error) and also logs logs output.
 func (k KCmd) ExecVCapture() (string, string, error) {
 	return shutil.RunVCapture("kubectl", k.ToCliArgs()...)
@@ -89,6 +85,7 @@ func (k KCmd) OutputPanic() string {
 // Helper functions to build up a KCmd object
 // for common actions
 // ==============================================
+
 func (k KCmd) InNamespace(namespace string) KCmd {
 	return k.WithFlag("namespace", namespace)
 }
@@ -233,7 +230,7 @@ func PatchMerge(resource string, data string) KCmd {
 	return KCmd{Command: "patch", Args: args}
 }
 
-func PatchJson(resource string, data string) KCmd {
+func PatchJSON(resource string, data string) KCmd {
 	args := []string{resource, "--patch", data, "--type", "json"}
 	return KCmd{Command: "patch", Args: args}
 }
@@ -245,10 +242,10 @@ func Patch(resource string, data string) KCmd {
 
 func erasePreviousLine() {
 	// cursor up one line
-	fmt.Print("\033[A")
+	_, _ = fmt.Fprint(os.Stdout, "\033[A")
 
 	// erase line
-	fmt.Print("\033[K")
+	_, _ = fmt.Fprint(os.Stdout, "\033[K")
 }
 
 func waitForOutputPattern(k KCmd, pattern string, seconds int) error {
@@ -268,7 +265,6 @@ func waitForOutputPattern(k KCmd, pattern string, seconds int) error {
 		for !re.MatchString(actual) {
 			select {
 			case <-cquit:
-				fmt.Println("")
 				return
 			default:
 				actual, err = k.Output()
@@ -281,12 +277,16 @@ func waitForOutputPattern(k KCmd, pattern string, seconds int) error {
 						erasePreviousLine()
 					}
 
-					fmt.Printf("Rerunning previous command (%v)\n", counter)
+					_, _ = fmt.Fprintf(os.Stdout, "Rerunning previous command (%v)\n", counter)
 					printedRerunMsg = true
 				}
 				counter++
 				// Execute at most once every two seconds
-				time.Sleep(time.Second * 2)
+				select {
+				case <-cquit:
+					return
+				case <-time.After(2 * time.Second):
+				}
 			}
 		}
 		c <- actual
@@ -368,8 +368,8 @@ func storeOutput(path, objectType, ext, output string) {
 		panic("Failed to create log file")
 	}
 	defer func() {
-		if err := outputFile.Close(); err != nil {
-			panic(fmt.Sprintf("Failed to close output file: %v", err))
+		if errClose := outputFile.Close(); errClose != nil {
+			panic(fmt.Sprintf("Failed to close output file: %v", errClose))
 		}
 	}()
 	_, err = outputFile.WriteString(output)

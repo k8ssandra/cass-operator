@@ -18,8 +18,8 @@ var (
 	digestEncodedRegexp   = regexp.MustCompile(`^[a-zA-Z0-9=_-]+$`)
 )
 
-//+kubebuilder:object:root=true
-//+kubebuilder:subresource:images
+// +kubebuilder:object:root=true
+// +kubebuilder:subresource:images
 
 // Image uniquely describes a container image and also specifies how to pull it from its remote repository.
 // More info: https://kubernetes.io/docs/concepts/containers/images.

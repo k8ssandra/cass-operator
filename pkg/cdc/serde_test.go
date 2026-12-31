@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 var serdeTestConfig = `
@@ -28,7 +29,7 @@ var serdeTestConfig = `
 func Test_UnmarshallConfig(t *testing.T) {
 	c := configData{}
 	err := json.Unmarshal([]byte(serdeTestConfig), &c)
-	assert.NoError(t, err, err)
+	require.NoError(t, err)
 	assert.NotNil(t, c.CassandraYaml)
 	assert.Contains(t, c.CassandraYaml, "authenticator")
 	assert.NotNil(t, c.CassEnvSh)
@@ -56,14 +57,14 @@ func Test_MarshallConfig(t *testing.T) {
 		},
 	}
 	jsonConfig, err := json.Marshal(&c)
-	assert.NoError(t, err, err)
+	require.NoError(t, err)
 	// Have to marshall everything back to a map[string]interface{} to avoid issues with line breaks etc.
 	actual := make(map[string]any)
 	err = json.Unmarshal(jsonConfig, &actual)
-	assert.NoError(t, err, err)
+	require.NoError(t, err)
 
 	expected := make(map[string]any)
 	err = json.Unmarshal([]byte(serdeTestConfig), &expected)
-	assert.NoError(t, err, err)
+	require.NoError(t, err)
 	assert.Equal(t, expected, actual)
 }

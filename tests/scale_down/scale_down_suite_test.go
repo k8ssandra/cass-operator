@@ -115,7 +115,8 @@ var _ = Describe(testName, func() {
 			k = kubectl.Get("CassandraDatacenter", dcName).FormatOutput(json)
 			ns.WaitForOutputAndLog(step, k, "", 30)
 
-			nodeInfos := ns.RetrieveStatusFromNodetool("cluster1-dc1-r1-sts-0")
+			nodeInfos, err := ns.RetrieveStatusFromNodetool("cluster1-dc1-r1-sts-0")
+			Expect(err).ToNot(HaveOccurred())
 			Expect(nodeInfos).To(HaveLen(3), "Expect nodetool to return info on exactly 3 nodes")
 
 			step = "deleting the dc"

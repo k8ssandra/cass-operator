@@ -28,12 +28,12 @@ func ResourcesHaveSameHash(r1, r2 Annotated) bool {
 }
 
 func AddHashAnnotation(r Annotated) {
-	hash := deepHashString(r)
+	resourceHash := deepHashString(r)
 	m := r.GetAnnotations()
 	if m == nil {
 		m = map[string]string{}
 	}
-	m[ResourceHashAnnotationKey] = hash
+	m[ResourceHashAnnotationKey] = resourceHash
 	r.SetAnnotations(m)
 }
 

@@ -10,10 +10,13 @@ linters:
     - copyloopvar
     # - dupl
     - errcheck
+    - errorlint
+    - forbidigo
     - ginkgolinter
     # - goconst
+    - gocritic
     - gocyclo
-    # - govet
+    - govet
     - ineffassign
     # - lll
     - misspell
@@ -21,14 +24,22 @@ linters:
     - nolintlint
     - nonamedreturns
     # - prealloc
-    # - revive
+    - revive
     - staticcheck
+    - testifylint
     - unconvert
     - unparam
     - unused
+    - usestdlibvars
     # - wrapcheck
     - whitespace
   settings:
+    forbidigo:
+      forbid:
+        - pattern: ^time\.Sleep$
+          msg: poll for the expected state instead, with Eventually or Consistently in tests
+        - pattern: ^fmt\.Print(|f|ln)$
+          msg: use the logger, or GinkgoWriter in tests
     ginkgolinter:
       forbid-focus-container: true
       forbid-spec-pollution: true
@@ -36,10 +47,24 @@ linters:
       disable:
         - fieldalignment
       enable-all: true
+    gocritic:
+      disable-all: true
+      enabled-checks:
+        - assignOp
+        - elseif
+        - ifElseChain
+        - ruleguard
+        - unlambda
+      settings:
+        ruleguard:
+          failOn: all
+          rules: ${base-path}/hack/ruleguard/rules.go
     gocyclo:
       min-complexity: 40
     nolintlint:
       allow-unused: false
+      require-explanation: true
+      require-specific: true
     revive:
       rules:
         - name: blank-imports
@@ -54,10 +79,16 @@ linters:
         - name: error-strings
         - name: error-naming
         - name: exported
+          arguments:
+            - disableStutteringCheck
         - name: if-return
         - name: import-shadowing
         - name: increment-decrement
+        # The Go API used by other operators has names such as ManagementApiAuth and RpcAddress
         - name: var-naming
+          arguments:
+            - [API, HTTP, ID, IP, RPC, URL]
+            - []
         - name: var-declaration
         - name: package-comments
           disabled: true
@@ -87,7 +118,11 @@ linters:
         path: hack/docs/*
       - linters:
           - revive
-        text: 'should have comment or be unexported'
+        text: 'should have comment (\(or a comment on this block\) )?or be unexported'
+      # client client.Client and assert := assert.New(t) are conventions
+      - linters:
+          - revive
+        text: "import-shadowing: The name '(assert|client|require)' shadows an import name"
       - linters:
           - unparam
         path: pkg/reconciliation/testing.go

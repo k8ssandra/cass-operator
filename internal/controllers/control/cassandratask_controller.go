@@ -135,9 +135,9 @@ func (t *TaskConfiguration) PreProcess() error {
 	return nil
 }
 
-//+kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=cassandratasks,verbs=get;list;watch;create;update;patch;delete
-//+kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=cassandratasks/status,verbs=get;update;patch
-//+kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=cassandratasks/finalizers,verbs=update
+// +kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=cassandratasks,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=cassandratasks/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=cassandratasks/finalizers,verbs=update
 
 func (r *CassandraTaskReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
 	logger := log.FromContext(ctx)
@@ -272,8 +272,8 @@ func (r *CassandraTaskReconciler) Reconcile(ctx context.Context, req ctrl.Reques
 	}
 
 	// Since we do patch/update calls on the processJobs, re-fetch the cassTask
-	if err := r.Get(ctx, req.NamespacedName, &cassTask); err != nil {
-		return res, err
+	if errGet := r.Get(ctx, req.NamespacedName, &cassTask); errGet != nil {
+		return res, errGet
 	}
 
 	if res.RequeueAfter == 0 {
@@ -418,7 +418,7 @@ func (r *CassandraTaskReconciler) activeTasks(ctx context.Context, dc *cassapi.C
 
 *
 */
-var jobRunner chan int = make(chan int, 1) // Sync tasks are still limited to no concurrency
+var jobRunner = make(chan int, 1) // Sync tasks are still limited to no concurrency
 
 type JobStatus struct {
 	Id      string `json:"id,omitempty"`
@@ -555,9 +555,9 @@ JobDefinition:
 			cleanup(taskConfig)
 		case api.CommandRestart:
 			// This job is targeting StatefulSets and not Pods
-			sts, err := r.getDatacenterStatefulSets(ctx, dc)
-			if err != nil {
-				return ctrl.Result{}, failed, completed, err
+			sts, errSts := r.getDatacenterStatefulSets(ctx, dc)
+			if errSts != nil {
+				return ctrl.Result{}, failed, completed, errSts
 			}
 
 			var restartRes ctrl.Result
@@ -613,7 +613,7 @@ JobDefinition:
 				break
 			}
 
-			if err := taskConfig.PreProcess(); err != nil {
+			if err = taskConfig.PreProcess(); err != nil {
 				return ctrl.Result{}, failed, completed, err
 			}
 		}
@@ -810,19 +810,19 @@ func (r *CassandraTaskReconciler) startPodTask(
 						}
 					}
 
-					cassTask := &api.CassandraTask{}
-					if err := r.Get(taskCtx, taskKey, cassTask); err != nil {
+					currentTask := &api.CassandraTask{}
+					if err := r.Get(taskCtx, taskKey, currentTask); err != nil {
 						logger.Error(err, "Failed to get task for status update", "CassandraTask", taskKey)
 						return
 					}
 
-					taskPatch := client.MergeFrom(cassTask.DeepCopy())
-					if cassTask.Status.PodStatuses == nil {
-						cassTask.Status.PodStatuses = make(map[string]api.PodProcessingStatus)
+					taskPatch := client.MergeFrom(currentTask.DeepCopy())
+					if currentTask.Status.PodStatuses == nil {
+						currentTask.Status.PodStatuses = make(map[string]api.PodProcessingStatus)
 					}
-					cassTask.Status.PodStatuses[pod.Name] = syncStatus
+					currentTask.Status.PodStatuses[pod.Name] = syncStatus
 
-					if err := r.Status().Patch(taskCtx, cassTask, taskPatch); err != nil {
+					if err := r.Status().Patch(taskCtx, currentTask, taskPatch); err != nil {
 						logger.Error(err, "Failed to update cassandraTask's status", "CassandraTask", taskKey)
 					}
 				}()
@@ -882,7 +882,7 @@ func (r *CassandraTaskReconciler) checkRackCompletion(
 					cassTask.Status.PodStatuses[pod.Name] = status
 					completed++
 				case "ERROR":
-					failed = failed + podFailedHandling(taskConfig, &status, details.Error)
+					failed += podFailedHandling(taskConfig, &status, details.Error)
 					cassTask.Status.PodStatuses[pod.Name] = status
 				default:
 					running++
@@ -892,7 +892,7 @@ func (r *CassandraTaskReconciler) checkRackCompletion(
 					running++
 				} else {
 					logger.V(1).Info("Pod or controller has crashed during sync task, need to retry or fail", "Pod", pod.Name)
-					failed = failed + podFailedHandling(taskConfig, &status, "Pod or controller crashed during sync task")
+					failed += podFailedHandling(taskConfig, &status, "Pod or controller crashed during sync task")
 					cassTask.Status.PodStatuses[pod.Name] = status
 				}
 			}
@@ -901,7 +901,7 @@ func (r *CassandraTaskReconciler) checkRackCompletion(
 		}
 	}
 
-	remaining = remaining - (completed + failed)
+	remaining -= completed + failed
 
 	if remaining == 0 && running != 0 {
 		err := fmt.Errorf("inconsistent state: more pod states than pods, running=%d, completed=%d, failed=%d, totalPods=%d", running, completed, failed, len(pods))

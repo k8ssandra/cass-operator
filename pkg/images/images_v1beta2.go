@@ -50,7 +50,7 @@ func (r *imageRegistryV1Beta2) loadImageConfig(content []byte) (*api.ImageConfig
 	codecs := serializer.NewCodecFactory(r.scheme)
 	cfg := &api.ImageConfig{}
 	if err := runtime.DecodeInto(codecs.UniversalDecoder(), content, cfg); err != nil {
-		return nil, fmt.Errorf("could not decode file into runtime.Object: %v", err)
+		return nil, fmt.Errorf("could not decode file into runtime.Object: %w", err)
 	}
 	r.imageConfig = *cfg
 	return cfg, nil

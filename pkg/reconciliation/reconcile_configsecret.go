@@ -38,7 +38,7 @@ func (rc *ReconciliationContext) CheckConfigSecret() result.ReconcileResult {
 		return result.Error(err)
 	}
 
-	if err := rc.checkDatacenterNameAnnotation(secret); err != nil {
+	if err = rc.checkDatacenterNameAnnotation(secret); err != nil {
 		rc.ReqLogger.Error(err, "annotation check for config secret failed", "ConfigSecret", secret.Name)
 	}
 
@@ -124,9 +124,8 @@ func getConfigFromConfigSecret(dc *api.CassandraDatacenter, secret *corev1.Secre
 			return nil, err
 		}
 		return []byte(cdcAdded), nil
-	} else {
-		return nil, fmt.Errorf("invalid config secret %s: config property is required", dc.Spec.ConfigSecret)
 	}
+	return nil, fmt.Errorf("invalid config secret %s: config property is required", dc.Spec.ConfigSecret)
 }
 
 // getDatacenterConfigSecretName The format is clusterName-dcName-config
@@ -146,19 +145,19 @@ func (rc *ReconciliationContext) getDatacenterConfigSecret(name string) (*corev1
 
 	if err == nil {
 		return secret, true, nil
-	} else if errors.IsNotFound(err) {
-		secret = &corev1.Secret{
-			Namespace: key.Namespace,
-			Name:      name,
-			Data:      map[string][]byte{},
-		}
-
-		if err = rc.SetDatacenterAsOwner(secret); err != nil {
-			return nil, false, err
-		}
-
-		return secret, false, nil
-	} else {
+	}
+	if !errors.IsNotFound(err) {
 		return nil, false, err
 	}
+
+	secret = &corev1.Secret{
+		Namespace: key.Namespace,
+		Name:      name,
+		Data:      map[string][]byte{},
+	}
+	if err = rc.SetDatacenterAsOwner(secret); err != nil {
+		return nil, false, err
+	}
+
+	return secret, false, nil
 }

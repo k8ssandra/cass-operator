@@ -6,6 +6,7 @@ import (
 
 	api "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -153,7 +154,7 @@ func TestSetDatacenterStatusUpdateProgressState(t *testing.T) {
 
 			err := setDatacenterStatus(rc)
 
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			assert.Equal(t, tc.expectedStatusPatch, statusPatchCalled)
 			assert.Equal(t, tc.expectedMetadataVersion, rc.Datacenter.Status.MetadataVersion)
 			assert.Equal(t, tc.expectedObservedGen, rc.Datacenter.Status.ObservedGeneration)

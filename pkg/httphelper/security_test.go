@@ -71,39 +71,39 @@ func Test_validatePrivateKey(t *testing.T) {
 
 	// use actual private key
 	errs = validatePrivateKey(privateKey)
-	assert.Equal(
-		t, 0, len(errs),
+	assert.Empty(
+		t, errs,
 		"Should have no errors for valid private key")
 
 	// use cert instead of private key
 	errs = validatePrivateKey(certPem)
 
-	assert.Equal(
-		t, 1, len(errs),
+	assert.Len(
+		t, errs, 1,
 		"Should have error about type being a certificate when private key expected")
 
 	// use PKCS#1 key
 	errs = validatePrivateKey(privateRsaKey)
-	assert.Equal(
-		t, 1, len(errs),
+	assert.Len(
+		t, errs, 1,
 		"Should have error about using PKCS#1 when PKCS#8 expected")
 
 	// use encrypted key
 	errs = validatePrivateKey(privateEncryptedKey)
-	assert.Equal(
-		t, 1, len(errs),
+	assert.Len(
+		t, errs, 1,
 		"Should have error about using an encrypted key")
 
 	// use jibberish
 	errs = validatePrivateKey([]byte("some non-key"))
-	assert.Equal(
-		t, 1, len(errs),
+	assert.Len(
+		t, errs, 1,
 		"Should have an error about not being properly PEM encoded")
 
 	// TODO: Is the empty PEM file valid? Assuming not for now
 	errs = validatePrivateKey([]byte(""))
-	assert.Equal(
-		t, 1, len(errs),
+	assert.Len(
+		t, errs, 1,
 		"Should consider an empty key as an invalid key")
 }
 

@@ -163,7 +163,7 @@ func newEndpointSlicesForAdditionalSeeds(dc *api.CassandraDatacenter) []*discove
 	return endpointSlices
 }
 
-// Helper function to create an EndpointSlice of a specific address type
+// CreateEndpointSlice is a helper function to create an EndpointSlice of a specific address type
 func CreateEndpointSlice(dc *api.CassandraDatacenter, prefixName string, addressType discoveryv1.AddressType, addresses []string) *discoveryv1.EndpointSlice {
 	labels := dc.GetDatacenterLabels()
 	oplabels.AddOperatorLabels(labels, dc)

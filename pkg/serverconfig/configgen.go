@@ -12,7 +12,7 @@ import (
 	"github.com/pkg/errors"
 )
 
-// This needs to be outside of the apis package or else code-gen fails
+// NodeConfig needs to be outside of the apis package or else code-gen fails
 type NodeConfig map[string]any
 
 // GetModelValues will gather the cluster model values for cluster and datacenter

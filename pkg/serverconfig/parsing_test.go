@@ -7,6 +7,7 @@ import (
 	"github.com/Jeffail/gabs/v2"
 	api "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 var internodeEnabledAll = `
@@ -67,10 +68,10 @@ func TestDatacenterNoOverrideConfig(t *testing.T) {
 	}
 
 	config, err := GetConfigAsJSON(dc, dc.Spec.Config)
-	assert.NoError(err)
+	require.NoError(t, err)
 
 	container, err := gabs.ParseJSON([]byte(config))
-	assert.NoError(err)
+	require.NoError(t, err)
 
 	dataCenterInfo := container.ChildrenMap()["datacenter-info"]
 	assert.NotEmpty(dataCenterInfo)
@@ -89,10 +90,10 @@ func TestDatacenterOverrideInConfig(t *testing.T) {
 	}
 
 	config, err := GetConfigAsJSON(dc, dc.Spec.Config)
-	assert.NoError(err)
+	require.NoError(t, err)
 
 	container, err := gabs.ParseJSON([]byte(config))
-	assert.NoError(err)
+	require.NoError(t, err)
 
 	dataCenterInfo := container.ChildrenMap()["datacenter-info"]
 	assert.NotEmpty(dataCenterInfo)

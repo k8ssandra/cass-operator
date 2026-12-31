@@ -105,8 +105,8 @@ var _ = Describe(testName, func() {
 
 			step = "check recorded host IDs"
 			ns.Log(step)
-			nodeStatusesHostIds := ns.GetNodeStatusesHostIds(dcName)
-			Expect(nodeStatusesHostIds).To(HaveLen(5))
+			nodeStatusesHostIDs := ns.GetNodeStatusesHostIDs(dcName)
+			Expect(nodeStatusesHostIDs).To(HaveLen(5))
 
 			step = "deleting the dc"
 			k = kubectl.DeleteFromFiles(testFile)

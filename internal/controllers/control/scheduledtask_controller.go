@@ -53,9 +53,9 @@ func (r *RealClock) Now() time.Time {
 	return time.Now()
 }
 
-//+kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=scheduledtasks,verbs=get;list;watch;create;update;patch;delete
-//+kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=scheduledtasks/status,verbs=get;update;patch
-//+kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=scheduledtasks/finalizers,verbs=update
+// +kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=scheduledtasks,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=scheduledtasks/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=control.k8ssandra.io,namespace=cass-operator,resources=scheduledtasks/finalizers,verbs=update
 
 func (r *ScheduledTaskReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
 	scheduledtask := &controlapi.ScheduledTask{}
@@ -72,7 +72,7 @@ func (r *ScheduledTaskReconciler) Reconcile(ctx context.Context, req ctrl.Reques
 
 	dcKey := types.NamespacedName{Namespace: scheduledtask.Namespace, Name: scheduledtask.Spec.TaskDetails.Datacenter.Name}
 	dc := &api.CassandraDatacenter{}
-	if err := r.Get(ctx, dcKey, dc); err != nil {
+	if err = r.Get(ctx, dcKey, dc); err != nil {
 		r.Log.Error(err, "failed to get cassandradatacenter", "CassandraDatacenter", dcKey)
 		return ctrl.Result{}, err
 	}
@@ -86,9 +86,8 @@ func (r *ScheduledTaskReconciler) Reconcile(ctx context.Context, req ctrl.Reques
 		if err = r.Update(ctx, scheduledtask); err != nil {
 			r.Log.Error(err, "failed to update task with owner reference", "CassandraDatacenter", dcKey)
 			return ctrl.Result{}, err
-		} else {
-			r.Log.Info("updated task with owner reference", "CassandraDatacenter", dcKey)
 		}
+		r.Log.Info("updated task with owner reference", "CassandraDatacenter", dcKey)
 	}
 
 	defaults(scheduledtask)
@@ -107,11 +106,9 @@ func (r *ScheduledTaskReconciler) Reconcile(ctx context.Context, req ctrl.Reques
 				if activeTasks, err := r.activeTasks(ctx, scheduledtask, dc, job.Command); err != nil {
 					r.Log.V(1).Info("failed to get activeTasks", "error", err)
 					return ctrl.Result{}, err
-				} else {
-					if activeTasks > 0 {
-						r.Log.V(1).Info("Postponing backup schedule due to an unfinished existing job", "MedusaBackupSchedule", req.NamespacedName)
-						return ctrl.Result{RequeueAfter: 1 * time.Minute}, nil
-					}
+				} else if activeTasks > 0 {
+					r.Log.V(1).Info("Postponing backup schedule due to an unfinished existing job", "MedusaBackupSchedule", req.NamespacedName)
+					return ctrl.Result{RequeueAfter: 1 * time.Minute}, nil
 				}
 			}
 		}

@@ -11,6 +11,7 @@ import (
 
 	api "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"k8s.io/apimachinery/pkg/api/resource"
 	"k8s.io/apimachinery/pkg/util/intstr"
 
@@ -1052,14 +1053,14 @@ func TestValidateUpdateBypassAnnotation(t *testing.T) {
 			if tt.errString == "" {
 				assert.NoError(t, err)
 			} else {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Contains(t, err.Error(), tt.errString)
 			}
 		})
 	}
 }
 
-var fqlEnabledConfig string = `{"cassandra-yaml": { 
+var fqlEnabledConfig = `{"cassandra-yaml": { 
 	"full_query_logging_options": {
 		"log_dir": "/var/log/cassandra/fql" 
 		}
@@ -1088,13 +1089,13 @@ func Test_parseFQLFromConfig_fqlEnabled(t *testing.T) {
 	// Test parsing when fql is set, should return (true, continue).
 	dc := CreateCassDc("cassandra")
 	dc.Spec.Config = json.RawMessage(fqlEnabledConfig)
-	assert.NoError(t, ValidateFQLConfig(dc))
+	require.NoError(t, ValidateFQLConfig(dc))
 	parsedFQLisEnabled, err := dc.FullQueryEnabled()
 	assert.True(t, parsedFQLisEnabled)
 	assert.NoError(t, err)
 }
 
-var fqlDisabledConfig string = `{"cassandra-yaml": {
+var fqlDisabledConfig = `{"cassandra-yaml": {
 "key_cache_size_in_mb": 256
 }
 }
@@ -1104,7 +1105,7 @@ func Test_parseFQLFromConfig_fqlDisabled(t *testing.T) {
 	// Test parsing when config exists + fql not set, should return (false, continue()).
 	dc := CreateCassDc("cassandra")
 	dc.Spec.Config = json.RawMessage(fqlDisabledConfig)
-	assert.NoError(t, ValidateFQLConfig(dc))
+	require.NoError(t, ValidateFQLConfig(dc))
 	parsedFQLisEnabled, err := dc.FullQueryEnabled()
 	assert.False(t, parsedFQLisEnabled)
 	assert.NoError(t, err)
@@ -1114,7 +1115,7 @@ func Test_parseFQLFromConfig_noConfig(t *testing.T) {
 	// Test parsing when DC config key does not exist at all, should return (false, continue()).
 	dc := CreateCassDc("cassandra")
 	dc.Spec.Config = json.RawMessage("{}")
-	assert.NoError(t, ValidateFQLConfig(dc))
+	require.NoError(t, ValidateFQLConfig(dc))
 	parsedFQLisEnabled, err := dc.FullQueryEnabled()
 	assert.False(t, parsedFQLisEnabled)
 	assert.NoError(t, err)
@@ -1129,7 +1130,7 @@ func Test_parseFQLFromConfig_malformedConfig(t *testing.T) {
 	}
 	dc.Spec.Config = corruptedCfg
 
-	assert.Error(t, ValidateFQLConfig(dc))
+	require.Error(t, ValidateFQLConfig(dc))
 	parsedFQLisEnabled, err := dc.FullQueryEnabled()
 	assert.False(t, parsedFQLisEnabled)
 	assert.Error(t, err)
@@ -1140,7 +1141,7 @@ func Test_parseFQLFromConfig_3xFQLEnabled(t *testing.T) {
 	dc := CreateCassDc("cassandra")
 	dc.Spec.Config = json.RawMessage(fqlEnabledConfig)
 	dc.Spec.ServerVersion = "3.11.10"
-	assert.Error(t, ValidateFQLConfig(dc))
+	require.Error(t, ValidateFQLConfig(dc))
 
 	parsedFQLisEnabled, err := dc.FullQueryEnabled()
 	assert.True(t, parsedFQLisEnabled)
@@ -1151,10 +1152,10 @@ func Test_parseFQLFromConfig_DSEFQLEnabled(t *testing.T) {
 	// Test parsing when dcConfig asks for FQL on a non-4x server, should return (false, error).
 	dc := CreateCassDc("dse")
 	dc.Spec.Config = json.RawMessage(fqlEnabledConfig)
-	assert.Error(t, ValidateFQLConfig(dc))
+	require.Error(t, ValidateFQLConfig(dc))
 
 	dc.Spec.ServerVersion = "4.0.0"
-	assert.Error(t, ValidateFQLConfig(dc))
+	require.Error(t, ValidateFQLConfig(dc))
 	parsedFQLisEnabled, err := dc.FullQueryEnabled()
 	assert.True(t, parsedFQLisEnabled)
 	assert.NoError(t, err)

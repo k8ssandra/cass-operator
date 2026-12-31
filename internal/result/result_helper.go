@@ -9,7 +9,7 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 )
 
-var DurationFunc func(int) time.Duration = func(secs int) time.Duration { return time.Duration(secs) * time.Second }
+var DurationFunc = func(secs int) time.Duration { return time.Duration(secs) * time.Second }
 
 type ReconcileResult interface {
 	Completed() bool

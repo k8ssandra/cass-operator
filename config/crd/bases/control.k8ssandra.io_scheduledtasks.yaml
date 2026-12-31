@@ -195,7 +195,7 @@ spec:
                 type: object
             type: object
           status:
-            description: MedusaTaskStatus defines the observed state of MedusaTask
+            description: ScheduledTaskStatus defines the observed state of ScheduledTask
             properties:
               lastExecution:
                 description: LastExecution tells when the backup was last time taken.

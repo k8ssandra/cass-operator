@@ -17,7 +17,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
-var fqlEnabledConfig string = `{"cassandra-yaml": { 
+var fqlEnabledConfig = `{"cassandra-yaml": { 
 	"full_query_logging_options": {
 		"log_dir": "/var/log/cassandra/fql" 
 		}
@@ -25,7 +25,7 @@ var fqlEnabledConfig string = `{"cassandra-yaml": {
 }
 `
 
-var fullQueryIsSupported string = `{"cassandra_version": "4.0.1",
+var fullQueryIsSupported = `{"cassandra_version": "4.0.1",
 	"features": [
 		"async_sstable_tasks",
 		"full_query_logging"
@@ -34,8 +34,8 @@ var fullQueryIsSupported string = `{"cassandra_version": "4.0.1",
 `
 
 var (
-	httpResponseFullQueryEnabled  string = `{"entity": true}`
-	httpResponseFullQueryDisabled string = `{"entity": false}`
+	httpResponseFullQueryEnabled  = `{"entity": true}`
+	httpResponseFullQueryDisabled = `{"entity": false}`
 )
 
 func fqlTestPod(name, namespace string, labels map[string]string) *corev1.Pod {

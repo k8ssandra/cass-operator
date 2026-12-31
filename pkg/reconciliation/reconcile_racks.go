@@ -42,7 +42,7 @@ var (
 	ResultShouldNotRequeue  reconcile.Result = reconcile.Result{}
 	ResultShouldRequeueSoon reconcile.Result = reconcile.Result{RequeueAfter: 2 * time.Second}
 
-	QuietDurationFunc func(int) time.Duration = func(secs int) time.Duration { return time.Duration(secs) * time.Second }
+	QuietDurationFunc = func(secs int) time.Duration { return time.Duration(secs) * time.Second }
 
 	errPodNotFound = fmt.Errorf("pod not found, most likely statefulset controller has not caught up yet")
 )
@@ -214,13 +214,13 @@ func (rc *ReconciliationContext) isPodFailing(pod *corev1.Pod) (bool, error) {
 		if pod.Status.StartTime == nil || hasBeenXMinutes(5, pod.Status.StartTime.Time) {
 			// Pod has been over 5 minutes in Pending state. This can be normal, but lets see
 			// if we have some detected failures events like FailedScheduling
-			events := &corev1.EventList{}
-			if err := rc.APIReader.List(rc.Ctx, events, &client.ListOptions{Namespace: pod.Namespace, FieldSelector: fields.SelectorFromSet(fields.Set{"involvedObject.name": pod.Name})}); err != nil {
+			eventList := &corev1.EventList{}
+			if err := rc.APIReader.List(rc.Ctx, eventList, &client.ListOptions{Namespace: pod.Namespace, FieldSelector: fields.SelectorFromSet(fields.Set{"involvedObject.name": pod.Name})}); err != nil {
 				rc.ReqLogger.Error(err, "error getting events for pod", "pod", pod.Name)
 				return false, err
 			}
 
-			for _, event := range events.Items {
+			for _, event := range eventList.Items {
 				if event.Reason == "FailedScheduling" {
 					rc.ReqLogger.Info("Found FailedScheduling event for pod", "pod", pod.Name)
 					return true, nil
@@ -650,11 +650,7 @@ func (rc *ReconciliationContext) deleteStatefulSet(statefulSet *appsv1.StatefulS
 		PropagationPolicy: &policy,
 	}
 
-	if err := rc.Client.Delete(rc.Ctx, statefulSet, &cascadePolicy); err != nil {
-		return err
-	}
-
-	return nil
+	return rc.Client.Delete(rc.Ctx, statefulSet, &cascadePolicy)
 }
 
 func (rc *ReconciliationContext) CheckRackLabels() result.ReconcileResult {
@@ -856,9 +852,9 @@ func (rc *ReconciliationContext) CheckPodsReady(endpointData httphelper.CassMeta
 
 	// step 0 - fastpath
 	if shouldUseFastPath(rc.Datacenter, seedCount) {
-		notReadyPods, err := rc.startBootstrappedNodes(endpointData)
-		if err != nil {
-			return result.Error(err)
+		notReadyPods, errStart := rc.startBootstrappedNodes(endpointData)
+		if errStart != nil {
+			return result.Error(errStart)
 		}
 
 		// Technically this is checked in the next part, but there could be cache issues
@@ -890,7 +886,7 @@ func (rc *ReconciliationContext) CheckPodsReady(endpointData httphelper.CassMeta
 	// step 3 - if the cluster isn't healthy, that's ok, but go back to step 1
 
 	clusterHealthy := rc.isClusterHealthy()
-	if err := rc.updateHealth(clusterHealthy); err != nil {
+	if err = rc.updateHealth(clusterHealthy); err != nil {
 		return result.Error(err)
 	}
 
@@ -923,10 +919,8 @@ func (rc *ReconciliationContext) CheckPodsReady(endpointData httphelper.CassMeta
 
 	if desiredSize <= readyPodCount && desiredSize <= startedLabelCount {
 		return result.Continue()
-	} else {
-		err := fmt.Errorf("checks failed desired:%d, ready:%d, started:%d", desiredSize, readyPodCount, startedLabelCount)
-		return result.Error(err)
 	}
+	return result.Error(fmt.Errorf("checks failed desired:%d, ready:%d, started:%d", desiredSize, readyPodCount, startedLabelCount))
 }
 
 func getStatefulSetPodNameForIdx(sts *appsv1.StatefulSet, idx int32) string {
@@ -1148,7 +1142,7 @@ func (rc *ReconciliationContext) CreateUsers() result.ReconcileResult {
 	users := rc.GetUsers()
 
 	for _, user := range users {
-		err := rc.upsertUser(user)
+		err = rc.upsertUser(user)
 		if err != nil {
 			rc.ReqLogger.Error(err, "error updating user", "secretName", user.SecretName)
 			return result.Error(err)
@@ -1265,9 +1259,8 @@ func getTimeStartedReplacingNodes(dc *api.CassandraDatacenter) (metav1.Time, boo
 	replaceCondition, hasReplaceCondition := dc.GetCondition(api.DatacenterReplacingNodes)
 	if hasReplaceCondition && replaceCondition.Status == corev1.ConditionTrue {
 		return replaceCondition.LastTransitionTime, true
-	} else {
-		return metav1.Time{}, false
 	}
+	return metav1.Time{}, false
 }
 
 func (rc *ReconciliationContext) updateCurrentReplacePodsProgress() error {
@@ -1522,10 +1515,9 @@ func (rc *ReconciliationContext) isNodeStuckWithoutPVC(pod *corev1.Pod) bool {
 		if err != nil {
 			if errors.IsNotFound(err) {
 				return true
-			} else {
-				rc.ReqLogger.Error(err,
-					"Unable to get PersistentVolumeClaim")
 			}
+			rc.ReqLogger.Error(err,
+				"Unable to get PersistentVolumeClaim")
 		}
 	}
 
@@ -1779,7 +1771,7 @@ func (rc *ReconciliationContext) CheckDcPodDisruptionBudget() result.ReconcileRe
 	return result.Continue()
 }
 
-// Updates the node count on a rack (statefulset)
+// UpdateRackNodeCount updates the node count on a rack (statefulset)
 func (rc *ReconciliationContext) UpdateRackNodeCount(statefulSet *appsv1.StatefulSet, newNodeCount int32) error {
 	rc.ReqLogger.Info("reconcile_racks::updateRack")
 
@@ -1843,7 +1835,7 @@ func (rc *ReconciliationContext) ReconcilePods(statefulSet *appsv1.StatefulSet) 
 
 			pod.SetLabels(updatedLabels)
 
-			if err := rc.Client.Patch(rc.Ctx, pod, podPatch); err != nil {
+			if err = rc.Client.Patch(rc.Ctx, pod, podPatch); err != nil {
 				rc.ReqLogger.Error(
 					err,
 					"Unable to update pod with label",
@@ -1934,9 +1926,8 @@ func mergeInLabelsIfDifferent(existingLabels, newLabels map[string]string) (bool
 	updatedLabels := utils.MergeMap(map[string]string{}, existingLabels, newLabels)
 	if reflect.DeepEqual(existingLabels, updatedLabels) {
 		return false, existingLabels
-	} else {
-		return true, updatedLabels
 	}
+	return true, updatedLabels
 }
 
 // shouldUpdateLabelsForClusterResource will compare the labels passed in with what the labels should be for a cluster level
@@ -2010,17 +2001,15 @@ func (rc *ReconciliationContext) findStartingNodes() (bool, bool, error) {
 
 	for _, pod := range rc.clusterPods {
 		if pod.Labels[api.CassNodeState] == stateStarting {
-			if isServerReady(pod) {
-				rc.Recorder.Event(rc.Datacenter, corev1.EventTypeNormal, events.StartedCassandra,
-					fmt.Sprintf("Started Cassandra for pod %s", pod.Name))
-				if err := rc.labelServerPodStarted(pod); err != nil {
-					return false, false, err
-				} else {
-					return false, true, nil
-				}
-			} else {
+			if !isServerReady(pod) {
 				return true, false, nil
 			}
+			rc.Recorder.Event(rc.Datacenter, corev1.EventTypeNormal, events.StartedCassandra,
+				fmt.Sprintf("Started Cassandra for pod %s", pod.Name))
+			if err := rc.labelServerPodStarted(pod); err != nil {
+				return false, false, err
+			}
+			return false, true, nil
 		}
 	}
 	return false, false, nil
@@ -2165,8 +2154,8 @@ func (rc *ReconciliationContext) recordFailedStart(dc *api.CassandraDatacenter, 
 
 	err = retry.RetryOnConflict(retry.DefaultBackoff, func() error {
 		current := &api.CassandraDatacenter{}
-		if err := rc.APIReader.Get(ctx, client.ObjectKeyFromObject(dc), current); err != nil {
-			return err
+		if errGet := rc.APIReader.Get(ctx, client.ObjectKeyFromObject(dc), current); errGet != nil {
+			return errGet
 		}
 		if utils.IndexOfString(current.Status.FailedStarts, pod.Name) > -1 {
 			return nil
@@ -2771,11 +2760,10 @@ func (rc *ReconciliationContext) CheckStatefulSetControllerCaughtUp() result.Rec
 			return result.RequeueSoon(2)
 		}
 		return result.Continue()
-	} else {
-		// Reconcile will be called again once the observed generation of the
-		// statefulset catches up with the actual generation
-		return result.Done()
 	}
+	// Reconcile will be called again once the observed generation of the
+	// statefulset catches up with the actual generation
+	return result.Done()
 }
 
 func (rc *ReconciliationContext) fixMissingPVC() (bool, error) {

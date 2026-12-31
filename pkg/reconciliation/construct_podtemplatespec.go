@@ -143,10 +143,8 @@ func calculatePodAntiAffinity(allowMultipleNodesPerWorker bool, existingAntiAffi
 	if existingAntiAffinity != nil {
 		if antiAffinity.RequiredDuringSchedulingIgnoredDuringExecution == nil {
 			antiAffinity.RequiredDuringSchedulingIgnoredDuringExecution = existingAntiAffinity.RequiredDuringSchedulingIgnoredDuringExecution
-		} else {
-			if len(existingAntiAffinity.RequiredDuringSchedulingIgnoredDuringExecution) > 0 {
-				antiAffinity.RequiredDuringSchedulingIgnoredDuringExecution = append(antiAffinity.RequiredDuringSchedulingIgnoredDuringExecution, existingAntiAffinity.RequiredDuringSchedulingIgnoredDuringExecution...)
-			}
+		} else if len(existingAntiAffinity.RequiredDuringSchedulingIgnoredDuringExecution) > 0 {
+			antiAffinity.RequiredDuringSchedulingIgnoredDuringExecution = append(antiAffinity.RequiredDuringSchedulingIgnoredDuringExecution, existingAntiAffinity.RequiredDuringSchedulingIgnoredDuringExecution...)
 		}
 		antiAffinity.PreferredDuringSchedulingIgnoredDuringExecution = existingAntiAffinity.PreferredDuringSchedulingIgnoredDuringExecution
 	}
@@ -155,18 +153,14 @@ func calculatePodAntiAffinity(allowMultipleNodesPerWorker bool, existingAntiAffi
 	if rackAntiAffinity != nil {
 		if antiAffinity.RequiredDuringSchedulingIgnoredDuringExecution == nil {
 			antiAffinity.RequiredDuringSchedulingIgnoredDuringExecution = rackAntiAffinity.RequiredDuringSchedulingIgnoredDuringExecution
-		} else {
-			if len(rackAntiAffinity.RequiredDuringSchedulingIgnoredDuringExecution) > 0 {
-				antiAffinity.RequiredDuringSchedulingIgnoredDuringExecution = append(antiAffinity.RequiredDuringSchedulingIgnoredDuringExecution, rackAntiAffinity.RequiredDuringSchedulingIgnoredDuringExecution...)
-			}
+		} else if len(rackAntiAffinity.RequiredDuringSchedulingIgnoredDuringExecution) > 0 {
+			antiAffinity.RequiredDuringSchedulingIgnoredDuringExecution = append(antiAffinity.RequiredDuringSchedulingIgnoredDuringExecution, rackAntiAffinity.RequiredDuringSchedulingIgnoredDuringExecution...)
 		}
 
 		if antiAffinity.PreferredDuringSchedulingIgnoredDuringExecution == nil {
 			antiAffinity.PreferredDuringSchedulingIgnoredDuringExecution = rackAntiAffinity.PreferredDuringSchedulingIgnoredDuringExecution
-		} else {
-			if len(rackAntiAffinity.PreferredDuringSchedulingIgnoredDuringExecution) > 0 {
-				antiAffinity.PreferredDuringSchedulingIgnoredDuringExecution = append(antiAffinity.PreferredDuringSchedulingIgnoredDuringExecution, rackAntiAffinity.PreferredDuringSchedulingIgnoredDuringExecution...)
-			}
+		} else if len(rackAntiAffinity.PreferredDuringSchedulingIgnoredDuringExecution) > 0 {
+			antiAffinity.PreferredDuringSchedulingIgnoredDuringExecution = append(antiAffinity.PreferredDuringSchedulingIgnoredDuringExecution, rackAntiAffinity.PreferredDuringSchedulingIgnoredDuringExecution...)
 		}
 	}
 

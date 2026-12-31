@@ -1,14 +1,15 @@
 FROM redhat/ubi10:latest AS builder
 ARG VERSION
 ARG TARGETPLATFORM
+ARG VECTOR_VERSION=0.64.0
+ARG VECTOR_RPM_BASE_URL=https://github.com/vectordotdev/vector/releases/download/v${VECTOR_VERSION}
 
 # Install Vector
-ENV VECTOR_VERSION=0.60.0
 RUN case ${TARGETPLATFORM} in \
          "linux/amd64")  VECTOR_ARCH=x86_64  ;; \
          "linux/arm64")  VECTOR_ARCH=aarch64  ;; \
     esac \
- && rpm -i https://packages.timber.io/vector/${VECTOR_VERSION}/vector-${VECTOR_VERSION}-1.${VECTOR_ARCH}.rpm
+ && rpm -i ${VECTOR_RPM_BASE_URL}/vector-${VECTOR_VERSION}-1.${VECTOR_ARCH}.rpm
 
 FROM redhat/ubi10-micro:latest
 
@@ -28,10 +29,11 @@ COPY ./config/logger/vector_config.toml /etc/vector/vector.toml
 COPY --from=builder /usr/lib64/libstdc++.so.6 /usr/lib64/libstdc++.so.6
 COPY --from=builder /usr/lib64/libz.so.1 /usr/lib64/libz.so.1
 COPY --from=builder /usr/bin/vector /usr/bin/vector
+COPY --from=builder /etc/pki/ca-trust /etc/pki/ca-trust
 
 ADD https://raw.githubusercontent.com/vectordotdev/vector/master/LICENSE /licences/LICENSE
 COPY ./LICENSE.txt /licenses/
 
-# Non-root user, cassandra as default
-USER cassandra
+# Same user as the operator's default pod security context, numeric as the base image has no cassandra user
+USER 999:999
 ENTRYPOINT ["/usr/bin/vector", "--config", "/etc/vector/vector.toml"]

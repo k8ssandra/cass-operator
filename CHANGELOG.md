@@ -12,6 +12,7 @@ Changelog for Cass Operator, new PRs should update the `main / unreleased` secti
 ## unreleased
 
 * [CHANGE] [#1073](https://github.com/k8ssandra/cass-operator/pull/1073) Update to Go 1.27, controller-runtime v0.25.3 and the Kubernetes 1.37 libraries (`k8s.io/*` v0.37.4). The CRDs include the new Kubernetes 1.37 pod template fields.
+* [ENHANCEMENT] [#1071](https://github.com/k8ssandra/cass-operator/issues/1071) Update Vector in the `system-logger` image to 0.64.0, installed from its GitHub release. The `VECTOR_VERSION` and `VECTOR_RPM_BASE_URL` build arguments of `logger.Dockerfile` allow building the image with another Vector RPM. The image now includes CA certificates, so sinks can verify public HTTPS endpoints, and runs as the numeric user `999:999` instead of the `cassandra` user, which did not exist in it.
 * [ENHANCEMENT] [#999](https://github.com/k8ssandra/cass-operator/issues/999) Publish the Helm chart also as an OCI image to `ghcr.io/k8ssandra/charts/cass-operator`, for releases and for every commit to master and the release branches.
 * [BUGFIX] [#1008](https://github.com/k8ssandra/cass-operator/issues/1008) Deleting a CassandraDatacenter no longer gets stuck when `spec.users` secrets or `managementApiAuth.manual` TLS secrets were removed first. Deletions that need the Management API (`decommission-on-delete` or an ongoing scale down) still require them.
 

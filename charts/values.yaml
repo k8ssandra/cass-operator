@@ -137,6 +137,8 @@ metrics:
   tls:
     # -- Enable TLS for metrics endpoint
     enabled: false
+# -- Minimum TLS version of the webhook and metrics servers. Supported values are: VersionTLS12, VersionTLS13. When empty, the operator's default (VersionTLS12) is used.
+tlsMinVersion: ""
 # -- Bypass the cert-manager API availability check. Prefer exposing cert-manager.io/v1 in Helm capabilities when rendering templates.
 disableCertManagerCheck: false
 # -- OpenShift-specific behavior for the cass-operator pod.

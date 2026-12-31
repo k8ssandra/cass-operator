@@ -20,6 +20,7 @@ import (
 	"context"
 	"crypto/tls"
 	"flag"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -92,6 +93,7 @@ func main() {
 	var secureMetrics bool
 	var secureMetricsAuth bool
 	var enableHTTP2 bool
+	var tlsMinVersion string
 	var tlsOpts []func(*tls.Config)
 	flag.StringVar(&metricsAddr, "metrics-bind-address", "0", "The address the metrics endpoint binds to. "+
 		"Use :8443 for HTTPS or :8080 for HTTP, or leave as 0 to disable the metrics service.")
@@ -120,6 +122,8 @@ func main() {
 
 	flag.BoolVar(&enableHTTP2, "enable-http2", false,
 		"If set, HTTP/2 will be enabled for the metrics and webhook servers")
+	flag.StringVar(&tlsMinVersion, "tls-min-version", "VersionTLS12",
+		"Minimum TLS version accepted by the metrics and webhook servers. One of VersionTLS12, VersionTLS13.")
 
 	opts := zap.Options{
 		Development: true,
@@ -144,6 +148,13 @@ func main() {
 	if !enableHTTP2 {
 		tlsOpts = append(tlsOpts, disableHTTP2)
 	}
+
+	minVersionOpt, err := tlsMinVersionOption(tlsMinVersion)
+	if err != nil {
+		setupLog.Error(err, "invalid --tls-min-version")
+		os.Exit(1)
+	}
+	tlsOpts = append(tlsOpts, minVersionOpt)
 
 	// Create watchers for metrics and webhooks certificates
 	var metricsCertWatcher, webhookCertWatcher *certwatcher.CertWatcher
@@ -385,6 +396,21 @@ func main() {
 	case <-ctx.Done():
 		// graceful shutdown
 	}
+}
+
+func tlsMinVersionOption(name string) (func(*tls.Config), error) {
+	var version uint16
+	switch name {
+	case "VersionTLS12":
+		version = tls.VersionTLS12
+	case "VersionTLS13":
+		version = tls.VersionTLS13
+	default:
+		return nil, fmt.Errorf("unsupported TLS version %q, expected VersionTLS12 or VersionTLS13", name)
+	}
+	return func(c *tls.Config) {
+		c.MinVersion = version
+	}, nil
 }
 
 func setupWebhookServer(webhookCertPath, webhookCertName, webhookCertKey string, tlsOpts []func(*tls.Config)) (webhook.Server, *certwatcher.CertWatcher, error) {

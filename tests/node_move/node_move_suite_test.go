@@ -60,19 +60,19 @@ var _ = Describe(testName, func() {
 			k1 := kubectl.ExecOnPod(
 				"cluster1-dc1-r1-sts-0", "--", "cqlsh",
 				"--user", user,
-				"--password", pw,
+				"--password="+pw,
 				"-e", "SELECT tokens FROM system.local;").
 				WithFlag("container", "cassandra")
 			k2 := kubectl.ExecOnPod(
 				"cluster1-dc1-r2-sts-0", "--", "cqlsh",
 				"--user", user,
-				"--password", pw,
+				"--password="+pw,
 				"-e", "SELECT tokens FROM system.local;").
 				WithFlag("container", "cassandra")
 			k3 := kubectl.ExecOnPod(
 				"cluster1-dc1-r3-sts-0", "--", "cqlsh",
 				"--user", user,
-				"--password", pw,
+				"--password="+pw,
 				"-e", "SELECT tokens FROM system.local;").
 				WithFlag("container", "cassandra")
 

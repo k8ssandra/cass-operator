@@ -809,7 +809,7 @@ func (ns NsWrapper) CqlExecute(podName string, stepDesc string, cql string, user
 	k := kubectl.ExecOnPod(
 		podName, "--", "cqlsh",
 		"--user", user,
-		"--password", pw,
+		"--password="+pw,
 		"-e", cql).
 		WithFlag("container", "cassandra")
 	ginkgo.By(stepDesc)

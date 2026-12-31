@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -79,7 +80,11 @@ var _ = Describe(testName, func() {
 			step = "scale down dc to 2 nodes"
 			json = "{\"spec\": {\"size\": 2}}"
 			k = kubectl.PatchMerge(dcResource, json)
-			ns.ExecAndLog(step, k)
+			By(step)
+			// The webhook rejects size changes while the operator is already removing the extra pod
+			Eventually(func() error {
+				return ns.ExecV(k)
+			}).WithTimeout(10 * time.Minute).WithPolling(2 * time.Second).Should(Succeed())
 
 			step = "wait for cluster1-dc1-r1-sts-0 to be ready again"
 			json = "jsonpath={.items[*].status.containerStatuses[0].ready}"

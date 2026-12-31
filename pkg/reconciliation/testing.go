@@ -27,7 +27,6 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/apimachinery/pkg/types"
 	record "k8s.io/client-go/tools/events"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -122,19 +121,15 @@ func CreateMockReconciliationContext(
 	}
 
 	storageClass := &storagev1.StorageClass{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:        storageClassName,
-			Annotations: map[string]string{"storageclass.kubernetes.io/is-default-class": "true"},
-		},
+		Name:        storageClassName,
+		Annotations: map[string]string{"storageclass.kubernetes.io/is-default-class": "true"},
 	}
 
 	// Instance a cassandraDatacenter
 	cassandraDatacenter := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:       name,
-			Namespace:  namespace,
-			Generation: 1,
-		},
+		Name:       name,
+		Namespace:  namespace,
+		Generation: 1,
 		Spec: api.CassandraDatacenterSpec{
 			Size:          size,
 			ClusterName:   clusterName,
@@ -160,10 +155,8 @@ func CreateMockReconciliationContext(
 		Build()
 
 	request := &reconcile.Request{
-		NamespacedName: types.NamespacedName{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 	}
 
 	rc := &ReconciliationContext{}

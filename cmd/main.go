@@ -50,6 +50,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/config"
 	"sigs.k8s.io/controller-runtime/pkg/healthz"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
+	"sigs.k8s.io/controller-runtime/pkg/metrics"
 	"sigs.k8s.io/controller-runtime/pkg/metrics/filters"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
@@ -147,7 +148,7 @@ func main() {
 	// Create watchers for metrics and webhooks certificates
 	var metricsCertWatcher, webhookCertWatcher *certwatcher.CertWatcher
 
-	webhookServer, webhookCertWatcher, webhookEnabled, err := setupWebhookServer(
+	webhookServer, webhookCertWatcher, err := setupWebhookServer(
 		webhookCertPath,
 		webhookCertName,
 		webhookCertKey,
@@ -157,6 +158,12 @@ func main() {
 		setupLog.Error(err, "Failed to initialize webhook certificate watcher")
 		os.Exit(1)
 	}
+	metrics.RegisterRESTClientMetrics(
+		metrics.MetricRequestLatency,
+		metrics.MetricRateLimiterLatency,
+		metrics.MetricRequestRetry,
+	)
+
 	metricsServerOptions := metricsserver.Options{
 		BindAddress:   metricsAddr,
 		SecureServing: secureMetrics,
@@ -195,17 +202,12 @@ func main() {
 		Metrics:                metricsServerOptions,
 		PprofBindAddress:       pprofAddr,
 		HealthProbeBindAddress: probeAddr,
+		WebhookServer:          webhookServer,
 		LeaderElection:         enableLeaderElection,
 		LeaderElectionID:       "b569adb7.cassandra.datastax.com",
 		Controller: config.Controller{
 			ReconciliationTimeout: reconciliationTimeout,
 		},
-	}
-
-	if webhookEnabled {
-		options.WebhookServer = webhookServer
-	} else {
-		setupLog.Info("webhooks disabled because --webhook-cert-path was not provided")
 	}
 
 	// Bound the informer cache so cluster-scoped mode (empty WATCH_NAMESPACE) does not
@@ -244,6 +246,7 @@ func main() {
 	}
 	options.Client = client.Options{
 		Cache: &client.CacheOptions{
+			EnableReadYourWritesConsistency: new(false),
 			DisableFor: []client.Object{
 				&corev1.PersistentVolumeClaim{},
 				&corev1.ConfigMap{},
@@ -314,11 +317,9 @@ func main() {
 		os.Exit(1)
 	}
 
-	if webhookEnabled {
-		if err = apiwebhook.SetupCassandraDatacenterWebhookWithManager(mgr); err != nil {
-			setupLog.Error(err, "unable to create webhook", "webhook", "CassandraDatacenter")
-			os.Exit(1)
-		}
+	if err = apiwebhook.SetupCassandraDatacenterWebhookWithManager(mgr); err != nil {
+		setupLog.Error(err, "unable to create webhook", "webhook", "CassandraDatacenter")
+		os.Exit(1)
 	}
 
 	if err = (&controlcontrollers.CassandraTaskReconciler{
@@ -386,9 +387,10 @@ func main() {
 	}
 }
 
-func setupWebhookServer(webhookCertPath, webhookCertName, webhookCertKey string, tlsOpts []func(*tls.Config)) (webhook.Server, *certwatcher.CertWatcher, bool, error) {
+func setupWebhookServer(webhookCertPath, webhookCertName, webhookCertKey string, tlsOpts []func(*tls.Config)) (webhook.Server, *certwatcher.CertWatcher, error) {
 	if len(webhookCertPath) == 0 {
-		return nil, nil, false, nil
+		setupLog.Info("webhooks disabled because --webhook-cert-path was not provided")
+		return webhook.NewServer(webhook.Options{Port: -1}), nil, nil
 	}
 
 	setupLog.Info("Initializing webhook certificate watcher using provided certificates",
@@ -399,7 +401,7 @@ func setupWebhookServer(webhookCertPath, webhookCertName, webhookCertKey string,
 		filepath.Join(webhookCertPath, webhookCertKey),
 	)
 	if err != nil {
-		return nil, nil, false, err
+		return nil, nil, err
 	}
 
 	webhookTLSOpts := append([]func(*tls.Config){}, tlsOpts...)
@@ -409,7 +411,7 @@ func setupWebhookServer(webhookCertPath, webhookCertName, webhookCertKey string,
 
 	return webhook.NewServer(webhook.Options{
 		TLSOpts: webhookTLSOpts,
-	}), webhookCertWatcher, true, nil
+	}), webhookCertWatcher, nil
 }
 
 // stripHeavyMetadata extends cache.TransformStripManagedFields by also dropping the
@@ -420,7 +422,7 @@ func setupWebhookServer(webhookCertPath, webhookCertName, webhookCertKey string,
 // operator reads it.
 func stripHeavyMetadata() toolscache.TransformFunc {
 	stripManagedFields := cache.TransformStripManagedFields()
-	return func(obj interface{}) (interface{}, error) {
+	return func(obj any) (any, error) {
 		obj, err := stripManagedFields(obj)
 		if err != nil {
 			return obj, err

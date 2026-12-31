@@ -1,0 +1,71 @@
+# What happens to a pull request once CI and the automated review are done
+# (review-bot). No model is involved.
+#
+# - Adds the label review/human when all CI passed on the PR's current
+#   commit, the ai-review/* checks have finished and no Important thread from
+#   the bot is open. Removes it when that stops being true, e.g. on a push.
+# - Approves and merges (squash) a PR that a rule with `mode: act` in
+#   .review/automerge.yaml allows. The approval is by github-actions[bot],
+#   for exactly the commit that was checked. If the PR stops qualifying
+#   before it is merged, the approval is dismissed.
+#
+# Every trigger runs this file from the default branch, and the rules are
+# read from the PR's base branch, so a PR cannot change what applies to it.
+# Nothing from a PR is checked out or run. No secrets.
+#
+# Dependabot may not start workflows here except its own CI runs, so its PRs
+# are picked up by the schedule, or by starting this workflow by hand.
+name: review-bot-state
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, edited, labeled, unlabeled]
+  workflow_run: # CI and the review finishing
+    workflows: ["**", "!review-bot-state"]
+    types: [completed]
+  schedule: # Dependabot PRs, resolved threads and anything that was missed
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number; empty looks at every open one
+        required: false
+        type: number
+      dry-run:
+        description: Only report what would be done
+        type: boolean
+        default: false
+
+permissions: {}
+
+# One run at a time per commit, and one sweep at a time. A run in progress is
+# never cancelled; of the queued ones GitHub keeps only the newest.
+concurrency:
+  group: >-
+    review-bot-state-${{ github.event.pull_request.head.sha
+        || (contains(fromJSON('["pull_request", "pull_request_target", "push"]'), github.event.workflow_run.event) && github.event.workflow_run.head_sha)
+        || 'sweep' }}
+  cancel-in-progress: false
+
+jobs:
+  state:
+    if: >-
+      !(contains(fromJSON('["labeled", "unlabeled"]'), github.event.action)
+        && github.event.label.name == 'review/human')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # merge
+      pull-requests: write # label and approve
+      checks: read
+      statuses: read
+      actions: read
+    steps:
+      - name: Hand over to people, or approve and merge under a rule
+        uses: burmanm/bobbie-bot/action@fa987d0128e6d74d97a0205cb3487d9c7dbbe54c # review-bot fa987d0
+        with:
+          command: pr-state
+          token: ${{ github.token }}
+          pr: ${{ inputs.pr }}
+          dry-run: ${{ inputs.dry-run }}
+          image: ghcr.io/burmanm/review-bot-action@sha256:a02f507d165e469fcfd2380ed37e524afd0531b9b4ef7b15e952aafe5ef8fa63

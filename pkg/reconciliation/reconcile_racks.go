@@ -1861,14 +1861,10 @@ func (rc *ReconciliationContext) ReconcilePods(statefulSet *appsv1.StatefulSet) 
 
 		pvcName := pod.Spec.Volumes[0].PersistentVolumeClaim.ClaimName
 		pvc := &corev1.PersistentVolumeClaim{
-			TypeMeta: metav1.TypeMeta{
-				Kind:       "PersistentVolumeClaim",
-				APIVersion: "v1",
-			},
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      pvcName,
-				Namespace: statefulSet.Namespace,
-			},
+			Kind:       "PersistentVolumeClaim",
+			APIVersion: "v1",
+			Name:       pvcName,
+			Namespace:  statefulSet.Namespace,
 		}
 		err = rc.Client.Get(
 			rc.Ctx,
@@ -2479,10 +2475,8 @@ func (rc *ReconciliationContext) listPods(selector map[string]string) ([]*corev1
 	}
 
 	podList := &corev1.PodList{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Pod",
-			APIVersion: "v1",
-		},
+		Kind:       "Pod",
+		APIVersion: "v1",
 	}
 
 	if err := rc.Client.List(rc.Ctx, podList, listOptions); err != nil {
@@ -2630,11 +2624,9 @@ func (rc *ReconciliationContext) createCleanupTask() error {
 	}
 
 	task := &taskapi.CassandraTask{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      generatedName,
-			Namespace: rc.Datacenter.Namespace,
-			Labels:    dc.GetDatacenterLabels(),
-		},
+		Name:      generatedName,
+		Namespace: rc.Datacenter.Namespace,
+		Labels:    dc.GetDatacenterLabels(),
 		Spec: taskapi.CassandraTaskSpec{
 			Datacenter: corev1.ObjectReference{
 				Name:      rc.Datacenter.Name,

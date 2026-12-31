@@ -13,7 +13,6 @@ import (
 	"github.com/k8ssandra/cass-operator/pkg/utils"
 	"github.com/stretchr/testify/require"
 	appsv1 "k8s.io/api/apps/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	"k8s.io/utils/ptr"
 
@@ -62,9 +61,7 @@ func Test_newStatefulSetForCassandraDatacenter(t *testing.T) {
 
 func Test_newStatefulSetForCassandraDatacenter_additionalLabels(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:        "piclem",
 			ServerType:         "cassandra",
@@ -204,9 +201,7 @@ func TestStatefulSetWithAdditionalVolumesFromSource(t *testing.T) {
 						Name:      "metrics-config",
 						VolumeSource: &corev1.VolumeSource{
 							ConfigMap: &corev1.ConfigMapVolumeSource{
-								LocalObjectReference: corev1.LocalObjectReference{
-									Name: "metrics-config-map",
-								},
+								Name: "metrics-config-map",
 							},
 						},
 					},
@@ -271,9 +266,7 @@ func TestStatefulSetWithAdditionalVolumesFromSource(t *testing.T) {
 						Name:      "metrics-config",
 						VolumeSource: &corev1.VolumeSource{
 							ConfigMap: &corev1.ConfigMapVolumeSource{
-								LocalObjectReference: corev1.LocalObjectReference{
-									Name: "metrics-config",
-								},
+								Name: "metrics-config",
 							},
 						},
 					},
@@ -584,9 +577,7 @@ func Test_newStatefulSetForCassandraPodSecurityContext(t *testing.T) {
 func TestValidSubdomainNames(t *testing.T) {
 	assert := assert.New(t)
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName: "cluster1",
 		},
@@ -622,9 +613,7 @@ func TestValidSubdomainNames(t *testing.T) {
 func TestEmptyDatacenterStatusName(t *testing.T) {
 	assert := assert.New(t)
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName: "cluster1",
 		},
@@ -639,9 +628,7 @@ func TestEmptyDatacenterStatusName(t *testing.T) {
 
 func Test_newStatefulSetForCassandraDatacenter_dcNameOverride(t *testing.T) {
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:     "piclem",
 			DatacenterName:  "My Super DC",
@@ -863,9 +850,7 @@ func TestMaxUnavailableMergedWithCanaryUpgrade(t *testing.T) {
 func TestAddManagementApiServerSecurity(t *testing.T) {
 	require := require.New(t)
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:   "pleasenobob",
 			ServerType:    "cassandra",
@@ -879,10 +864,10 @@ func TestAddManagementApiServerSecurity(t *testing.T) {
 								{Name: "mgmt-api-http", ContainerPort: 8081},
 							},
 							LivenessProbe: &corev1.Probe{
-								ProbeHandler: corev1.ProbeHandler{GRPC: &corev1.GRPCAction{Port: 8081}},
+								GRPC: &corev1.GRPCAction{Port: 8081},
 							},
 							ReadinessProbe: &corev1.Probe{
-								ProbeHandler: corev1.ProbeHandler{GRPC: &corev1.GRPCAction{Port: 8081}},
+								GRPC: &corev1.GRPCAction{Port: 8081},
 							},
 						},
 					},

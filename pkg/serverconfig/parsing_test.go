@@ -7,7 +7,6 @@ import (
 	"github.com/Jeffail/gabs/v2"
 	api "github.com/k8ssandra/cass-operator/apis/cassandra/v1beta1"
 	"github.com/stretchr/testify/assert"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var internodeEnabledAll = `
@@ -61,9 +60,7 @@ func TestLegacyInternodeDisabled(t *testing.T) {
 func TestDatacenterNoOverrideConfig(t *testing.T) {
 	assert := assert.New(t)
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName: "cluster1",
 		},
@@ -84,9 +81,7 @@ func TestDatacenterNoOverrideConfig(t *testing.T) {
 func TestDatacenterOverrideInConfig(t *testing.T) {
 	assert := assert.New(t)
 	dc := &api.CassandraDatacenter{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "dc1",
-		},
+		Name: "dc1",
 		Spec: api.CassandraDatacenterSpec{
 			ClusterName:    "cluster1",
 			DatacenterName: "Home_Dc",

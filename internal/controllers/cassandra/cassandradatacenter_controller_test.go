@@ -125,6 +125,41 @@ var _ = Describe("CassandraDatacenter tests", func() {
 				deleteDatacenter(ctx, dcName)
 				verifyDatacenterDeleted(ctx, dcName).Should(Succeed())
 			})
+			It("should reject a newer datacenter with a conflicting sanitized name", func(ctx SpecContext) {
+				dcName := "dc"
+				conflictingName := "dc.011"
+
+				createDatacenter(ctx, dcName, 1, 1)
+				waitForDatacenterReady(ctx, dcName).Should(Succeed())
+
+				// The creation timestamps have a precision of one second
+				time.Sleep(1100 * time.Millisecond)
+				createDatacenter(ctx, conflictingName, 1, 1)
+				Eventually(func(g Gomega) {
+					events := &corev1.EventList{}
+					g.Expect(k8sClient.List(ctx, events, client.InNamespace(testNamespaceName))).To(Succeed())
+					g.Expect(events.Items).To(ContainElement(And(
+						HaveField("InvolvedObject.Name", conflictingName),
+						HaveField("Action", "ValidationFailed"),
+					)))
+				}).WithContext(ctx).WithTimeout(10 * time.Second).WithPolling(pollingTime).Should(Succeed())
+
+				// The older datacenter is still reconciled
+				dc := cassdcapi.CassandraDatacenter{}
+				Expect(k8sClient.Get(ctx, types.NamespacedName{Name: dcName, Namespace: testNamespaceName}, &dc)).To(Succeed())
+				patch := client.MergeFrom(dc.DeepCopy())
+				dc.Spec.Size = 2
+				Expect(k8sClient.Patch(ctx, &dc, patch)).To(Succeed())
+				verifyPodCount(ctx, dcName, 2).Should(Succeed())
+				waitForDatacenterReady(ctx, dcName).Should(Succeed())
+				verifyStsCount(ctx, dcName, 1, 2).Should(Succeed())
+
+				deleteDatacenter(ctx, conflictingName)
+				verifyDatacenterDeleted(ctx, conflictingName).Should(Succeed())
+
+				deleteDatacenter(ctx, dcName)
+				verifyDatacenterDeleted(ctx, dcName).Should(Succeed())
+			})
 			It("should end up in a Ready state with multiple nodes", func(ctx SpecContext) {
 				dcName := "dc1"
 
@@ -266,7 +301,7 @@ func createStubCassDc(dcName string, nodeCount int32) cassdcapi.CassandraDatacen
 		Name:      dcName,
 		Namespace: testNamespaceName,
 		Annotations: map[string]string{
-			cassdcapi.UpdateAllowedAnnotation: "true",
+			cassdcapi.UpdateAllowedAnnotation: string(cassdcapi.AllowUpdateAlways),
 		},
 		Spec: cassdcapi.CassandraDatacenterSpec{
 			ManagementApiAuth: cassdcapi.ManagementApiAuthConfig{

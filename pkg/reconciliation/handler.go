@@ -4,6 +4,7 @@
 package reconciliation
 
 import (
+	"errors"
 	"fmt"
 	"sync"
 
@@ -100,35 +101,38 @@ func (rc *ReconciliationContext) IsValid(dc *api.CassandraDatacenter) error {
 	// validate any other defined users
 	errs = append(errs, rc.validateCassandraUserSecrets()...)
 
-	// Validate FQL config
-	errs = append(errs, apiwebhook.ValidateFQLConfig(dc))
+	// An invalid configuration must not prevent the deletion of the datacenter
+	onlyDeletion := rc.deletionNeedsOnlyKubernetes()
+	if !onlyDeletion {
+		// Validate FQL config
+		errs = append(errs, apiwebhook.ValidateFQLConfig(dc))
 
-	// Validate Service labels and annotations
-	errs = append(errs, apiwebhook.ValidateServiceLabelsAndAnnotations(dc))
+		// Validate Service labels and annotations
+		errs = append(errs, apiwebhook.ValidateServiceLabelsAndAnnotations(dc))
 
-	// Validate Management API config
-	if !rc.deletionNeedsOnlyKubernetes() {
+		// Validate Management API config
 		errs = append(errs, httphelper.ValidateManagementApiConfig(dc, rc.Client, rc.Ctx)...)
+
+		// Check that the datacenter name override hasn't been changed
+		errs = append(errs, rc.validateDatacenterNameOverride()...)
 	}
 
-	// Check that the datacenter name override hasn't been changed
-	errs = append(errs, rc.validateDatacenterNameOverride()...)
-
-	// Validate that the DC sanitized name doesn't conflict with another DC in the same namespace
+	// Validate that the DC sanitized name doesn't conflict with another DC in the same namespace. This applies to
+	// deletion also, as it would scale down the StatefulSets of the other DC
 	errs = append(errs, rc.validateDatacenterNameConflicts()...)
 
-	if len(errs) > 0 {
-		return errs[0]
+	// errors.Join drops the nil errors returned by validators that passed
+	if err := errors.Join(errs...); err != nil {
+		return err
+	}
+
+	if onlyDeletion {
+		return nil
 	}
 
 	claim := dc.Spec.StorageConfig.CassandraDataVolumeClaimSpec
 	if claim == nil {
 		err := fmt.Errorf("storageConfig.cassandraDataVolumeClaimSpec is required")
-		return err
-	}
-
-	if claim.StorageClassName == nil || *claim.StorageClassName == "" {
-		err := fmt.Errorf("storageConfig.cassandraDataVolumeClaimSpec.storageClassName is required")
 		return err
 	}
 
